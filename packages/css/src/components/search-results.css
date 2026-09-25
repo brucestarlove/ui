@@ -80,3 +80,37 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
+
+/* Body-mounted suggestion lists reuse search-hit chrome without being clipped
+ * by a drawer or card. The caller positions left/top/width from the input. */
+.typeahead-results {
+  position: fixed;
+  right: auto;
+  z-index: 1200;
+  max-height: 16rem;
+}
+
+.typeahead-results .search-hit.is-active {
+  background: var(--accent-hover);
+}
+
+.typeahead-results .search-hit.typeahead-empty {
+  color: var(--muted);
+  cursor: default;
+}
+
+.typeahead-results .search-hit.typeahead-empty:hover {
+  background: transparent;
+}
+
+[data-theme="dark"] .typeahead-results {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .typeahead-results {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+}

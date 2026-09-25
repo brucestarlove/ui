@@ -59,6 +59,24 @@ test("ghost button styling is available to button-like role controls", () => {
   assert.match(css, /:root:not\(\[data-theme="light"\]\)\s+\[role="button"\]\[data-variant="ghost"\]\s*\{/);
 });
 
+test("flyout action head and section use the shared compact control grammar", () => {
+  const css = readFileSync(join(pkgRoot, "src/components/menu-flyout.css"), "utf8");
+  assert.match(css, /\.menu-flyout-head--actions\s*\{[\s\S]*justify-content:\s*space-between;/);
+  assert.match(css, /\.menu-flyout-actions button\[data-variant="ghost"\]\s*\{[\s\S]*min-height:\s*1\.75rem;/);
+  assert.match(css, /\.menu-flyout-section\s*\{[\s\S]*gap:\s*var\(--add-control-stack-gap\);/);
+  assert.match(css, /\.menu-flyout-heading\s*\{[\s\S]*text-transform:\s*none;/);
+  assert.match(css, /\.menu-flyout-actions-row button\s*\{\s*width:\s*100%;/);
+});
+
+test("search-result typeahead presents keyboard and empty states in both dark modes", () => {
+  const css = readFileSync(join(pkgRoot, "src/components/search-results.css"), "utf8");
+  assert.match(css, /\.typeahead-results\s*\{\s*position:\s*fixed;/);
+  assert.match(css, /\.typeahead-results \.search-hit\.is-active\s*\{\s*background:\s*var\(--accent-hover\);/);
+  assert.match(css, /\.typeahead-results \.search-hit\.typeahead-empty:hover\s*\{\s*background:\s*transparent;/);
+  assert.match(css, /\[data-theme="dark"\] \.typeahead-results\s*\{/);
+  assert.match(css, /:root:not\(\[data-theme="light"\]\) \.typeahead-results\s*\{/);
+});
+
 test("default CSS does not force package-relative cursor asset requests", () => {
   for (const file of cssFiles(join(pkgRoot, "src"))) {
     if (file.includes("/src/cursors/")) continue;
