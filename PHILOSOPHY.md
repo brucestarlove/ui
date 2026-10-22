@@ -6,6 +6,32 @@ because the styles would be extracted anyway, and it is meant to be reused acros
 all of our projects (or forked into a new brand variant). These rules are the
 *why* behind how the package is named and structured.
 
+## What belongs here
+Writing code is cheap: an agent can copy a component into an app, bend it, and
+re-sync it later, in minutes. What stays expensive is what this package holds —
+verified behaviour (browser tests, contrast, CSP, motion), lessons learned the
+hard way, sameness across apps, and the brand's taste. Every shared piece also
+couples its apps to a release, so sharing has to earn that.
+
+The deciding question is **must these stay the same?** Alike is a reason to
+copy; the same is a reason to share.
+
+- **Shared** — import it from `@starlove/ui`: what must be identical
+  everywhere. Tokens and type, the theme preference and both theme controls,
+  the skies and the star chart, buttons and form controls, the sign-in page
+  (security wants one version).
+- **Copied** — copy it from wherever it lives and own the copy: what is merely
+  similar, and what each app will bend. Cards, page layouts, a product's
+  detail card.
+- **Local** — keep it in its app: what is unique. Everything new starts here.
+
+A piece **moves in** when a second app wants it as it is, or when it carries
+the brand's identity, accessibility or security; until then it lives in its
+app. When an app needs a shared piece to **differ**, reach for a token or an
+existing option first; a difference only one app has lives in that app's own
+copy, so every option here serves two apps or more. The rule settles the
+everyday cases; a deliberate decision to share something overrides it.
+
 ## 1. Element-first
 Style semantic HTML elements directly (`button`, `input`, `table`, `h1`…). The
 common case is **classless** — clean markup, the brand always wins. There is

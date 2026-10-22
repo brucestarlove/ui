@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scroll-aware · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <link rel="stylesheet" href="scroll-aware.css">
+  <script type="module" src="scroll-aware.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand"><strong>Starscape</strong></div>
+  </header>
+  <main>
+    <h1>A page that scrolls</h1>
+    <div class="site-header" id="site-header" data-elevated="false">A header that lifts past 24 px</div>
+    <div class="plain" id="plain">An element without the attribute</div>
+    <section id="one"><h2>One</h2></section>
+    <section id="two"><h2>Two</h2></section>
+    <section id="deep"><h2>Deep</h2></section>
+  </main>
+</body>
+</html>

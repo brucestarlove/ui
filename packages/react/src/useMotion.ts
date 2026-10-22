@@ -1,39 +1,28 @@
 import { useCallback, useEffect, useState } from 'react';
+import {
+  initPrefs,
+  motionMode,
+  onPrefs,
+  reducedMotion,
+  setMotion,
+  type PrefsOptions,
+} from '@starlove/ui/prefs';
 
 export type MotionMode = 'system' | 'reduce' | 'full';
 export type ResolvedMotion = 'reduce' | 'full';
 
-const STORAGE_KEY = 'starscape-motion';
-
-function readStoredMode(): MotionMode {
-  if (typeof window === 'undefined') return 'system';
-  const v = window.localStorage.getItem(STORAGE_KEY);
-  return v === 'reduce' || v === 'full' || v === 'system' ? v : 'system';
+interface State {
+  mode: MotionMode;
+  resolved: ResolvedMotion;
 }
 
-function applyMode(mode: MotionMode): ResolvedMotion {
-  if (typeof document === 'undefined') return 'full';
-  const root = document.documentElement;
-  if (mode === 'system') {
-    root.removeAttribute('data-motion');
-    return systemPrefers();
-  }
-  root.setAttribute('data-motion', mode);
-  return mode;
-}
-
-function systemPrefers(): ResolvedMotion {
-  if (typeof window === 'undefined') return 'full';
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ? 'reduce'
-    : 'full';
-}
+const read = (): State => ({ mode: motionMode(), resolved: reducedMotion() ? 'reduce' : 'full' });
 
 /**
- * Motion preference controller. Mirrors useTheme: returns the current mode
- * (system | reduce | full), the resolved value after considering the OS
- * setting, and a setter that persists to localStorage and writes
- * `data-motion` on `<html>`.
+ * Motion preference controller, on `@starlove/ui/prefs`. Mirrors useTheme:
+ * returns the current mode (system | reduce | full), the resolved value after
+ * considering the OS setting, and a setter that saves the choice
+ * (localStorage `starscape-motion`) and writes `data-motion` on `<html>`.
  *
  * Three meanings:
  *   - "system" → no attribute set; CSS + JS engine follow `prefers-reduced-motion`
@@ -45,36 +34,33 @@ function systemPrefers(): ResolvedMotion {
  * Don't enable "full" by default for users; it should only flip when the
  * user explicitly chooses it. The default is always "system".
  *
- * In system mode the hook subscribes to matchMedia so the resolved value
- * tracks the OS in real time.
+ * In system mode the resolved value tracks the OS in real time, and
+ * `[data-set-motion]` buttons anywhere on the page move it too.
  */
-export function useMotion(): {
+export function useMotion(options?: PrefsOptions): {
   mode: MotionMode;
   resolved: ResolvedMotion;
   setMode: (m: MotionMode) => void;
 } {
-  const [mode, setModeState] = useState<MotionMode>(() => readStoredMode());
-  const [resolved, setResolved] = useState<ResolvedMotion>(() => {
-    const m = readStoredMode();
-    return m === 'system' ? systemPrefers() : m;
-  });
+  const [state, setState] = useState<State>(read);
 
   useEffect(() => {
-    setResolved(applyMode(mode));
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(STORAGE_KEY, mode);
-    }
-  }, [mode]);
+    const undo = initPrefs(options);
+    const update = () =>
+      setState((s) => {
+        const next = read();
+        return next.mode === s.mode && next.resolved === s.resolved ? s : next;
+      });
+    const off = onPrefs(update);
+    update();
+    return () => {
+      off();
+      undo();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  useEffect(() => {
-    if (mode !== 'system' || typeof window === 'undefined') return;
-    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => setResolved(mql.matches ? 'reduce' : 'full');
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, [mode]);
+  const setMode = useCallback((m: MotionMode) => setMotion(m), []);
 
-  const setMode = useCallback((m: MotionMode) => setModeState(m), []);
-
-  return { mode, resolved, setMode };
+  return { mode: state.mode, resolved: state.resolved, setMode };
 }

@@ -105,6 +105,11 @@ body {
   z-index: 60;
   display: flex;
   gap: 2px;
+  /* left: 50% leaves a fixed box only half the viewport to shrink into, which
+     wrapped "sign-in" on phones: size to the buttons, and scroll at 320px. */
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+  overflow-x: auto;
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -121,6 +126,7 @@ body {
   padding: 0.4rem 0.9rem;
   font: inherit;
   font-size: 0.85rem;
+  white-space: nowrap;
   color: var(--muted);
   background: transparent;
   cursor: pointer;
@@ -141,3 +147,9 @@ body {
   outline: none;
   box-shadow: var(--accent-ring);
 }
+
+
+/* ThemeLane: each control beside a line on where it belongs. */
+.theme-lane { display: grid; gap: 1rem; }
+.theme-lane-item { display: flex; align-items: center; gap: 1rem; }
+.theme-lane-item p { margin: 0.15rem 0 0; color: var(--muted); }

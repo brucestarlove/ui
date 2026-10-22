@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copy · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <script type="module" src="copy.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Copy</h1>
+
+    <p id="row-target">
+      <code id="install">pnpm add @starlove/ui</code>
+      <button type="button" id="copy-install" data-copy-target="#install">Copy<span class="visually-hidden"> the install command</span></button>
+    </p>
+
+    <p id="row-value">
+      <span id="email">team@starscape.app</span>
+      <button type="button" id="copy-email" data-copy="team@starscape.app">Copy<span class="visually-hidden"> the email address</span></button>
+    </p>
+
+    <p id="row-plain">
+      <button type="button" id="copy-plain" data-copy="Shown nowhere else on the page">Copy</button>
+      <button type="button" id="copy-icon" data-copy="An icon's value" aria-label="Copy the icon's value"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 5h7v7H5zM3 3h7v1H4v6H3z" fill="currentColor"/></svg></button>
+    </p>
+
+    <figure class="code-block" id="block">
+      <figcaption class="code-block-head">
+        <span class="code-block-name">install.sh</span>
+        <button type="button" class="code-block-copy" id="copy-block" data-copy-target="#block-code">Copy<span class="visually-hidden"> install.sh</span></button>
+      </figcaption>
+      <pre data-numbered><code id="block-code"><span class="line">pnpm add @starlove/ui</span><span class="line">pnpm add @starlove/ui-react</span></code></pre>
+    </figure>
+
+    <figure class="code-block" id="hand-wired-block">
+      <figcaption class="code-block-head">
+        <span class="code-block-name">notes.txt</span>
+        <button type="button" class="code-block-copy" id="hand-wired">Copy</button>
+      </figcaption>
+      <pre><code>A button with its own click handler, not data-copy-target.</code></pre>
+    </figure>
+
+    <form id="form" action="/test/browser/fixtures/smoke.html">
+      <label for="field">A field</label>
+      <input id="field" value="ss-ui field value" readonly>
+      <button id="copy-field" data-copy-target="#field">Copy<span class="visually-hidden"> the field's value</span></button>
+    </form>
+
+    <button type="button" id="open-dialog">Open the dialog</button>
+    <dialog id="dialog" aria-label="A dialog">
+      <p><code id="in-dialog">Inside the dialog</code> <button type="button" id="copy-dialog" data-copy-target="#in-dialog">Copy<span class="visually-hidden"> the dialog's text</span></button></p>
+      <button type="button" id="close-dialog">Close</button>
+    </dialog>
+  </main>
+</body>
+</html>

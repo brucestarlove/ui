@@ -1,0 +1,319 @@
+/* Starscape v3 — the long-exposure sky: the container, the hero and the full turn.
+ *
+ *   <div class="sky" aria-hidden="true"></div>       the container, in any
+ *                                                   section with position and
+ *                                                   isolation (the two below)
+ *
+ *   <section class="sky-hero" data-sky-hero aria-labelledby="hero-title">
+ *     <div class="sky" aria-hidden="true"></div>
+ *     <div class="sky-hero-inner">
+ *       <div class="sky-hero-top"><img class="sky-pole" data-sky-pole src="/star.png" alt="" width="92" height="92"></div>
+ *       <h1 id="hero-title" class="sky-wordmark"><span class="sky-wordmark-text">Star<wbr>scape</span></h1>
+ *       <div class="sky-hero-foot">…a lede, the actions…</div>
+ *     </div>
+ *   </section>
+ *
+ *   <section class="sky-turn" data-sky-turn aria-labelledby="turn-title">
+ *     <div class="sky" aria-hidden="true"></div>
+ *     <div class="sky-turn-inner">
+ *       <div class="sky-turn-copy" data-theme="dark">…eyebrow, <h2 id="turn-title">, lede, actions…</div>
+ *     </div>
+ *     <div class="sky-turn-star" data-sky-pole aria-hidden="true"><img src="/star.png" alt="" width="76" height="76"></div>
+ *   </section>
+ *
+ *   import { initSkies } from '@starlove/ui/sky';   // draws them (sky.js)
+ *
+ * Without JavaScript, and until the engine has drawn (a deferred or lazily
+ * imported sky.js), the container is a still night sky: a ground, a galactic
+ * band and a field of point stars, all CSS. The engine adds its two canvases
+ * and marks the container data-drawn, and the CSS stars fade out under its
+ * trails. In the hero the wordmark is real text (an <h1>) in a slot sized from
+ * the font's proportions, so nothing shifts when the letters are cut; once they
+ * are (the slot gets data-cut), the text turns transparent and stays for screen
+ * readers and search engines. The full turn is always night: its copy is a
+ * night island (data-theme="dark", so every token inside it is the dark one,
+ * buttons and links included), and the star after the copy paints above the
+ * copy's scrim. Full contract: the package README, "Sky".
+ *
+ * Ported from starscape.biz (src/styles/sky.css, the hero rules in home.css
+ * and the footer rules in chrome.css, 2026-10-22). Two layers:
+ *   1. The kit: every colour, font and length is a --sky-* property with a
+ *      fallback (biz's own values), so it stands alone.
+ *   2. Starscape, at the bottom: those properties mapped onto the tokens,
+ *      wrapped in :where() so an app's own --sky-* always win. The night is
+ *      the cosmos token darkened (color-mix), which lands within a few points
+ *      of biz's night; the day is the parchment and its earth stains.
+ *
+ * The container  --sky-ground (the night under the canvases)  --sky-band (the galactic band)
+ *                --sky-stars (the still stars)  --sky-band-blur
+ * The canvases   read by sky.js from the container, colours of any CSS form:
+ *                --sky-star-cool --sky-star-white --sky-star-warm --sky-star-head
+ *                --sky-night-scrim --sky-night-ink (grid, reticle) --sky-night-outline (letters)
+ *                --sky-day-scrim --sky-day-stain-1 --sky-day-stain-2 --sky-day-ink --sky-day-outline
+ * The hero       --sky-hero-height (100svh)  --sky-hero-fg  --sky-hero-fade (the page below)
+ *                --sky-hero-fade-height  --sky-hero-pad-top  --sky-hero-gutter  --sky-pole-size
+ *                --sky-pole-glow
+ * The wordmark   --sky-wordmark-font  --sky-wordmark-weight (800)  --sky-wordmark-stretch (100%)
+ *                --sky-wordmark-ratio and --sky-wordmark-ratio-stacked (the ink's width over
+ *                its height, on one line and as two below 560px of slot: measure them
+ *                for your font; biz's Hubot Sans 800 at 125% is 10.111 and 2.359)
+ *                --sky-wordmark-size and --sky-wordmark-size-stacked (the text without
+ *                JavaScript, in cqi of the hero)
+ * The full turn  --sky-turn-night (the night of its scrims)  --sky-turn-from (the page above,
+ *                into which its top fades)  --sky-turn-fg  --sky-turn-height  --sky-turn-gutter
+ *                --sky-turn-pad-top  --sky-turn-pad-bottom
+ *                --sky-turn-star-size  --sky-turn-star-x and --sky-turn-star-y (where the
+ *                star sits, from the inline start and the top)  --sky-turn-star-glow
+ *
+ * Motion: the sky turns on the compositor, the pole star breathes, and the
+ * still stars fade out under the first trails. Reduced motion (the OS unless
+ * data-motion="full", or data-motion="reduce") stills the breathing and the
+ * fade here and the sky in sky.js; capture mode (<html data-shot>) does the
+ * same from this file alone, for apps that take it without base/motion.css.
+ *
+ * The canvases are placed with physical left and top on purpose: sky.js
+ * measures the pole in viewport pixels, which don't flip in RTL.
+ */
+
+/* ---------- The container: a still night sky until the engine draws ---------- */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+  background: var(--sky-ground,
+    radial-gradient(ellipse 70% 50% at 50% 26%, rgb(40 58 112 / 0.5), transparent 70%),
+    linear-gradient(180deg, #070a16, #0b1124 55%, #13224a));
+}
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: var(--sky-band, linear-gradient(114deg, transparent 34%, rgb(190 200 255 / 0.05) 46%, rgb(224 206 255 / 0.075) 50%, rgb(255 222 186 / 0.04) 54%, transparent 66%));
+  filter: blur(var(--sky-band-blur, 6px));
+}
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sky-stars, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg fill='%23c4d6ff' opacity='.5'%3E%3Ccircle cx='267' cy='73' r='.6'/%3E%3Ccircle cx='20' cy='158' r='.6'/%3E%3Ccircle cx='53' cy='373' r='.6'/%3E%3Ccircle cx='143' cy='231' r='.6'/%3E%3Ccircle cx='237' cy='7' r='.6'/%3E%3Ccircle cx='2' cy='66' r='.6'/%3E%3Ccircle cx='104' cy='45' r='.6'/%3E%3Ccircle cx='198' cy='105' r='.6'/%3E%3Ccircle cx='329' cy='365' r='.6'/%3E%3Ccircle cx='274' cy='259' r='.6'/%3E%3Ccircle cx='81' cy='30' r='.6'/%3E%3Ccircle cx='119' cy='334' r='.6'/%3E%3Ccircle cx='371' cy='9' r='.6'/%3E%3Ccircle cx='270' cy='228' r='.6'/%3E%3Ccircle cx='344' cy='294' r='.6'/%3E%3Ccircle cx='64' cy='146' r='.6'/%3E%3Ccircle cx='390' cy='249' r='.6'/%3E%3Ccircle cx='223' cy='35' r='.6'/%3E%3C/g%3E%3Cg fill='%23f0f4ff' opacity='.7'%3E%3Ccircle cx='292' cy='214' r='.9'/%3E%3Ccircle cx='81' cy='57' r='.9'/%3E%3Ccircle cx='65' cy='358' r='.9'/%3E%3Ccircle cx='232' cy='102' r='.9'/%3E%3Ccircle cx='171' cy='157' r='.9'/%3E%3Ccircle cx='316' cy='368' r='.9'/%3E%3Ccircle cx='108' cy='61' r='.9'/%3E%3Ccircle cx='291' cy='374' r='.9'/%3E%3C/g%3E%3Cg fill='%23ffe0ba' opacity='.9'%3E%3Ccircle cx='63' cy='301' r='1.3'/%3E%3Ccircle cx='388' cy='336' r='1.3'/%3E%3Ccircle cx='53' cy='239' r='1.3'/%3E%3C/g%3E%3C/svg%3E"));
+  transition: opacity 0.8s ease-out;
+}
+/* The engine has drawn: its own stars take over. */
+.sky[data-drawn]::after { opacity: 0; }
+.sky canvas { position: absolute; left: 0; top: 0; display: block; max-width: none; }
+.sky .sky-trails { transform-origin: 50% 50%; will-change: transform; }
+
+/* ---------- The hero: the name as windows onto a long exposure ---------- */
+.sky-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: var(--sky-hero-height, 100svh);
+  color: var(--sky-hero-fg, inherit);
+}
+/* The hero dissolves into the page below it. */
+.sky-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--sky-hero-fade-height, 34%);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--sky-hero-fade, transparent));
+}
+.sky-hero-inner {
+  min-height: inherit;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding-block: var(--sky-hero-pad-top, 5.5rem) clamp(2rem, 4vh, 3rem);
+  padding-inline: var(--sky-hero-gutter, 2.2vw);
+  /* The wordmark's line split answers to this width, like the engine's (560px). */
+  container: sky-hero / inline-size;
+}
+.sky-hero-top { display: grid; place-items: center; min-height: 13rem; }
+.sky-pole {
+  width: var(--sky-pole-size, clamp(64px, 6.2vw, 92px));
+  height: auto;
+  animation: sky-breathe 6s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px var(--sky-pole-glow, rgb(168 192 255 / 0.35)));
+}
+@keyframes sky-breathe { 50% { transform: scale(1.04); } }
+
+/* The slot is sized from the wordmark's own proportions before any script
+ * runs, so the page never shifts when the letters are cut. The ratios are the
+ * ink's width over its height: measure them for your font (README, "Sky").
+ * The defaults suit a heavy system sans (DejaVu Sans Bold measures 8.35 and
+ * 2.19; Helvetica and Segoe UI land near them); the engine fits the letters
+ * inside the slot whatever the font, centred, so a font that differs leaves a
+ * margin rather than spilling. */
+.sky-wordmark {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  max-width: none;
+  aspect-ratio: var(--sky-wordmark-ratio, 8.4);
+  overflow: hidden;
+  white-space: nowrap;
+  margin-block: clamp(0.5rem, 3vh, 2.5rem) clamp(1.5rem, 5vh, 3.5rem);
+  margin-inline: 0;
+  font-family: var(--sky-wordmark-font, system-ui, sans-serif);
+  font-weight: var(--sky-wordmark-weight, 800);
+  font-stretch: var(--sky-wordmark-stretch, 100%);
+  /* Sized for the text without JavaScript; with it, the canvas measures the letters itself. */
+  font-size: var(--sky-wordmark-size, 15cqi);
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-transform: uppercase;
+  color: inherit;
+}
+@container sky-hero (width < 560px) {
+  /* Two lines. Without JavaScript the words break at their <wbr>. */
+  .sky-wordmark {
+    aspect-ratio: var(--sky-wordmark-ratio-stacked, 2.2);
+    white-space: normal;
+    font-size: var(--sky-wordmark-size-stacked, 26cqi);
+  }
+}
+/* The canvas has cut the letters: the text stays for screen readers, search
+ * engines and anyone without JavaScript, and shows until then. */
+.sky-wordmark[data-cut] .sky-wordmark-text { color: transparent; }
+.sky-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding-inline: var(--sky-hero-foot-gutter, clamp(0rem, 2vw, 2rem));
+}
+
+/* ---------- The full turn: one sidereal day, always night ---------- */
+.sky-turn {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--sky-turn-night, rgb(7 10 22));
+}
+.sky-turn > .sky { z-index: -2; }
+/* Scrims: night along the inline start, where the copy is, and the page above
+ * fading in at the top. */
+.sky-turn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--_turn-side, 90deg),
+      color-mix(in srgb, var(--sky-turn-night, rgb(7 10 22)) 86%, transparent) 0%,
+      color-mix(in srgb, var(--sky-turn-night, rgb(7 10 22)) 55%, transparent) 46%,
+      transparent 72%),
+    linear-gradient(180deg, var(--sky-turn-from, transparent) 0%, transparent 18%);
+}
+.sky-turn:dir(rtl) { --_turn-side: 270deg; }
+.sky-turn-inner {
+  display: grid;
+  align-content: center;
+  min-height: var(--sky-turn-height, min(92svh, 860px));
+  padding-block: var(--sky-turn-pad-top, clamp(8rem, 16vw, 12rem)) var(--sky-turn-pad-bottom, clamp(4rem, 8vw, 6rem));
+  padding-inline: var(--sky-turn-gutter, clamp(1.25rem, 4vw, 3rem));
+}
+/* A soft scrim behind the copy, so every line keeps AA contrast over the full
+ * turn's trails at any width (axe can't see canvas pixels; sky.spec.ts
+ * measures them, pixel by pixel). */
+.sky-turn-copy {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--sky-turn-fg, rgb(234 239 255));
+}
+.sky-turn-copy::before {
+  content: "";
+  position: absolute;
+  inset: -4rem -4.5rem;
+  z-index: -1;
+  border-radius: 5rem;
+  background: color-mix(in srgb, var(--sky-turn-night, rgb(7 10 22)) 90%, transparent);
+  filter: blur(32px);
+  pointer-events: none;
+}
+.sky-turn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
+/* The star at the pole, centred on its point (a square image). */
+.sky-turn-star {
+  position: absolute;
+  inset-block-start: var(--sky-turn-star-y, 46%);
+  inset-inline-start: var(--sky-turn-star-x, 73%);
+  inline-size: var(--sky-turn-star-size, clamp(56px, 5vw, 76px));
+  margin-block-start: calc(var(--sky-turn-star-size, clamp(56px, 5vw, 76px)) / -2);
+  margin-inline-start: calc(var(--sky-turn-star-size, clamp(56px, 5vw, 76px)) / -2);
+  z-index: -1;
+}
+.sky-turn-star img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: sky-breathe 6s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px var(--sky-turn-star-glow, rgb(168 192 255 / 0.4)));
+}
+@media (max-width: 900px) {
+  .sky-turn-star { --sky-turn-star-y: 24%; --sky-turn-star-x: 76%; }
+}
+@media (max-width: 640px) {
+  /* The copy fills the column here, and so does the first action (the call to
+     action); a link after it keeps its own width, so its tap target and focus
+     ring stay its own. */
+  .sky-turn-copy { width: auto; }
+  .sky-turn-actions > :first-child { flex: 1 1 100%; }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.sky-pole, .sky-turn-star img) { animation: none; }
+  :root:not([data-motion="full"]) .sky::after { transition: none; }
+}
+[data-motion="reduce"] :is(.sky-pole, .sky-turn-star img) { animation: none; }
+[data-motion="reduce"] .sky::after { transition: none; }
+/* Capture mode (<html data-shot>): one still frame, from this file alone. */
+[data-shot] :is(.sky-pole, .sky-turn-star img) { animation: none; }
+[data-shot] .sky::after { transition: none; }
+
+/* ==========================================================================
+ * Starscape layer
+ * ========================================================================== */
+
+/* The kit's properties in Starscape tokens. :where() = zero specificity, so an
+ * app sets any --sky-* on the element and wins. The night is the cosmos token
+ * darkened toward black; the canvas colours are read by sky.js. */
+:where(.sky) {
+  --sky-ground:
+    radial-gradient(ellipse 70% 50% at 50% 26%, color-mix(in srgb, rgba(var(--cosmos-rgb), 0.5) 85%, rgba(var(--starlight-rgb), 0.5)), transparent 70%),
+    linear-gradient(180deg,
+      color-mix(in srgb, rgb(var(--cosmos-rgb)) 32%, #000),
+      color-mix(in srgb, rgb(var(--cosmos-rgb)) 52%, #000) 55%,
+      color-mix(in srgb, rgb(var(--cosmos-rgb)) 70%, rgb(var(--void-rgb))));
+  --sky-night-scrim: color-mix(in srgb, rgba(var(--cosmos-rgb), 0.74) 37%, rgba(0, 0, 0, 0.74));
+  --sky-night-ink: rgb(var(--starlight-rgb));
+  --sky-night-outline: rgba(var(--cyan-rgb), 0.9);
+  --sky-day-scrim: var(--parchment-1);
+  --sky-day-stain-1: var(--earth-stain-sage);
+  --sky-day-stain-2: var(--earth-stain-ochre);
+  --sky-day-ink: rgb(var(--ink-rgb));
+  --sky-day-outline: rgba(var(--ink-rgb), 0.92);
+}
+/* On the section, so an app can set the wordmark's on the section or the slot. */
+:where(.sky-hero) {
+  --sky-hero-fg: var(--ink);
+  --sky-hero-fade: var(--paper);
+  --sky-pole-glow: rgba(var(--starlight-rgb), 0.35);
+  --sky-wordmark-font: var(--font-stack);
+}
+:where(.sky-turn) {
+  --sky-turn-night: color-mix(in srgb, rgb(var(--cosmos-rgb)) 32%, #000);
+  --sky-turn-from: var(--paper);
+  --sky-turn-star-glow: rgba(var(--starlight-rgb), 0.4);
+}
+/* The copy is a night island (data-theme="dark"), so --ink here is the night's. */
+:where(.sky-turn-copy) { --sky-turn-fg: var(--ink); }

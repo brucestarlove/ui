@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Action card, its own CSS only · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <!-- Only what an app takes à la carte: the tokens and the two components.
+       No base (so no base/motion.css), no copy.css, no element-first looks:
+       the components must honour capture mode, reduced motion and
+       JavaScript-only Copy pills on their own. -->
+  <link rel="stylesheet" href="/packages/css/src/tokens/index.css">
+  <link rel="stylesheet" href="/packages/css/src/components/panel.css">
+  <link rel="stylesheet" href="/packages/css/src/components/action-card.css">
+  <link rel="stylesheet" href="action-card-page.css">
+  <script type="module" src="action-card.js"></script>
+</head>
+<body>
+  <main class="page">
+    <div class="action-card" id="card">
+      <div class="action-card-copy">
+        <p class="action-card-label">Starscape UI</p>
+        <h1 class="action-card-title">Use it in your app.</h1>
+        <p class="action-card-text">The card with nothing but its own CSS and the tokens.</p>
+      </div>
+      <details class="action-card-more">
+        <summary class="pill" data-variant="primary" data-size="lg" aria-controls="start-panel">
+          Get started
+          <svg class="action-card-chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6.5 8 10.5l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+      </details>
+      <div class="action-card-panel panel" id="start-panel">
+        <details class="panel-section">
+          <summary class="panel-head">Import paths</summary>
+          <ul class="panel-rows" role="list">
+            <li>
+              <span class="panel-who"><span class="panel-name">Everything</span></span>
+              <code class="panel-value" id="path-all">import '@starlove/ui';</code>
+              <button type="button" class="pill" data-copy-target="#path-all">Copy<span class="visually-hidden"> the import for everything</span></button>
+            </li>
+          </ul>
+        </details>
+      </div>
+      <a class="action-card-link pill" data-size="lg" href="#card">Read the docs</a>
+    </div>
+  </main>
+</body>
+</html>

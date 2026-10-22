@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tooltip placement · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <link rel="stylesheet" href="tooltip.css">
+  <script type="module" src="tooltip.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Starscape</strong>
+    <button type="button" id="in-header" data-tooltip="Search (/)">Search</button>
+  </header>
+  <main>
+    <h1>Tooltips under a fixed header</h1>
+    <p class="row"><button type="button" id="near" data-tooltip="Saves a copy">Save</button></p>
+    <p class="row far"><button type="button" id="far" data-tooltip="Far from the header"><span>Far</span></button></p>
+    <p class="row"><button type="button" id="other" data-tooltip="Another one">Other</button> <a href="#far" id="plain-link">A plain link</a></p>
+    <p class="row"><button type="button" id="open-dialog">Open the dialog</button></p>
+    <section class="sticky-demo">
+      <header class="sub" id="sub">A sticky section header <button type="button" id="in-sub" data-tooltip="In the sticky header">In it</button></header>
+      <p class="row"><button type="button" id="under-sub" data-tooltip="Below the sticky header">Under it</button></p>
+      <div class="tall"></div>
+    </section>
+  </main>
+  <dialog id="dialog" aria-label="A dialog">
+    <p>Escape closes the tooltip first, then the dialog.</p>
+    <button type="button" id="in-dialog" data-tooltip="Inside the dialog">Inside</button>
+  </dialog>
+</body>
+</html>

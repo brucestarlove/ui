@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery · ss-ui tests</title>
+  <!-- ?theme, ?motion and ?shot, before first paint, as an app's theme-init would. -->
+  <script src="/packages/css/src/theme-init.js"></script>
+  <!-- The whole library, so the element-first <button> and <kbd> styles meet the lightbox. -->
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <!-- The page's own layout, not the component's. -->
+  <link rel="stylesheet" href="gallery-page.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+  <!-- The gallery spec's page (gallery.spec.ts), like starscape.biz's gallery lab:
+       six screenshots, three of them the hard cases (a tall capture, a phone, a very
+       wide screen), then a gallery of one. The images and their sizes come from
+       gallery/make.py; index 2 is the tall one, 3 the phone, 4 the wide one. -->
+  <header class="site-header">
+    <nav aria-label="Fixture">
+      <a href="#top">Top</a>
+      <a href="#more">More</a>
+    </nav>
+  </header>
+  <main id="top">
+    <h1>Gallery</h1>
+    <p>Screenshots as thumbnails that open in a lightbox.</p>
+    <ul class="gallery" data-gallery aria-label="Screenshots">
+      <li>
+        <a class="gallery-link" href="gallery/studio-1882.webp" data-width="1882" data-height="1014"
+           data-srcset="gallery/studio-960.webp 960w, gallery/studio-1600.webp 1600w, gallery/studio-1882.webp 1882w"
+           data-caption="UI Studio, with its pipeline open.">
+          <img src="gallery/studio-thumb-240.webp" srcset="gallery/studio-thumb-480.webp 2x" width="240" height="180"
+               alt="A test capture of a design studio, with its pipeline beside a board of generated screens." loading="lazy" decoding="async">
+        </a>
+      </li>
+      <li>
+        <a class="gallery-link" href="gallery/night-1832.webp" data-width="1832" data-height="938"
+           data-srcset="gallery/night-960.webp 960w, gallery/night-1600.webp 1600w, gallery/night-1832.webp 1832w"
+           data-caption="A board by night.">
+          <img src="gallery/night-thumb-240.webp" srcset="gallery/night-thumb-480.webp 2x" width="240" height="180"
+               alt="A test capture of a kanban board by night, with columns from Backlog to Done." loading="lazy" decoding="async">
+        </a>
+      </li>
+      <li>
+        <a class="gallery-link" href="gallery/tall-1440.webp" data-width="1440" data-height="6000"
+           data-srcset="gallery/tall-960.webp 960w, gallery/tall-1440.webp 1440w"
+           data-caption="A full-page capture, 1440 by 6000 pixels.">
+          <img src="gallery/tall-thumb-240.webp" srcset="gallery/tall-thumb-480.webp 2x" width="240" height="180"
+               alt="A test capture of a tall page, from its hero at the top through ten bands to its footer." loading="lazy" decoding="async">
+        </a>
+      </li>
+      <li>
+        <a class="gallery-link" href="gallery/phone-390.webp" data-width="390" data-height="844"
+           data-srcset="gallery/phone-390.webp 390w">
+          <img src="gallery/phone-thumb-240.webp" srcset="gallery/phone-thumb-390.webp 1.625x" width="240" height="180"
+               alt="A test capture of a phone screen with a header and four cards." loading="lazy" decoding="async">
+        </a>
+      </li>
+      <li>
+        <a class="gallery-link" href="gallery/wide-2400.webp" data-width="2400" data-height="675"
+           data-srcset="gallery/wide-960.webp 960w, gallery/wide-1600.webp 1600w, gallery/wide-2400.webp 2400w"
+           data-caption="Four panels in one wide capture.">
+          <img src="gallery/wide-thumb-240.webp" srcset="gallery/wide-thumb-480.webp 2x" width="240" height="180"
+               alt="A test capture of a very wide screen with four panels side by side." loading="lazy" decoding="async">
+        </a>
+      </li>
+      <li>
+        <a class="gallery-link" href="gallery/day-1832.webp" data-width="1832" data-height="938"
+           data-srcset="gallery/day-960.webp 960w, gallery/day-1600.webp 1600w, gallery/day-1832.webp 1832w">
+          <img src="gallery/day-thumb-240.webp" srcset="gallery/day-thumb-480.webp 2x" width="240" height="180"
+               alt="A test capture of the same kanban board by day, on parchment." loading="lazy" decoding="async">
+        </a>
+      </li>
+    </ul>
+
+    <h2 id="more">A gallery of one</h2>
+    <p>One image opens on its own, with no way to step.</p>
+    <ul class="gallery" data-gallery aria-label="A single screenshot">
+      <li>
+        <a class="gallery-link" href="gallery/day-1832.webp" data-width="1832" data-height="938"
+           data-srcset="gallery/day-960.webp 960w, gallery/day-1600.webp 1600w, gallery/day-1832.webp 1832w">
+          <img src="gallery/day-thumb-240.webp" srcset="gallery/day-thumb-480.webp 2x" width="240" height="180"
+               alt="A test capture of the kanban board by day, shown on its own." loading="lazy" decoding="async">
+        </a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

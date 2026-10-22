@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <script type="module" src="auth.js"></script>
+</head>
+<body>
+  <!-- templates/auth as an app writes it (the CSS header and the README, "Sign-in page"), with generic copy. -->
+  <main class="auth sky-turn" data-sky-turn="arrived">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="auth-card">
+      <p class="auth-brand"><img src="/apps/web-demo/public/Starscape-Star.png" alt="" width="28" height="28"> <span>Starscape</span></p>
+      <h1 id="auth-title">Sign in</h1>
+      <p class="auth-lede">Pick up where you left off.</p>
+      <form class="auth-form" method="post" action="auth-done.html" aria-labelledby="auth-title">
+        <p class="auth-error" id="auth-error" role="alert"></p>
+        <div class="auth-field">
+          <label for="auth-username">Username or email</label>
+          <input id="auth-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="auth-error">
+        </div>
+        <div class="auth-field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" required aria-describedby="auth-error">
+        </div>
+        <div class="auth-actions">
+          <button type="submit">Sign in</button>
+          <a class="auth-forgot" href="auth-done.html?forgot">Forgot your password?</a>
+        </div>
+      </form>
+      <div class="auth-alt" data-js-only>
+        <p class="auth-or">or</p>
+        <button type="button" data-variant="ghost">Sign in with a passkey</button>
+      </div>
+      <p class="auth-note">No account yet? <a href="auth-done.html?new">Create one</a>.</p>
+      <div class="auth-tools">
+        <div class="theme-switch" role="group" aria-label="Theme">
+          <button type="button" data-set-theme="dark" aria-pressed="false">Night</button>
+          <button type="button" data-set-theme="light" aria-pressed="false">Day</button>
+        </div>
+      </div>
+    </div>
+    <div class="sky-turn-star" data-sky-pole aria-hidden="true">
+      <img src="/apps/web-demo/public/Starscape-Star.png" alt="" width="76" height="76">
+    </div>
+  </main>
+</body>
+</html>

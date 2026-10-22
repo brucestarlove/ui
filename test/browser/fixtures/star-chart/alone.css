@@ -1,0 +1,5 @@
+/* star-chart-alone.html: the page around the chart, and nothing of the package's
+ * but components/star-chart.css. The chart starts below the fold. */
+body { margin: 0; font-family: system-ui, sans-serif; color: #1d2528; background: #f5ecd6; }
+main { padding: 1rem; }
+.spacer { min-height: 120vh; }

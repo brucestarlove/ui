@@ -1,0 +1,29 @@
+/* The Sky lane (lanes/SkyLane.tsx): demo-only sizes. On a page the hero fills
+ * the first screen and the full turn closes it; here each sits in a box. */
+.sky-lane { display: grid; gap: 1rem; }
+.sky-lane-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.sky-lane-hero,
+.sky-lane-turn {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface, 14px);
+}
+.sky-lane-hero {
+  --sky-hero-height: 34rem;
+  --sky-hero-pad-top: 1rem;
+}
+.sky-lane-hero .sky-hero-top { min-height: 10rem; }
+.sky-lane-lede { max-width: 34rem; margin: 0; color: var(--lede-color); }
+
+.sky-lane-turn {
+  --sky-turn-height: 28rem;
+  --sky-turn-pad-top: 4rem;
+  --sky-turn-pad-bottom: 3rem;
+}
+.sky-lane-turn h4 {
+  max-width: 14ch;
+  margin-block-end: 1rem;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  line-height: 1.02;
+}

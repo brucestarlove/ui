@@ -1,6 +1,6 @@
 {
   "name": "@starlove/ui",
-  "version": "3.3.3",
+  "version": "3.4.0",
   "description": "Starscape v3 — pure CSS design system (tokens, base, backgrounds, components)",
   "type": "module",
   "license": "MIT",
@@ -27,7 +27,8 @@
     "access": "public"
   },
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./src/theme-init.js"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs"
@@ -66,6 +67,11 @@
     "./components/card-accordion": "./src/components/card-accordion.css",
     "./components/search-results": "./src/components/search-results.css",
     "./components/lightbox":      "./src/components/lightbox.css",
+    "./components/gallery":       "./src/components/gallery.css",
+    "./components/sky":           "./src/components/sky.css",
+    "./components/theme-switch":  "./src/components/theme-switch.css",
+    "./components/theme-toggle":  "./src/components/theme-toggle.css",
+    "./components/nav-dialog":    "./src/components/nav-dialog.css",
     "./components/topbar":        "./src/components/topbar.css",
     "./components/topbar-btn":    "./src/components/topbar-btn.css",
     "./components/topbar-search": "./src/components/topbar-search.css",
@@ -103,6 +109,10 @@
     "./components/tag-input":     "./src/components/tag-input.css",
     "./components/number-field":  "./src/components/number-field.css",
     "./components/code-block":    "./src/components/code-block.css",
+    "./components/copy":          "./src/components/copy.css",
+    "./components/panel":         "./src/components/panel.css",
+    "./components/action-card":   "./src/components/action-card.css",
+    "./components/star-chart":    "./src/components/star-chart.css",
     "./components/description-list": "./src/components/description-list.css",
     "./components/toast":         "./src/components/toast.css",
     "./components/sonner":        "./src/components/sonner.css",
@@ -115,6 +125,7 @@
     "./templates":                "./src/templates/index.css",
     "./templates/shell":          "./src/templates/shell.css",
     "./templates/sidebar":        "./src/templates/sidebar.css",
+    "./templates/auth":           "./src/templates/auth.css",
     "./starscape": {
       "types": "./src/starscape.d.ts",
       "default": "./src/starscape.js"
@@ -123,10 +134,68 @@
       "types": "./src/tooltip-placement.d.ts",
       "default": "./src/tooltip-placement.js"
     },
+    "./gallery": {
+      "types": "./src/gallery.d.ts",
+      "default": "./src/gallery.js"
+    },
+    "./gallery-plan": {
+      "types": "./src/gallery-plan.d.ts",
+      "default": "./src/gallery-plan.js"
+    },
+    "./sky": {
+      "types": "./src/sky.d.ts",
+      "default": "./src/sky.js"
+    },
+    "./sky-math": {
+      "types": "./src/sky-math.d.ts",
+      "default": "./src/sky-math.js"
+    },
+    "./sky-speed": {
+      "types": "./src/sky-speed.d.ts",
+      "default": "./src/sky-speed.js"
+    },
+    "./prefs": {
+      "types": "./src/prefs.d.ts",
+      "default": "./src/prefs.js"
+    },
+    "./theme-init":               "./src/theme-init.js",
+    "./reveal": {
+      "types": "./src/reveal.d.ts",
+      "default": "./src/reveal.js"
+    },
+    "./nav-dialog": {
+      "types": "./src/nav-dialog.d.ts",
+      "default": "./src/nav-dialog.js"
+    },
+    "./scroll-aware": {
+      "types": "./src/scroll-aware.d.ts",
+      "default": "./src/scroll-aware.js"
+    },
+    "./copy": {
+      "types": "./src/copy.d.ts",
+      "default": "./src/copy.js"
+    },
+    "./star-chart": {
+      "types": "./src/star-chart.d.ts",
+      "default": "./src/star-chart.js"
+    },
+    "./star-chart-data": {
+      "types": "./src/star-chart-data.d.ts",
+      "default": "./src/star-chart-data.js"
+    },
+    "./star-chart-render": {
+      "types": "./src/star-chart-render.d.ts",
+      "default": "./src/star-chart-render.js"
+    },
+    "./url": {
+      "types": "./src/url.d.ts",
+      "default": "./src/url.js"
+    },
     "./utilities":                "./src/utilities/index.css",
     "./utilities/visually-hidden": "./src/utilities/visually-hidden.css",
     "./utilities/skip-link":      "./src/utilities/skip-link.css",
     "./utilities/text-gradient":  "./src/utilities/text-gradient.css",
+    "./utilities/reveal":         "./src/utilities/reveal.css",
     "./cursors":                  "./src/cursors/index.css",
     "./cursors/*":                "./src/cursors/*"
   }

@@ -73,3 +73,17 @@
 [data-motion="reduce"] .toast {
   animation: none !important;
 }
+
+/* ---------- Capture mode ----------
+ *
+ * <html data-shot> (?shot, set by theme-init.js) is for screenshots and
+ * social cards: one still frame. Nothing animates or transitions, and the
+ * background engine (starscape.js) draws a single frame. Content that eases
+ * in (utilities/reveal) shows at once. */
+[data-shot] *,
+[data-shot] *::before,
+[data-shot] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-shot] { scroll-behavior: auto !important; }

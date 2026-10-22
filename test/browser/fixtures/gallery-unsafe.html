@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery with unsafe links · ss-ui tests</title>
+  <!-- ?theme, ?motion and ?shot, before first paint, as an app's theme-init would. -->
+  <script src="/packages/css/src/theme-init.js"></script>
+  <!-- Only the component, as starscape.biz imports it: no tokens and no base, so
+       nothing but components/gallery.css answers for its motion (gallery.spec.ts,
+       capture mode). The kit's fallbacks draw it. -->
+  <link rel="stylesheet" href="/packages/css/src/components/gallery.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Gallery, with links that aren't safe to follow</h1>
+    <!-- Secu's review of 3.4.0: the gallery leaves a link it can't follow safely
+         to the browser, and never puts an unsafe srcset candidate in the lightbox. -->
+    <ul class="gallery" data-gallery aria-label="Screenshots">
+      <li>
+        <a class="gallery-link" href="gallery/studio-1882.webp" data-width="1882" data-height="1014"
+           data-srcset="javascript:alert(1) 960w, gallery/studio-1600.webp 1600w, gallery/studio-1882.webp 1882w"
+           data-caption="A safe link with an unsafe candidate in its srcset.">
+          <img src="gallery/studio-thumb-240.webp" width="240" height="180" alt="A test capture of a design studio." decoding="async">
+        </a>
+      </li>
+      <li>
+        <a class="gallery-link" href="javascript:void(document.title='followed')" data-width="1832" data-height="938">
+          <img src="gallery/night-thumb-240.webp" width="240" height="180" alt="A test capture of a board by night, behind an unsafe link." decoding="async">
+        </a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

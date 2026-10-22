@@ -1,0 +1,355 @@
+/* Starscape v3 — gallery: thumbnails that open in a lightbox.
+ *
+ *   <ul class="gallery" data-gallery aria-label="Screenshots">
+ *     <li>
+ *       <a class="gallery-link" href="/img/home-2400.webp"
+ *          data-width="2400" data-height="1500"
+ *          data-srcset="/img/home-960.webp 960w, /img/home-2400.webp 2400w"
+ *          data-caption="Optional caption.">
+ *         <img src="/img/home-thumb.webp" width="240" height="180" alt="…" loading="lazy">
+ *       </a>
+ *     </li>
+ *   </ul>
+ *
+ *   import { initGalleries } from '@starlove/ui/gallery';  // the lightbox
+ *
+ * Without JavaScript each thumbnail is a plain link to its image. The script
+ * builds one native <dialog> per gallery on <body>. Full contract: the package
+ * README, "Gallery".
+ *
+ * Ported from starscape.biz (src/kit/gallery, 2026-10-21). Two layers:
+ *   1. The kit — every colour, font and length is a --gallery-* or
+ *      --lightbox-* property with a fallback, so it stands alone.
+ *   2. Starscape — at the bottom: those properties mapped onto the token
+ *      vocabulary (parchment by day, the deep sky by night), wrapped in
+ *      :where() so an app's own --gallery-* / --lightbox-* always win; and
+ *      guards that keep the element-first <button>/<kbd> styles off the
+ *      lightbox's controls.
+ *
+ * Thumbnails   --gallery-thumb (min width, 10rem)  --gallery-gap  --gallery-aspect (4 / 3)
+ *              --gallery-radius  --gallery-bg  --gallery-line  --gallery-line-hover  --gallery-focus
+ *              --gallery-hover-zoom (1.03)
+ * Lightbox     --lightbox-bg  --lightbox-fg  --lightbox-muted  --lightbox-line  --lightbox-accent
+ *              --lightbox-control-bg  --lightbox-focus  --lightbox-radius  --lightbox-shadow
+ *              --lightbox-font  --lightbox-label-font  --lightbox-label-tracking  --lightbox-label-case
+ *              --lightbox-side (button column, 4.5rem)  --lightbox-ease
+ *              --lightbox-shift (2rem) and --lightbox-zoom (0.98): how far a new image slides and
+ *              how small it starts; both go to none under reduced motion.
+ *
+ * Motion: the lightbox fades in, a new image slides and settles, and a hovered
+ * thumbnail zooms a little. Reduced motion (the OS unless data-motion="full",
+ * or data-motion="reduce") keeps only the fades. Capture mode (<html data-shot>)
+ * keeps nothing, from this file alone, for apps that take it without
+ * base/motion.css. Night draws a still star field (--lightbox-stars).
+ *
+ * Budget: 3 KB gzipped, minified, both layers (test/gallery-weight.test.mjs).
+ *
+ * No clash with the older .lightbox overlay (components/lightbox.css): every
+ * class here is gallery-*.
+ */
+
+/* ---------- Thumbnails ---------- */
+.gallery {
+  --_gap: var(--gallery-gap, 0.75rem);
+  display: grid;
+  /* Small columns, and always at least two. */
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--gallery-thumb, 10rem), calc(50% - var(--_gap) / 2)), 1fr));
+  gap: var(--_gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gallery > li { margin: 0; padding: 0; min-width: 0; }
+.gallery-link {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--gallery-line, rgb(128 128 128 / 0.35));
+  border-radius: var(--gallery-radius, 8px);
+  background: var(--gallery-bg, rgb(128 128 128 / 0.12));
+  transition: border-color 0.25s;
+}
+.gallery-link img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: var(--gallery-aspect, 4 / 3);
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.5s var(--lightbox-ease, ease);
+}
+.gallery-link:hover { border-color: var(--gallery-line-hover, currentColor); }
+.gallery-link:hover img { transform: scale(var(--gallery-hover-zoom, 1.03)); }
+.gallery-link:focus-visible { outline: 2px solid var(--gallery-focus, Highlight); outline-offset: 3px; }
+
+/* ---------- Lightbox ---------- */
+:root:has(.gallery-dialog[open]) { overflow: hidden; }
+.gallery-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--lightbox-bg, #05070f);
+  color: var(--lightbox-fg, #f2f4fb);
+  font-family: var(--lightbox-font, system-ui, sans-serif);
+  overscroll-behavior: contain;
+}
+.gallery-dialog::backdrop { background: var(--lightbox-bg, #05070f); }
+.gallery-dialog[open] {
+  display: grid;
+  grid-template:
+    "bar  bar   bar"  auto
+    "prev stage next" minmax(0, 1fr)
+    ".    foot  ."    auto
+    / var(--lightbox-side, 4.5rem) minmax(0, 1fr) var(--lightbox-side, 4.5rem);
+  animation: gallery-fade 0.25s ease-out;
+}
+@keyframes gallery-fade { from { opacity: 0; } }
+
+.gallery-bar {
+  grid-area: bar;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  padding: max(0.6rem, env(safe-area-inset-top)) max(0.8rem, env(safe-area-inset-right)) 0.6rem 0.8rem;
+}
+.gallery-stage {
+  grid-area: stage;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  /* Visible, so the image's shadow isn't cut off at the stage's edges. */
+  overflow: visible;
+  /* Horizontal drags are swipes; vertical ones scroll a filled image. */
+  touch-action: pan-y pinch-zoom;
+}
+.gallery-img {
+  display: block;
+  max-width: none;
+  border-radius: var(--lightbox-radius, 6px);
+  box-shadow: var(--lightbox-shadow, 0 1.5rem 4rem rgb(0 0 0 / 0.4));
+  background: var(--lightbox-control-bg, rgb(255 255 255 / 0.06));
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity 0.3s ease-out, transform 0.45s var(--lightbox-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+/* The previous file, until the next one has decoded (gallery.js, show). */
+.gallery-img.is-loading { opacity: 0; transition: none; }
+/* A new image starts here and settles; --gallery-dir is -1, 0 or 1. */
+.gallery-img.is-in {
+  opacity: 0;
+  transform: translateX(calc(var(--lightbox-shift, 2rem) * var(--gallery-dir, 0))) scale(var(--lightbox-zoom, 0.98));
+  transition: none;
+}
+.gallery-dialog.can-fill .gallery-img { cursor: zoom-in; }
+.gallery-dialog.is-filled .gallery-img { cursor: zoom-out; }
+.gallery-dialog.is-filled .gallery-stage {
+  place-items: start center;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lightbox-line, rgb(255 255 255 / 0.3)) transparent;
+}
+.gallery-dialog.is-filled .gallery-stage:focus-visible { outline: 2px solid var(--lightbox-focus, Highlight); outline-offset: -2px; }
+
+.gallery-foot {
+  grid-area: foot;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.6rem;
+  min-height: 4rem;
+  padding: 0.75rem 0.5rem max(0.9rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.gallery-caption { max-width: 60ch; margin: 0; color: var(--lightbox-muted, rgb(242 244 251 / 0.75)); font-size: 0.95rem; line-height: 1.45; }
+.gallery-dots { display: flex; gap: 0.45rem; }
+.gallery-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--lightbox-line, rgb(255 255 255 / 0.3)); transition: background-color 0.25s, transform 0.25s; }
+.gallery-dots i.is-current { background: var(--lightbox-accent, currentColor); transform: scale(1.35); }
+
+/* Buttons: 44 px targets, with the icons drawn in CSS so they take the text colour. */
+.gallery-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--lightbox-line, rgb(255 255 255 / 0.3));
+  border-radius: 999px;
+  background: var(--lightbox-control-bg, rgb(255 255 255 / 0.06));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.gallery-btn:hover { border-color: var(--lightbox-accent, currentColor); }
+.gallery-btn:focus-visible { outline: 2px solid var(--lightbox-focus, Highlight); outline-offset: 2px; }
+.gallery-prev { grid-area: prev; place-self: center; }
+.gallery-next { grid-area: next; place-self: center; }
+.gallery-prev::before, .gallery-next::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: translateX(-2px) rotate(45deg);
+}
+.gallery-prev::before { transform: translateX(2px) rotate(-135deg); }
+.gallery-close::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transform: rotate(45deg);
+}
+.gallery-fill {
+  display: inline-flex;
+  gap: 0.6rem;
+  padding: 0 1.1rem;
+  font-family: var(--lightbox-label-font, inherit);
+  font-size: 0.75rem;
+  letter-spacing: var(--lightbox-label-tracking, 0.06em);
+  text-transform: var(--lightbox-label-case, none);
+}
+.gallery-fill kbd {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--lightbox-line, rgb(255 255 255 / 0.3));
+  border-radius: 4px;
+  font: inherit;
+  color: var(--lightbox-muted, inherit);
+}
+/* No keyboard hint where there's no keyboard to speak of. */
+@media (hover: none) { .gallery-fill kbd { display: none; } }
+.gallery-dialog [hidden] { display: none; }
+.gallery-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Phones: the image takes the full width, and stepping moves below it. */
+@media (max-width: 640px) {
+  .gallery-dialog[open] {
+    grid-template:
+      "bar   bar   bar"   auto
+      "stage stage stage" minmax(0, 1fr)
+      "prev  foot  next"  auto
+      / 4rem minmax(0, 1fr) 4rem;
+  }
+  .gallery-stage { padding: 0 0.5rem; }
+}
+
+/* Reduced motion: the OS setting unless the app forces full motion, or the
+ * app's own data-motion="reduce" (base/motion.css). The image only fades. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.gallery-dialog, .gallery) { --lightbox-shift: 0px; --lightbox-zoom: 1; --gallery-hover-zoom: 1; }
+}
+[data-motion="reduce"] :is(.gallery-dialog, .gallery) { --lightbox-shift: 0px; --lightbox-zoom: 1; --gallery-hover-zoom: 1; }
+/* Capture mode (<html data-shot>, ?shot): one still frame for screenshots and
+ * social cards. Nothing fades, slides or zooms, a hovered thumbnail included,
+ * from this file alone: an app may import it without base/motion.css. */
+[data-shot] :is(.gallery, .gallery-dialog),
+[data-shot] :is(.gallery, .gallery-dialog) * {
+  animation: none !important;
+  transition: none !important;
+}
+[data-shot] .gallery { --gallery-hover-zoom: 1; }
+@media (forced-colors: active) {
+  .gallery-btn, .gallery-link { border-color: ButtonText; }
+  .gallery-dots i.is-current { background: Highlight; }
+}
+
+/* ==========================================================================
+ * Starscape layer
+ * ========================================================================== */
+
+/* The kit's properties in Starscape tokens. :where() = zero specificity, so an
+ * app sets any --gallery-* / --lightbox-* on .gallery or .gallery-dialog and
+ * wins. Set on both, so each resolves tokens where it sits (the dialog is a
+ * child of <body>). Day: parchment with ink controls. */
+:where(.gallery, .gallery-dialog) {
+  --gallery-radius: var(--radius-control, 10px);
+  --gallery-bg: var(--surface);
+  --gallery-line: var(--accent-border);
+  --gallery-line-hover: var(--accent);
+  --gallery-focus: var(--accent);
+
+  --lightbox-bg: var(--paper);
+  --lightbox-fg: var(--ink);
+  /* The lede's ink, not --muted: a caption must read at 4.5:1 on parchment. */
+  --lightbox-muted: var(--lede-color, var(--ink));
+  --lightbox-line: var(--accent-border);
+  --lightbox-accent: var(--accent);
+  --lightbox-control-bg: var(--surface-raised);
+  --lightbox-focus: var(--accent);
+  --lightbox-radius: var(--radius-control, 10px);
+  --lightbox-shadow: var(--shadow), 0 0 0 1px var(--line);
+  --lightbox-font: var(--font-stack, system-ui, sans-serif);
+  --lightbox-label-font: var(--font-mono, ui-monospace, monospace);
+  --lightbox-label-tracking: 0.14em;
+  --lightbox-label-case: uppercase;
+}
+/* Phones: three small thumbnails a row (two at 320 px), not two large ones. */
+@media (max-width: 640px) {
+  :where(.gallery) { --gallery-thumb: 6.5rem; }
+}
+
+/* Night: the sky behind the page, darker, so a screenshot reads as lit; a
+ * hairline instead of a cast shadow; and a quiet, still star field, drawn once
+ * here (--_stars) and switched on by either night rule. */
+.gallery-dialog {
+  --_stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg fill='%23dfe7ff'%3E%3Ccircle cx='21' cy='37' r='.7' opacity='.4'/%3E%3Ccircle cx='148' cy='88' r='.9' opacity='.45'/%3E%3Ccircle cx='233' cy='41' r='.6' opacity='.3'/%3E%3Ccircle cx='377' cy='64' r='.8' opacity='.4'/%3E%3Ccircle cx='58' cy='171' r='.6' opacity='.3'/%3E%3Ccircle cx='266' cy='236' r='1' opacity='.5'/%3E%3Ccircle cx='405' cy='199' r='.6' opacity='.3'/%3E%3Ccircle cx='112' cy='277' r='.7' opacity='.35'/%3E%3Ccircle cx='336' cy='296' r='.7' opacity='.35'/%3E%3Ccircle cx='86' cy='402' r='.8' opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: var(--lightbox-stars, none);
+}
+:where([data-theme="dark"] .gallery-dialog) {
+  --lightbox-bg: rgb(6 9 20);
+  --lightbox-control-bg: rgba(var(--cosmos-rgb), 0.9);
+  --lightbox-shadow: 0 0 0 1px var(--line);
+  --lightbox-stars: var(--_stars);
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"]) .gallery-dialog) {
+    --lightbox-bg: rgb(6 9 20);
+    --lightbox-control-bg: rgba(var(--cosmos-rgb), 0.9);
+    --lightbox-shadow: 0 0 0 1px var(--line);
+    --lightbox-stars: var(--_stars);
+  }
+}
+
+/* Guards: the element-first <button> (button.css) lifts, brightens, bevels
+ * and press-inverts; the lightbox's controls stay quiet glass. The sweep ring
+ * (button-arc.css, on ::after) is kept: the icons live on ::before. */
+.gallery-btn,
+.gallery-btn:is(:hover, :active, :focus-visible) {
+  transform: none;
+  filter: none;
+  box-shadow: none;
+  background: var(--lightbox-control-bg, rgb(255 255 255 / 0.06));
+  color: inherit;
+  font-weight: 500;
+}
+.gallery-fill kbd {
+  min-width: 0;
+  height: auto;
+  border-bottom-width: 1px;
+  background: transparent;
+  box-shadow: none;
+  font-weight: inherit;
+  font-size: inherit;
+}

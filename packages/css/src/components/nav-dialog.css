@@ -1,0 +1,227 @@
+/* Starscape v3 — nav-dialog: the phone menu, full screen, on a native <dialog>.
+ *
+ *   <header>
+ *     …
+ *     <button class="nav-dialog-open" type="button" data-nav-dialog-open="menu">Menu</button>
+ *     <a class="nav-dialog-fallback" href="#sitemap">Menu</a>
+ *   </header>
+ *
+ *   <dialog class="nav-dialog" id="menu" aria-label="Menu" data-nav-dialog
+ *           data-close-media="(min-width: 901px)">
+ *     <div class="nav-dialog-top">
+ *       <a class="brand" href="/" aria-label="Starscape, home">…</a>
+ *       <button class="nav-dialog-close" type="button" data-nav-dialog-close>Close</button>
+ *     </div>
+ *     <nav class="nav-dialog-links" aria-label="Menu">
+ *       <a href="/projects/" aria-current="page">Projects</a>
+ *       <a href="#contact">Contact</a>
+ *     </nav>
+ *     <div class="nav-dialog-foot">…</div>
+ *   </dialog>
+ *
+ *   import { initNavDialogs } from '@starlove/ui/nav-dialog';  // the behaviour
+ *
+ * Without JavaScript the button is hidden and the link goes to the page's site
+ * map; <html data-js> swaps them (theme-init sets it before first paint, and
+ * initNavDialogs sets it too). The app shows the pair where its inline nav
+ * doesn't fit, and data-close-media closes the dialog when the window widens
+ * past that. Full contract: the package README, "Nav dialog".
+ *
+ * Ported from starscape.biz's full-screen menu (src/styles/chrome.css,
+ * 2026-10-21) and kept generic: the app brings its brand and links. Two
+ * layers, as in gallery.css:
+ *   1. The kit — every colour, font and length is a --nav-dialog-* property
+ *      with a fallback, so it stands alone.
+ *   2. Starscape — at the bottom: those properties mapped onto the tokens at
+ *      zero specificity (an app's own --nav-dialog-* always win), and guards
+ *      against the element-first <button> and <a> styles.
+ *
+ * Surface  --nav-dialog-bg  --nav-dialog-fg  --nav-dialog-line  --nav-dialog-accent  --nav-dialog-focus
+ *          --nav-dialog-font  --nav-dialog-gutter (side padding)  --nav-dialog-top-height (the top row,
+ *          so Close can sit where the header's Menu button sits)
+ * Links    --nav-dialog-link-font  --nav-dialog-link-size  --nav-dialog-link-weight  --nav-dialog-link-tracking
+ * Pills    --nav-dialog-label-font  --nav-dialog-label-size  --nav-dialog-label-tracking  --nav-dialog-label-case
+ * Motion   --nav-dialog-duration  --nav-dialog-ease: the fade in; none under reduced motion or data-shot.
+ */
+
+/* ---------- The trigger: a button with JavaScript, a link without ---------- */
+:where(.nav-dialog-open, .nav-dialog-fallback, .nav-dialog-close) { display: inline-flex; }
+:root:not([data-js]) .nav-dialog-open,
+[data-js] .nav-dialog-fallback { display: none; }
+
+.nav-dialog-open,
+.nav-dialog-fallback,
+.nav-dialog-close {
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--nav-dialog-line, currentColor);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nav-dialog-fg, inherit);
+  font-family: var(--nav-dialog-label-font, ui-monospace, monospace);
+  font-size: var(--nav-dialog-label-size, 0.7rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--nav-dialog-label-tracking, 0.16em);
+  text-transform: var(--nav-dialog-label-case, uppercase);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: var(--sl-cursor-link, pointer);
+  transition: border-color 0.2s, color 0.2s;
+}
+.nav-dialog-open:hover,
+.nav-dialog-fallback:hover,
+.nav-dialog-close:hover { border-color: var(--nav-dialog-accent, currentColor); }
+.nav-dialog-open:focus-visible,
+.nav-dialog-fallback:focus-visible,
+.nav-dialog-close:focus-visible { outline: 2px solid var(--nav-dialog-focus, Highlight); outline-offset: 2px; }
+
+/* ---------- The dialog ---------- */
+/* The page behind stays where it is. */
+:root:has(.nav-dialog[open]) { overflow: hidden; }
+
+.nav-dialog {
+  --_gutter: var(--nav-dialog-gutter, clamp(1.25rem, 4vw, 3rem));
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  /* Safe areas are physical, and the gutter is the same on both sides. */
+  padding-block: max(1rem, env(safe-area-inset-top)) max(2rem, env(safe-area-inset-bottom));
+  padding-left: max(var(--_gutter), env(safe-area-inset-left));
+  padding-right: max(var(--_gutter), env(safe-area-inset-right));
+  border: 0;
+  background: var(--nav-dialog-bg, #0a0f20);
+  color: var(--nav-dialog-fg, #eaefff);
+  font-family: var(--nav-dialog-font, system-ui, sans-serif);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nav-dialog[open] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  animation: nav-dialog-in var(--nav-dialog-duration, 0.35s) var(--nav-dialog-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+/* Clear, so the menu fades in over the page rather than over a flat colour. */
+.nav-dialog::backdrop { background: transparent; }
+@keyframes nav-dialog-in { from { opacity: 0; } }
+
+.nav-dialog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--nav-dialog-top-height, 3.5rem);
+}
+/* At the end of the row, with or without a brand before it. */
+.nav-dialog-top > .nav-dialog-close { margin-inline-start: auto; }
+.nav-dialog-links {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.4rem;
+  padding-block: 1.5rem;
+}
+.nav-dialog-links :is(ul, ol) {
+  display: grid;
+  justify-items: start;
+  gap: inherit;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav-dialog-links a {
+  font-family: var(--nav-dialog-link-font, inherit);
+  font-size: var(--nav-dialog-link-size, clamp(2.4rem, 10vw, 3.6rem));
+  font-weight: var(--nav-dialog-link-weight, 600);
+  line-height: 1.1;
+  letter-spacing: var(--nav-dialog-link-tracking, -0.01em);
+  overflow-wrap: anywhere;
+}
+.nav-dialog-links a[aria-current="page"] {
+  text-decoration-line: underline;
+  text-decoration-color: var(--nav-dialog-accent, currentColor);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
+.nav-dialog :is(.nav-dialog-top, .nav-dialog-links) a:focus-visible {
+  outline: 2px solid var(--nav-dialog-focus, Highlight);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.nav-dialog-foot {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+/* Reduced motion — the OS setting unless the app forces full motion, or the
+ * app's own data-motion="reduce" — and capture mode (data-shot): no fade, and
+ * nothing moves on the pills, the sweep ring on their ::after included. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .nav-dialog[open] { animation: none; }
+  :root:not([data-motion="full"]) :is(.nav-dialog-open, .nav-dialog-fallback, .nav-dialog-close),
+  :root:not([data-motion="full"]) :is(.nav-dialog-open, .nav-dialog-close)::after { transition: none; animation: none; }
+}
+:is([data-motion="reduce"], [data-shot]) .nav-dialog[open] { animation: none; }
+:is([data-motion="reduce"], [data-shot]) :is(.nav-dialog-open, .nav-dialog-fallback, .nav-dialog-close),
+:is([data-motion="reduce"], [data-shot]) :is(.nav-dialog-open, .nav-dialog-close)::after { transition: none; animation: none; }
+
+@media (forced-colors: active) {
+  .nav-dialog-open, .nav-dialog-fallback, .nav-dialog-close { border-color: ButtonText; }
+  .nav-dialog-links a[aria-current="page"] { text-decoration-color: Highlight; }
+}
+
+/* ==========================================================================
+ * Starscape layer
+ * ========================================================================== */
+
+/* The kit's properties in Starscape tokens, at zero specificity: set any
+ * --nav-dialog-* on .nav-dialog (or the trigger) and it wins. Both the dialog
+ * and the trigger take them, since the trigger lives in the app's header. The
+ * semantic tokens switch with the theme, so there is no dark block. */
+:where(.nav-dialog, .nav-dialog-open, .nav-dialog-fallback) {
+  --nav-dialog-bg: var(--paper);
+  --nav-dialog-fg: var(--ink);
+  --nav-dialog-line: var(--accent-border);
+  --nav-dialog-accent: var(--accent);
+  --nav-dialog-focus: var(--accent);
+  --nav-dialog-font: var(--font-stack, system-ui, sans-serif);
+  --nav-dialog-link-font: var(--font-stack, system-ui, sans-serif);
+  --nav-dialog-link-weight: 700;
+  --nav-dialog-link-tracking: -0.02em;
+  --nav-dialog-label-font: var(--font-mono, ui-monospace, monospace);
+}
+
+/* Guards: the element-first <button> (button.css) lifts, brightens, bevels,
+ * fills with a gradient and press-inverts at (0,1,1); the pills stay quiet
+ * outlines. The sweep ring (button-arc.css, on ::after) is kept. */
+.nav-dialog-open,
+.nav-dialog-close,
+.nav-dialog-open:is(:hover, :active, :focus-visible),
+.nav-dialog-close:is(:hover, :active, :focus-visible) {
+  transform: none;
+  filter: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--nav-dialog-fg, inherit);
+  font-weight: 500;
+}
+/* …and the element-first <a> (base/typography.css) takes the accent colour,
+ * up to (0,3,1) in system dark: links in the menu take its ink instead. */
+:root .nav-dialog :is(.nav-dialog-top, .nav-dialog-links) a[href],
+:root .nav-dialog :is(.nav-dialog-top, .nav-dialog-links) a[href]:hover,
+:root a.nav-dialog-fallback[href],
+:root a.nav-dialog-fallback[href]:hover {
+  color: var(--nav-dialog-fg, inherit);
+  text-decoration-line: none;
+}
+:root .nav-dialog .nav-dialog-links a[href]:hover { color: var(--nav-dialog-accent, inherit); }
+:root .nav-dialog .nav-dialog-links a[href][aria-current="page"] { text-decoration-line: underline; }

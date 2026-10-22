@@ -1,0 +1,25 @@
+/* The nav-dialog fixture's own page: starscape.biz's header shape. The inline
+ * nav shows from 901 px; below that the Menu pair takes its place. */
+html { scroll-padding-top: 5rem; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 4rem;
+  padding-inline: 1.25rem;
+  background: var(--paper);
+}
+.brand { margin-inline-end: auto; font-weight: 700; }
+.nav { display: flex; gap: 1.5rem; }
+main { padding-inline: 1.25rem; }
+main section { min-height: 90vh; }
+footer { padding: 2rem 1.25rem 30vh; }
+@media (max-width: 900px) {
+  .nav { display: none; }
+}
+@media (min-width: 901px) {
+  .nav-dialog-open, .nav-dialog-fallback { display: none; }
+}

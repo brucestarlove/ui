@@ -1,0 +1,490 @@
+/* Starscape v3 — panel: a surface with a spaced mono header that opens and
+ * closes, pill buttons and links, and the two lists that live in it.
+ *
+ * Ported from starscape.biz (src/styles/panel.css and the support panel's
+ * rules in src/styles/home.css, 2026-10-21), where it holds the support
+ * card's ways to give; here every part is named for any use. The action card
+ * (components/action-card) opens one across a card.
+ *
+ *   <div class="panel">                                     the surface
+ *     <p>A line of text.</p>
+ *     <ul class="panel-links" role="list">…</ul>            pill links with details
+ *     <details class="panel-section">                       a part under a rule
+ *       <summary class="panel-head">Import paths</summary>   + turns to −
+ *       <ul class="panel-rows" role="list">…</ul>           names, values, Copy
+ *     </details>
+ *   </div>
+ *
+ * Pills (a <button>, <a>, <summary> or, for "off", a <span>):
+ *
+ *   <a class="pill" href="…">Docs</a>                          outline (the default)
+ *   <a class="pill" data-variant="filled" href="…">npm</a>     filled
+ *   <a class="pill" data-variant="primary" href="…">Start</a>  filled, with the binary-star
+ *                                                              rim on hover and focus
+ *   <span class="pill" data-variant="off">Soon</span>          off: dashed, not interactive
+ *   data-size="lg"                                             the call-to-action size
+ *   aria-pressed="true"                                        a toggle pill, pressed: filled
+ *
+ * Pill links, each with a detail (a mono value, a quiet note, or both). The
+ * value sits beside its pill when there's room, else under it, whole:
+ *
+ *   <ul class="panel-links" role="list">
+ *     <li>
+ *       <a class="pill" data-variant="filled" href="https://www.npmjs.com/package/@starlove/ui">@starlove/ui <svg …/></a>
+ *       <span class="panel-detail"><code>pnpm add @starlove/ui</code> <span class="panel-note">A note.</span></span>
+ *     </li>
+ *   </ul>
+ *
+ * Rows of a name (optional handle and note lines), a mono value that selects
+ * whole on a click, and a Copy pill (@starlove/ui/copy; hidden without
+ * JavaScript, when the value is still there to select):
+ *
+ *   <ul class="panel-rows" role="list">
+ *     <li>
+ *       <span class="panel-who">
+ *         <span class="panel-name">Everything</span>
+ *         <span class="panel-handle">@starlove/ui</span>
+ *         <span class="panel-note">Tokens, base and every component.</span>
+ *       </span>
+ *       <code class="panel-value" id="path-all">import '@starlove/ui';</code>
+ *       <button type="button" class="pill" data-copy-target="#path-all">Copy<span class="visually-hidden"> the import for everything</span></button>
+ *     </li>
+ *   </ul>
+ *
+ * Both lists answer to their own width (container queries), so they fit a
+ * phone and a narrow column alike.
+ *
+ * Two layers, as the gallery: the kit (every colour, font and length is a
+ * --panel-* or --pill-* property with a fallback) and, at the bottom, the
+ * Starscape mapping onto the tokens at zero specificity, with the guards that
+ * keep ss-ui's element-first <button>, <a> and <code> looks off the pills and
+ * values.
+ *
+ * Panel  --panel-bg  --panel-fg  --panel-muted  --panel-faint  --panel-line (border)
+ *        --panel-rule (inner rules)  --panel-accent (handles)  --panel-focus
+ *        --panel-radius  --panel-pad (1.25rem)  --panel-gap (1.1rem)  --panel-mono
+ * Pill   --pill-fg  --pill-line  --pill-line-hover  --pill-filled-bg  --pill-filled-fg
+ *        --pill-primary-bg  --pill-primary-fg  --pill-off-fg  --pill-focus
+ *        --pill-ring-a  --pill-ring-b (the rim's two stars)  --pill-ease
+ */
+
+/* ---------- The panel ---------- */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--panel-gap, 1.1rem);
+  min-width: 0;
+  margin: 0;
+  padding: var(--panel-pad, 1.25rem);
+  border: 1px solid var(--panel-line, rgb(128 128 128 / 0.45));
+  border-radius: var(--panel-radius, 14px);
+  background: var(--panel-bg, rgb(128 128 128 / 0.08));
+  color: var(--panel-fg, currentColor);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.panel > p { margin: 0; max-width: 64ch; }
+.panel > :is(p, .panel-note) { color: var(--panel-muted, currentColor); }
+.panel > .panel-note { font-size: 0.82rem; }
+
+/* The mono, spaced, uppercase header. As a <summary> it opens and closes,
+ * with a + that turns into −; the sign is drawing, not words. */
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  color: var(--panel-muted, currentColor);
+  font-family: var(--panel-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+summary.panel-head {
+  white-space: nowrap;
+  cursor: var(--sl-cursor-link, pointer);
+  list-style: none;
+}
+summary.panel-head::-webkit-details-marker { display: none; }
+summary.panel-head::after {
+  content: "+";
+  content: "+" / "";
+  margin-inline-start: auto;
+  font-size: 1rem;
+  line-height: 1;
+}
+details[open] > summary.panel-head::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
+summary.panel-head:focus-visible {
+  outline: 2px solid var(--panel-focus, Highlight);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* A part of the panel under a rule, edge to edge: often a second disclosure. */
+.panel-section {
+  margin-inline: calc(-1 * var(--panel-pad, 1.25rem));
+  border-block-start: 1px solid var(--panel-rule, rgb(128 128 128 / 0.25));
+}
+.panel > .panel-section:first-child { margin-block-start: calc(-1 * var(--panel-pad, 1.25rem)); border-block-start: 0; }
+.panel > .panel-section:last-child { margin-block-end: calc(-1 * var(--panel-pad, 1.25rem)); }
+.panel-section > .panel-head { padding-inline: var(--panel-pad, 1.25rem); }
+.panel-section > :not(.panel-head) {
+  margin-block: 0;
+  padding-inline: var(--panel-pad, 1.25rem);
+}
+.panel-section > .panel-head + * { padding-block-start: 0.25rem; }
+.panel-section > :last-child:not(.panel-head) { padding-block-end: var(--panel-pad, 1.25rem); }
+
+/* Links in the panel's words: its own colour, underlined. */
+.panel a:not(.pill) {
+  color: var(--panel-fg, currentColor);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.panel a:not(.pill):hover { text-decoration-color: var(--panel-accent-line, var(--pill-line-hover, currentColor)); }
+.panel a:not(.pill):focus-visible {
+  outline: 2px solid var(--panel-focus, Highlight);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Pill links, each with a detail ---------- */
+.panel-links {
+  container: panel-links / inline-size;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.6rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* One row per link: the pill, then its detail, aligned down the list. */
+.panel-links > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-width: 0;
+}
+.panel-links > li > .pill { justify-self: start; }
+.panel-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.8rem;
+  min-width: 0;
+}
+.panel-detail code {
+  color: var(--panel-fg, currentColor);
+  font-family: var(--panel-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.panel-note {
+  color: var(--panel-faint, currentColor);
+  font-size: 0.82rem;
+}
+/* On a phone the value sits beside its pill when there's room, or under it,
+ * whole; it breaks only when even a line of its own is too short. Notes take
+ * a line of their own. */
+@container panel-links (width < 25.5rem) {
+  .panel-links > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+  }
+  .panel-detail { display: contents; }
+  .panel-detail code { flex: 0 1 max-content; min-width: 0; text-wrap: balance; }
+  .panel-links .panel-note { flex-basis: 100%; }
+}
+
+/* ---------- Rows: a name, a value, a Copy pill ---------- */
+.panel-rows {
+  container: panel-rows / inline-size;
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel-rows > li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  align-items: center;
+}
+.panel-who { display: grid; gap: 0.1rem; min-width: 0; }
+.panel-name { font-weight: 600; }
+.panel-handle {
+  color: var(--panel-accent, currentColor);
+  font-family: var(--panel-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+}
+.panel-rows .panel-note { font-size: 0.76rem; line-height: 1.35; }
+/* The value selects whole on a click, so it copies by hand without
+ * JavaScript, and wraps anywhere rather than widen the page. */
+.panel-value {
+  min-width: 0;
+  color: var(--panel-fg, currentColor);
+  font-family: var(--panel-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+/* Narrow: the name and Copy on one line, the value under them. */
+@container panel-rows (width < 30.1rem) {
+  .panel-rows > li { grid-template-columns: minmax(0, 1fr) auto; }
+  .panel-rows .panel-value { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ---------- Pills ----------
+ * The base takes .pill[data-variant] too, so a <button class="pill"
+ * data-variant="primary"> isn't taken over by ss-ui's own primary button. */
+.pill,
+.pill[data-variant] {
+  --_ease: var(--pill-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  --_fg: var(--pill-fg, currentColor);
+  --_bg: transparent;
+  --_line: var(--pill-line, rgb(128 128 128 / 0.55));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--_line);
+  border-radius: 999px;
+  background: var(--_bg);
+  color: var(--_fg);
+  box-shadow: none;
+  filter: none;
+  transform: none;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: var(--sl-cursor-link, pointer);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.pill svg { flex: none; width: 0.9em; height: 0.9em; }
+summary.pill { list-style: none; }
+summary.pill::-webkit-details-marker { display: none; }
+
+.pill:not([data-variant="off"], [data-variant="primary"]):hover { border-color: var(--pill-line-hover, currentColor); }
+.pill:focus-visible {
+  outline: 2px solid var(--pill-focus, Highlight);
+  outline-offset: 3px;
+}
+.pill[aria-pressed="true"] {
+  --_bg: var(--pill-filled-bg, currentColor);
+  --_fg: var(--pill-filled-fg, Canvas);
+  --_line: var(--pill-filled-bg, currentColor);
+}
+
+/* Filled: the look of a list of ways to go. Lifts a pixel on hover. */
+.pill[data-variant="filled"] {
+  --_bg: var(--pill-filled-bg, currentColor);
+  --_fg: var(--pill-filled-fg, Canvas);
+  --_line: var(--pill-filled-bg, currentColor);
+  transition: transform 0.2s var(--_ease);
+}
+
+/* Primary: filled, and two sparks orbit its rim on hover and focus (the v3
+ * binary-star rim, as button-arc.css's data-cta="bstar", on any element). */
+@property --pill-spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes pill-spin {
+  to { --pill-spin: 360deg; }
+}
+.pill[data-variant="primary"] {
+  --_bg: var(--pill-primary-bg, var(--pill-filled-bg, currentColor));
+  --_fg: var(--pill-primary-fg, var(--pill-filled-fg, Canvas));
+  --_line: transparent;
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.3s var(--_ease), background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+.pill[data-variant="primary"]::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--pill-spin),
+    transparent 0deg, transparent 18deg, var(--pill-ring-a, currentColor) 42deg, var(--pill-ring-b, currentColor) 66deg, transparent 110deg,
+    transparent 198deg, var(--pill-ring-a, currentColor) 222deg, var(--pill-ring-b, currentColor) 246deg, transparent 290deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  animation: pill-spin 2.8s linear infinite paused;
+  transition: opacity 0.3s;
+}
+.pill[data-variant="primary"]:is(:hover, :focus-visible)::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+.pill:is([data-variant="filled"], [data-variant="primary"]):hover { --_lift: translateY(-1px); }
+
+/* Off: a way that isn't open yet. An outline, dashed; not a button. */
+.pill[data-variant="off"] {
+  --_fg: var(--pill-off-fg, currentColor);
+  border-style: dashed;
+  cursor: default;
+}
+
+/* The call-to-action size, as a page's main buttons. An icon in it nudges
+ * toward the end on hover. */
+.pill[data-size="lg"] {
+  --_nudge: 3px;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.35rem;
+  font-size: 0.98rem;
+  letter-spacing: 0.005em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.pill[data-size="lg"]:dir(rtl) { --_nudge: -3px; }
+.pill[data-size="lg"] svg {
+  width: 1em;
+  height: 1em;
+  transition: transform 0.35s var(--_ease);
+}
+.pill[data-size="lg"]:not([data-variant="off"]):hover svg { transform: translateX(var(--_nudge)); }
+
+/* ---------- Guards: ss-ui's element-first looks stay off ----------
+ * Every <button> lifts, brightens, bevels and inverts on press, with a sweep
+ * ring on ::after (components/button, button-arc); every <a> takes the
+ * accent and an underline on hover, brighter by night; every <code> is a
+ * tinted chip (base/typography). A pill and a panel's values keep their own
+ * looks, in every state and both themes. */
+.pill:is(:hover, :active, :focus-visible),
+.pill[data-variant]:is(:hover, :active, :focus-visible) {
+  background: var(--_bg);
+  color: var(--_fg);
+  box-shadow: none;
+  filter: none;
+  transform: var(--_lift, none);
+  text-decoration: none;
+}
+.pill::after { content: none; }
+:root a.pill:is(:link, :visited),
+:root a.pill:is(:link, :visited):is(:hover, :active, :focus-visible) {
+  color: var(--_fg);
+  text-decoration: none;
+}
+:root .panel a:not(.pill):is(:link, :visited) { color: var(--panel-fg, currentColor); }
+:root .panel :is(code.panel-value, .panel-detail code) {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--panel-fg, currentColor);
+}
+
+/* Copy pills (@starlove/ui/copy) need JavaScript: none until it runs, and
+ * their hidden words stay hidden without utilities/visually-hidden. */
+:root:not([data-js]) .pill:is([data-copy], [data-copy-target]) { display: none; }
+.pill .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Motion: none under reduced motion or in capture mode ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.pill, .pill svg) { transition: none; }
+  :root:not([data-motion="full"]) .pill::before { transition: none; animation: none; }
+}
+:is([data-motion="reduce"], [data-shot]) :is(.pill, .pill svg) { transition: none; }
+:is([data-motion="reduce"], [data-shot]) .pill::before { transition: none; animation: none; }
+
+@media (forced-colors: active) {
+  .panel, .pill { border-color: CanvasText; }
+  .pill[data-variant="primary"]::before { display: none; }
+  .pill:focus-visible, summary.panel-head:focus-visible, .panel a:not(.pill):focus-visible { outline-color: Highlight; }
+}
+
+/* ---------- Starscape: the kit mapped onto the tokens ----------
+ * Zero specificity, so an app's own --panel-* and --pill-* win. Light is the
+ * default; dark comes from <html data-theme="dark"> or the OS. */
+:where(.panel) {
+  --panel-bg: var(--paper-deep);
+  --panel-fg: var(--ink);
+  --panel-muted: color-mix(in srgb, var(--ink) 74%, transparent);
+  --panel-faint: color-mix(in srgb, var(--ink) 68%, transparent);
+  --panel-line: rgba(var(--ink-rgb), 0.3);
+  --panel-rule: var(--line);
+  --panel-accent: var(--teal-deep);
+  --panel-accent-line: var(--accent);
+  --panel-focus: var(--accent);
+  --panel-radius: var(--radius-surface);
+  --panel-mono: var(--font-mono);
+}
+:where(.pill) {
+  --pill-fg: var(--ink);
+  --pill-line: rgba(var(--ink-rgb), 0.3);
+  --pill-line-hover: var(--accent);
+  --pill-filled-bg: var(--ink);
+  --pill-filled-fg: var(--paper);
+  --pill-off-fg: color-mix(in srgb, var(--ink) 74%, transparent);
+  --pill-focus: var(--accent);
+  --pill-ring-a: rgb(var(--accent-rgb));
+  --pill-ring-b: rgb(var(--amber-rgb));
+}
+/* By night: starlight lines and handles, a cyan focus ring and rim. */
+:where([data-theme="dark"] .panel) {
+  --panel-bg: color-mix(in srgb, rgb(var(--starlight-rgb)) 6%, var(--paper-deep));
+  --panel-line: rgba(var(--starlight-rgb), 0.3);
+  --panel-rule: rgba(var(--starlight-rgb), 0.14);
+  --panel-accent: var(--accent);
+  --panel-focus: rgb(var(--cyan-rgb));
+}
+:where([data-theme="dark"] .pill) {
+  --pill-line: rgba(var(--starlight-rgb), 0.3);
+  --pill-focus: rgb(var(--cyan-rgb));
+  --pill-ring-a: rgb(var(--cyan-rgb));
+  --pill-ring-b: rgb(var(--starlight-rgb));
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"]) .panel) {
+    --panel-bg: color-mix(in srgb, rgb(var(--starlight-rgb)) 6%, var(--paper-deep));
+    --panel-line: rgba(var(--starlight-rgb), 0.3);
+    --panel-rule: rgba(var(--starlight-rgb), 0.14);
+    --panel-accent: var(--accent);
+    --panel-focus: rgb(var(--cyan-rgb));
+  }
+  :where(:root:not([data-theme="light"]) .pill) {
+    --pill-line: rgba(var(--starlight-rgb), 0.3);
+    --pill-focus: rgb(var(--cyan-rgb));
+    --pill-ring-a: rgb(var(--cyan-rgb));
+    --pill-ring-b: rgb(var(--starlight-rgb));
+  }
+}

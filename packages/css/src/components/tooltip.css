@@ -11,14 +11,16 @@
  * (`@starlove/ui/tooltip-placement` or the React hook
  * `useTooltipPlacement`), the engine sets `data-tooltip-resolved` on hover
  * to flip the placement when the preferred direction would clip the
- * viewport. CSS rules below prefer `data-tooltip-resolved` when present and
- * fall back to `data-tooltip-placement` when it isn't (so static HTML still
- * works without JS).
+ * viewport, or open under a sticky or fixed header. CSS rules below prefer
+ * `data-tooltip-resolved` when present and fall back to
+ * `data-tooltip-placement` when it isn't (so static HTML still works
+ * without JS).
  *
- * Accessibility note: a CSS-only tooltip can't be dismissed on keyboard
- * escape and doesn't follow ARIA tooltip practices fully. For mission-
- * critical info on focus-only triggers, build a JS-driven popover. This is
- * for hint/affordance text.
+ * Escape: with the engine mounted, Escape hides the tooltip on show without
+ * moving the pointer or focus (WCAG 1.4.13) by setting
+ * `data-tooltip-dismissed`; the next hover or focus shows it again. Without
+ * JavaScript it can't be dismissed, so keep it to hint and affordance text;
+ * for mission-critical info on focus-only triggers, build a JS-driven popover.
  */
 
 [data-tooltip] {
@@ -66,6 +68,14 @@
 [data-tooltip]:focus-visible::after {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* Dismissed with Escape (tooltip-placement.js): hidden where it is, until the
+ * next hover or focus. Above the shown rules, which are (0,2,1). */
+[data-tooltip][data-tooltip-dismissed]::after,
+[data-tooltip][data-tooltip-dismissed]:hover::after,
+[data-tooltip][data-tooltip-dismissed]:focus-visible::after {
+  opacity: 0;
 }
 
 /* ---------- Placement: bottom ----------
@@ -134,4 +144,9 @@
 
 [data-motion="reduce"] [data-tooltip]::after {
   transition: opacity 0.01ms;
+}
+
+/* Capture mode (?shot): one still frame. */
+[data-shot] [data-tooltip]::after {
+  transition: none;
 }

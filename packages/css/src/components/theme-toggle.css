@@ -1,0 +1,37 @@
+/* Starscape v3 — the sun/moon theme toggle: one button, for the playful apps
+ * (Orbit, Nebula). The professional surfaces take the Night/Day switch
+ * instead (components/theme-switch).
+ *
+ *   <button type="button" class="topbar-btn" data-variant="theme" data-theme-toggle aria-label="Switch theme">
+ *     <svg class="topbar-icon" data-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+ *          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ *       <circle cx="12" cy="12" r="4.5"/>
+ *       <path d="M12 2v2.2M12 19.8V22M3.5 12H5.7M18.3 12h2.2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/>
+ *     </svg>
+ *     <svg class="topbar-icon" data-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+ *          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ *       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+ *     </svg>
+ *   </button>
+ *
+ *   import { initPrefs } from '@starlove/ui/prefs';   // wires the click and the label
+ *
+ * Its look is topbar-btn's data-variant="theme" (components/topbar-btn), the
+ * periwinkle wash by day and deep navy by night. This file shows the theme in
+ * effect, as Orbit's button always has: the moon by night, the sun by day. It
+ * reads <html data-theme> or the OS, so it is right on first paint, and the button
+ * shows only under <html data-js>, since it needs JavaScript. prefs.js sets
+ * its aria-label ("Switch to light theme"); data-label-to-light and
+ * data-label-to-dark on the button translate it.
+ */
+
+:root:not([data-js]) [data-theme-toggle] { display: none; }
+
+[data-theme-toggle] [data-icon="moon"] { display: none; }
+[data-theme="dark"] [data-theme-toggle] [data-icon="moon"] { display: block; }
+[data-theme="dark"] [data-theme-toggle] [data-icon="sun"] { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-theme-toggle] [data-icon="moon"] { display: block; }
+  :root:not([data-theme="light"]) [data-theme-toggle] [data-icon="sun"] { display: none; }
+}

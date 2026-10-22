@@ -1,0 +1,76 @@
+/* The star chart fixtures' page (star-chart-home.html, star-chart-projects.html):
+ * starscape.biz's layout, near enough that its chart tests meet the chart at
+ * the sizes they were written for. A fixed header, biz's wrap and gutter, the
+ * teaser across the wrap on home, and on /projects the observatory: the chart
+ * beside the detail card, stacked under 1100px. Under 700px the frame bleeds
+ * to the window's edges, as biz's does. None of this is the package's. */
+:root {
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --header-h: 4.5rem;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+@media (max-width: 640px) {
+  :root { --header-h: 4rem; }
+}
+body { min-height: 100vh; }
+.wrap { width: min(1320px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--topbar-bg);
+}
+.site-header nav { display: flex; gap: 1rem; margin-inline-start: auto; }
+main { padding-top: var(--header-h); }
+
+.intro { min-height: 110vh; padding-block: 3rem; }
+.build { padding-block: 3rem; }
+.build h2, .page-intro h1 { margin-block: 1.5rem; }
+.site-footer { padding: 3rem var(--gutter); border-top: 1px solid var(--line); }
+
+/* The frame's look is the site's: a hairline above and below on home. */
+.build .star-chart { border-block: 1px solid var(--line); }
+
+.observatory {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.75fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+.observatory .star-chart {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(0.5rem, 1.5vw, 1.2rem);
+}
+.detail { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+.detail-card {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-strong);
+}
+.detail-meta { color: var(--lede-color); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.detail-title { font-size: 1.8rem; }
+.detail-nav { display: flex; justify-content: space-between; gap: 1rem; margin-block-start: 1.25rem; }
+.catalogue { padding-block: 3rem; }
+.catalogue li { padding-block: 0.5rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
+
+@media (max-width: 1100px) {
+  .observatory { grid-template-columns: minmax(0, 1fr); }
+  .detail { position: static; }
+}
+@media (max-width: 700px) {
+  .observatory .star-chart, .build .star-chart {
+    margin-inline: calc(var(--gutter) * -1);
+    border-radius: 0;
+    border-inline: 0;
+    padding-inline: 0;
+  }
+}

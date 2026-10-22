@@ -1,0 +1,32 @@
+/* Starscape v3 — copy buttons: hidden until JavaScript runs.
+ *
+ *   <code id="install">pnpm add @starlove/ui</code>
+ *   <button type="button" data-copy-target="#install">Copy<span class="visually-hidden"> the install command</span></button>
+ *
+ *   import { initCopy } from '@starlove/ui/copy';   // sets <html data-js>
+ *
+ * A copy button does nothing without its script, so it isn't drawn until
+ * <html data-js> says the script runs. Set data-js before first paint
+ * (theme-init does) and the buttons arrive with the page, moving nothing.
+ * Its look comes from wherever it sits: a .pill (components/panel),
+ * .code-block-copy (components/code-block), or any button. While a button
+ * reads "Copied" it carries data-copied, for a look of your own. Full
+ * contract: the package README, "Copy".
+ */
+:root:not([data-js]) :is(button[data-copy], button[data-copy-target]) {
+  display: none;
+}
+
+/* The words after "Copy" are for screen readers, even in an app that hasn't
+ * imported utilities/visually-hidden. */
+:is(button[data-copy], button[data-copy-target]) .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

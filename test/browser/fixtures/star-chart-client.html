@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Star chart, drawn in the browser · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <link rel="stylesheet" href="star-chart/page.css">
+  <script type="module" src="star-chart/client.js"></script>
+</head>
+<body>
+  <main id="main">
+    <h1>The star chart, drawn in the browser</h1>
+    <p>renderStarChart runs here, in the page, on the records the build-time pages were drawn from.</p>
+    <section class="wrap" aria-labelledby="first-title">
+      <h2 id="first-title">The first teaser</h2>
+      <div id="first"></div>
+    </section>
+    <section class="wrap" aria-labelledby="second-title">
+      <h2 id="second-title">The second teaser</h2>
+      <div id="second"></div>
+    </section>
+    <section class="wrap" aria-labelledby="hostile-title">
+      <h2 id="hostile-title">Hostile records</h2>
+      <div id="hostile"></div>
+    </section>
+  </main>
+</body>
+</html>

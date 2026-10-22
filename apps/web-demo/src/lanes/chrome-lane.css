@@ -1,0 +1,57 @@
+/* The Site chrome lane (lanes/ChromeLane.tsx): demo-only layout. */
+
+.chrome-demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding-block: 0.45rem;
+  padding-inline: 0.9rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: box-shadow 0.3s, border-color 0.3s;
+}
+/* Lifted once the page has scrolled (useScrollAware, data-elevated). */
+.chrome-demo-bar[data-elevated="true"] {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .chrome-demo-bar { transition: none; }
+}
+:is([data-motion="reduce"], [data-shot]) .chrome-demo-bar { transition: none; }
+
+.chrome-demo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-inline-end: auto;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.chrome-demo-brand img { width: 28px; height: 28px; }
+:root .chrome-demo-brand[href],
+:root .chrome-demo-brand[href]:hover { color: var(--ink); text-decoration: none; }
+.chrome-demo-nav { display: flex; gap: 1.25rem; font-size: 0.88rem; }
+@media (max-width: 40rem) {
+  .chrome-demo-nav { display: none; }
+}
+/* --lede-color, not --muted: small text keeps 4.5:1 by day too. */
+.chrome-demo-note { margin: 0; color: var(--lede-color); font-size: 0.8rem; line-height: 1.5; }
+.chrome-demo-tips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.chrome-demo-map { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; font-size: 0.85rem; }
+
+/* The menu's call to action: a filled pill. */
+.chrome-demo-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  font-weight: 600;
+}
+:root .chrome-demo-cta[href],
+:root .chrome-demo-cta[href]:hover { color: var(--paper); text-decoration: none; }
+.chrome-demo-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

@@ -1,0 +1,200 @@
+/* Starscape v3 — action card: a card whose main button opens a panel across
+ * it. A label with its + mark, a display heading, a paragraph, then a row of
+ * a primary pill that opens the panel (its chevron turns) and a ghost pill
+ * link beside it.
+ *
+ * Ported from starscape.biz's support card (src/components/SupportCard.astro
+ * and the support rules in src/styles/home.css, 2026-10-21), "the double
+ * accordion": the panel holds a second disclosure of its own. The panel, its
+ * lists and the pills are components/panel; Copy pills are @starlove/ui/copy.
+ *
+ *   <div class="action-card">
+ *     <div class="action-card-copy">
+ *       <p class="action-card-label">Starscape UI</p>
+ *       <h2 class="action-card-title">Use it in your app.</h2>
+ *       <p class="action-card-text">Two packages … <a href="…">a link</a>.</p>
+ *     </div>
+ *     <details class="action-card-more">
+ *       <summary class="pill" data-variant="primary" data-size="lg" aria-controls="start">
+ *         Get started
+ *         <svg class="action-card-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5 8 10.5l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ *       </summary>
+ *     </details>
+ *     <div class="action-card-panel panel" id="start">…</div>
+ *     <a class="action-card-link pill" data-size="lg" href="…">Read the docs</a>
+ *   </div>
+ *
+ * - The <details> holds only its summary, so the panel takes a row of its own
+ *   across the card, below the buttons: opening it moves nothing.
+ * - The panel comes straight after its toggle in the page, so the next Tab,
+ *   and a screen reader reading on, go into what just opened. The link
+ *   follows the panel in the page but keeps its place beside the toggle.
+ * - No JavaScript needed: <details> and :has() show the panel. Without :has()
+ *   it simply stays open.
+ * - The card answers to its own width (it's a container), not the window's:
+ *   side by side when it's wide, stacked when it's narrow, and a slimmer
+ *   padding on the narrowest phones so the buttons keep inside it.
+ *
+ * Kit properties, mapped onto the tokens at the bottom (zero specificity):
+ *   --action-card-bg  --action-card-glow (the warm corner: ember by night,
+ *   amber by day)  --action-card-line  --action-card-radius  --action-card-fg
+ *   --action-card-muted  --action-card-accent (the label's mark, link hover)
+ *   --action-card-focus  --action-card-mono  --action-card-display (heading
+ *   font)  --action-card-display-weight
+ */
+
+.action-card {
+  --_ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --_glow-x: 100%;
+  container: action-card / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.9rem;
+  margin: 0;
+  /* 2rem to 4rem as the card widens (biz: 5vw on a card the page's width).
+   * Inline, the narrowest phones get 1.25rem instead: under ~340 px a long
+   * label ran into the padding (biz, 320 px). */
+  padding-block: clamp(2rem, 5%, 4rem);
+  padding-inline: clamp(1.25rem, (100% - 21.3rem) * 1000, clamp(2rem, 5%, 4rem));
+  border: 1px solid var(--action-card-line, rgb(128 128 128 / 0.45));
+  border-radius: var(--action-card-radius, 22px);
+  background:
+    radial-gradient(ellipse 60% 90% at var(--_glow-x) 0%, var(--action-card-glow, transparent), transparent 70%),
+    var(--action-card-bg, transparent);
+  color: var(--action-card-fg, currentColor);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+/* The glow keeps to the corner at the row's end. */
+.action-card:dir(rtl) { --_glow-x: 0%; }
+
+/* ---------- The words ---------- */
+.action-card-copy {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-inline-end: 3.1rem; /* 4rem to the toggle, with the gap */
+}
+.action-card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1.4rem;
+  color: var(--action-card-muted, currentColor);
+  font-family: var(--action-card-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+/* The + mark: a star with diffraction spikes (the v3 signature star). */
+.action-card-label::before {
+  content: "";
+  flex: none;
+  width: 11px;
+  height: 11px;
+  background:
+    radial-gradient(circle, var(--action-card-fg, currentColor) 0 1.2px, transparent 1.8px),
+    linear-gradient(90deg, transparent 0 45%, var(--action-card-accent, currentColor) 45% 55%, transparent 55%) center / 1px 100% no-repeat,
+    linear-gradient(0deg, transparent 0 45%, var(--action-card-accent, currentColor) 45% 55%, transparent 55%) center / 100% 1px no-repeat;
+  opacity: 0.9;
+}
+.action-card-title {
+  max-width: none;
+  margin: 0 0 1rem;
+  color: var(--action-card-fg, currentColor);
+  font-family: var(--action-card-display, inherit);
+  font-size: clamp(2rem, 4.9cqi, 3.4rem);
+  font-weight: var(--action-card-display-weight, 400);
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.action-card-text {
+  max-width: 46ch;
+  margin: 0 0 1em;
+  color: var(--action-card-muted, currentColor);
+}
+.action-card-text:last-child { margin-block-end: 0; }
+.action-card-copy a:not(.pill) {
+  color: var(--action-card-fg, currentColor);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.action-card-copy a:not(.pill):hover { text-decoration-color: var(--action-card-accent, currentColor); }
+.action-card-copy a:not(.pill):focus-visible {
+  outline: 2px solid var(--action-card-focus, Highlight);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* ss-ui colours every link with the accent, brighter by night. */
+:root .action-card-copy a:not(.pill):is(:link, :visited) { color: var(--action-card-fg, currentColor); }
+
+/* ---------- The buttons ---------- */
+.action-card-more { flex: none; margin: 0; }
+.action-card-more > summary { display: flex; }
+.action-card-link { flex: none; }
+/* The chevron turns a little faster than a pill's icon nudges, as biz's. */
+.action-card-more > summary.pill > .action-card-chevron { transition: transform 0.3s var(--_ease); }
+/* Open, it turns over, hovered or not. */
+.action-card-more[open] > summary.pill > svg.action-card-chevron { transform: rotate(180deg); }
+
+/* ---------- The panel: across the card, below the buttons ---------- */
+.action-card-panel {
+  flex: 1 0 100%;
+  order: 1;
+  min-width: 0;
+  margin: 1.1rem 0 0; /* 2rem below the buttons, with the gap */
+}
+/* Closed, it isn't there. Without :has() it simply stays open. */
+.action-card:has(> .action-card-more:not([open])) > .action-card-panel { display: none; }
+
+/* ---------- Narrow: the words, then the buttons as they fit, then the panel ---------- */
+@container action-card (width < 46.5rem) {
+  .action-card-copy {
+    flex: 1 0 100%;
+    margin: 0 0 1.1rem;
+  }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .action-card-more > summary.pill > .action-card-chevron { transition: none; }
+}
+:is([data-motion="reduce"], [data-shot]) .action-card-more > summary.pill > .action-card-chevron { transition: none; }
+
+@media (forced-colors: active) {
+  .action-card { border-color: CanvasText; }
+  .action-card-copy a:not(.pill):focus-visible { outline-color: Highlight; }
+}
+
+/* ---------- Starscape: the kit mapped onto the tokens ----------
+ * Zero specificity, so an app's own --action-card-* win. The heading takes
+ * the type tokens; the blend brings starscape.biz's display face. */
+:where(.action-card) {
+  --action-card-bg: var(--surface);
+  --action-card-glow: rgba(var(--amber-rgb), 0.12);
+  --action-card-line: rgba(var(--ink-rgb), 0.3);
+  --action-card-fg: var(--ink);
+  --action-card-muted: color-mix(in srgb, var(--ink) 74%, transparent);
+  --action-card-accent: var(--accent);
+  --action-card-focus: var(--accent);
+  --action-card-mono: var(--font-mono);
+  --action-card-display: var(--font-stack);
+  --action-card-display-weight: 400;
+}
+/* By night the glow is a warm star's ember, and the lines are starlight. */
+:where([data-theme="dark"] .action-card) {
+  --action-card-glow: rgba(var(--ember-rgb, 240, 178, 110), 0.1);
+  --action-card-line: rgba(var(--starlight-rgb), 0.3);
+  --action-card-focus: rgb(var(--cyan-rgb));
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"]) .action-card) {
+    --action-card-glow: rgba(var(--ember-rgb, 240, 178, 110), 0.1);
+    --action-card-line: rgba(var(--starlight-rgb), 0.3);
+    --action-card-focus: rgb(var(--cyan-rgb));
+  }
+}

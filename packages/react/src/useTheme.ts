@@ -1,67 +1,67 @@
 import { useCallback, useEffect, useState } from 'react';
+import {
+  initPrefs,
+  onPrefs,
+  resolvedTheme,
+  setTheme,
+  themeMode,
+  type PrefsOptions,
+} from '@starlove/ui/prefs';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
-const STORAGE_KEY = 'starscape-theme';
-
-function readStoredMode(): ThemeMode {
-  if (typeof window === 'undefined') return 'system';
-  const v = window.localStorage.getItem(STORAGE_KEY);
-  return v === 'light' || v === 'dark' || v === 'system' ? v : 'system';
+interface State {
+  mode: ThemeMode;
+  resolved: ResolvedTheme;
 }
 
-function applyMode(mode: ThemeMode): ResolvedTheme {
-  if (typeof document === 'undefined') return 'light';
-  const root = document.documentElement;
-  if (mode === 'system') {
-    root.removeAttribute('data-theme');
-    return systemPrefers();
-  }
-  root.setAttribute('data-theme', mode);
-  return mode;
-}
-
-function systemPrefers(): ResolvedTheme {
-  if (typeof window === 'undefined') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
+const read = (): State => ({ mode: themeMode(), resolved: resolvedTheme() });
 
 /**
- * Theme controller for Starscape v3. Returns the current mode (system | light
- * | dark), the resolved theme (light | dark) after considering OS preference,
- * and a setter that persists to localStorage and updates document.documentElement.
+ * Theme controller for Starscape v3, on `@starlove/ui/prefs`. Returns the
+ * current mode (system | light | dark), the theme in effect (light | dark),
+ * and a setter that saves the choice (localStorage `starscape-theme`) and sets
+ * `<html data-theme>`.
  *
- * In system mode, the hook subscribes to matchMedia so the resolved theme
- * tracks the OS in real time.
+ * The state is read from `<html>`, which `theme-init.js` sets before first
+ * paint, so an app's own default (`<html data-theme="dark">` in its markup)
+ * holds until someone chooses. Without theme-init, the first mount applies the
+ * saved choice. It follows the OS in system mode, other tabs, and every
+ * control prefs wires (`[data-set-theme]`, `[data-theme-toggle]`), so several
+ * components can share it.
+ *
+ *   const theme = useTheme();
+ *   theme.setMode(theme.resolved === 'dark' ? 'light' : 'dark');
+ *
+ * Prefs options (legacy keys to migrate, labels) count on the page's first
+ * mount.
  */
-export function useTheme(): {
+export function useTheme(options?: PrefsOptions): {
   mode: ThemeMode;
   resolved: ResolvedTheme;
   setMode: (m: ThemeMode) => void;
 } {
-  const [mode, setModeState] = useState<ThemeMode>(() => readStoredMode());
-  const [resolved, setResolved] = useState<ResolvedTheme>(() => {
-    const m = readStoredMode();
-    return m === 'system' ? systemPrefers() : m;
-  });
+  const [state, setState] = useState<State>(read);
 
   useEffect(() => {
-    setResolved(applyMode(mode));
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(STORAGE_KEY, mode);
-    }
-  }, [mode]);
+    const undo = initPrefs(options);
+    const update = () =>
+      setState((s) => {
+        const next = read();
+        return next.mode === s.mode && next.resolved === s.resolved ? s : next;
+      });
+    const off = onPrefs(update);
+    update();
+    return () => {
+      off();
+      undo();
+    };
+    // Options count once, like initPrefs's own.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  useEffect(() => {
-    if (mode !== 'system' || typeof window === 'undefined') return;
-    const mql = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => setResolved(mql.matches ? 'dark' : 'light');
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, [mode]);
+  const setMode = useCallback((m: ThemeMode) => setTheme(m), []);
 
-  const setMode = useCallback((m: ThemeMode) => setModeState(m), []);
-
-  return { mode, resolved, setMode };
+  return { mode: state.mode, resolved: state.resolved, setMode };
 }

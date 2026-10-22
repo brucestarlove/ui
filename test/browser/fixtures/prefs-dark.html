@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5ecd6" data-light="#f5ecd6" data-dark="#1a1a2e">
+  <title>Prefs, dark by default · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <link rel="stylesheet" href="prefs.css">
+  <script type="module" src="prefs.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="topbar-btn" data-variant="theme" data-theme-toggle aria-label="Switch theme"><svg class="topbar-icon" data-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M3.5 12H5.7M18.3 12h2.2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/></svg><svg class="topbar-icon" data-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    <div class="theme-switch" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="dark" aria-pressed="false">Night</button>
+      <button type="button" data-set-theme="light" aria-pressed="false">Day</button>
+    </div>
+    <div class="motion" role="group" aria-label="Motion">
+      <button type="button" data-set-motion="system">System</button>
+      <button type="button" data-set-motion="reduce">Reduce</button>
+      <button type="button" data-set-motion="full">Full</button>
+    </div>
+  </header>
+  <main>
+    <h1>Preferences</h1>
+    <section class="band" data-reveal id="band-1"><h2>Band 1</h2><p>Section 1 of the reveal test.</p></section>
+    <section class="band" data-reveal id="band-2"><h2>Band 2</h2><p>Section 2 of the reveal test.</p></section>
+    <section class="band" data-reveal id="band-3"><h2>Band 3</h2><p>Section 3 of the reveal test.</p></section>
+    <section class="band" data-reveal id="band-4"><h2>Band 4</h2><p>Section 4 of the reveal test.</p></section>
+    <section class="band" data-reveal id="band-5"><h2>Band 5</h2><p>Section 5 of the reveal test.</p></section>
+    <section class="band" data-reveal id="band-6"><h2>Band 6</h2><p>Section 6 of the reveal test.</p></section>
+  </main>
+</body>
+</html>

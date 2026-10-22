@@ -1,0 +1,24 @@
+/* The tooltip fixture's page: a fixed 56 px .topbar; a trigger 80 px from the
+ * top (24 px below the bar, short of the 80 px the engine wants above, and
+ * close enough that a tooltip above it would cover the bar); one far down;
+ * and a sticky section header further on. */
+.topbar { height: 56px; min-height: 0; padding-block: 0; gap: 1rem; }
+main { padding: 0 1.25rem; }
+main h1 { box-sizing: border-box; height: 80px; margin: 0; padding-block-start: 56px; font-size: 1rem; }
+.row { margin: 0; height: 60px; }
+.far { margin-block-start: 300px; }
+.sticky-demo { margin-block-start: 400px; }
+.sub {
+  position: sticky;
+  top: 56px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 48px;
+  background: var(--paper);
+  border-block-end: 1px solid var(--line);
+}
+.tall { height: 150vh; }
+#dialog { padding: 6rem 2rem 2rem; }

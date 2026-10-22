@@ -4,7 +4,8 @@
  * Mounts a `.grain > .milky-way` skeleton if not present, builds 7 signature
  * stars at random positions, runs a 3-layer parallax canvas starfield, and
  * spawns shooting stars every 14–42 seconds. Sleeps in light mode and on
- * `prefers-reduced-motion: reduce`.
+ * `prefers-reduced-motion: reduce`, and holds one still frame in capture mode
+ * (<html data-shot>).
  *
  * Port of public/js/starscape.js from minimal-agent-board, with added:
  *   - SSR safety
@@ -238,6 +239,8 @@ export function startStarscape(options = {}) {
     //   1. data-motion="reduce" on <html> → always reduce
     //   2. data-motion="full"   on <html> → ignore OS reduce
     //   3. otherwise → defer to OS prefers-reduced-motion
+    // Capture mode (<html data-shot>, ?shot) holds one still frame too.
+    if (document.documentElement.hasAttribute('data-shot')) return true;
     const explicit = document.documentElement.getAttribute('data-motion');
     if (explicit === 'reduce') return true;
     if (explicit === 'full') return false;
@@ -279,7 +282,7 @@ export function startStarscape(options = {}) {
   const themeObserver = new MutationObserver(() => sync());
   themeObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme', 'data-motion'],
+    attributeFilter: ['data-theme', 'data-motion', 'data-shot'],
   });
 
   const reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');

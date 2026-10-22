@@ -1,8 +1,10 @@
 /* @starlove/ui — page templates.
  *
  * Ready-made full-page layouts. Barrel import; for à-la-carte use the subpath
- * exports (`@starlove/ui/templates/shell`, `@starlove/ui/templates/sidebar`).
+ * exports (`@starlove/ui/templates/shell`, `@starlove/ui/templates/sidebar`,
+ * `@starlove/ui/templates/auth`; the auth page pairs with components/sky).
  */
 
 @import "./shell.css";
 @import "./sidebar.css";
+@import "./auth.css";

@@ -1,0 +1,318 @@
+/* Starscape v3 — the star chart: every project a star around the centre star,
+ * grouped into constellations, and brighter the further along it is.
+ *
+ *   <div class="star-chart" data-star-chart="teaser|full">   the frame, from renderStarChart()
+ *     <svg class="star-chart-svg" viewBox="0 0 1000 640">…</svg>
+ *     <div class="star-chart-tip" aria-hidden="true">…</div>
+ *   </div>
+ *   <div class="star-chart-legend">…</div>                    from renderMagnitudeLegend()
+ *
+ *   import '@starlove/ui/components/star-chart';
+ *   import { initStarCharts } from '@starlove/ui/star-chart';   // the walk, the tooltip, selection
+ *
+ * The markup comes from @starlove/ui/star-chart-render, at build time, and is
+ * complete without JavaScript: the figures are drawn, every star is a link and
+ * the selected star is marked. The chart is 1000 × 640 units and its type is
+ * set in those units, so it scales with the chart. The frame is a container:
+ * under 700px wide the chart becomes an overview (names for the shipped stars,
+ * the rest a tap away), whatever the window. Give it a width in a flex row.
+ *
+ * Ported from starscape.biz's src/styles/chart.css (2026-10-22). Two layers:
+ *   1. The kit — every colour, font and length is a --star-chart-* property
+ *      with a fallback, so it stands alone (it draws in the text's colour).
+ *   2. Starscape — at the bottom: those properties mapped onto the tokens
+ *      (ink on parchment by day, starlight by night), wrapped in :where() so an
+ *      app's own --star-chart-* always win; and guards that keep the
+ *      element-first link and paragraph styles off the chart.
+ *
+ * Grid       --star-chart-line  --star-chart-line-strong
+ * Stars      --star-chart-star  --star-chart-idea  --star-chart-glow-core  --star-chart-glow-halo
+ *            --star-chart-glow-opacity  --star-chart-sel  --star-chart-focus
+ * Words      --star-chart-name  --star-chart-name-lit  --star-chart-faint
+ *            --star-chart-font  --star-chart-mono
+ * Figures    --star-chart-figure  --star-chart-figure-opacity
+ * Tooltip    --star-chart-tip-bg  --star-chart-tip-fg  --star-chart-tip-muted  --star-chart-tip-line
+ *            --star-chart-tip-radius  --star-chart-tip-shadow  --star-chart-ease
+ * Legend     --star-chart-legend-glow
+ *
+ * Motion: the figures draw themselves in for a chart that starts below the
+ * screen; names, rings and the tooltip ease. Reduced motion (the OS unless
+ * data-motion="full", or data-motion="reduce") and capture mode (<html
+ * data-shot>) draw the figures from the start and move nothing, from this file
+ * alone, for apps that take it without base/motion.css.
+ */
+
+/* ---------- The frame and the chart ---------- */
+.star-chart {
+  position: relative;
+  container: star-chart / inline-size;
+}
+/* The chart's geometry is absolute, so its labels keep their sides of the
+ * stars in a right-to-left page too: its text runs left to right from its anchor. */
+.star-chart-svg {
+  display: block;
+  direction: ltr;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.star-chart-ring { fill: none; stroke: var(--star-chart-line, rgb(128 128 128 / 0.25)); stroke-width: 1; }
+.star-chart-ring[data-major] { stroke: var(--star-chart-line-strong, rgb(128 128 128 / 0.45)); stroke-opacity: 0.6; }
+.star-chart-spoke { stroke: var(--star-chart-line, rgb(128 128 128 / 0.25)); stroke-width: 1; stroke-opacity: 0.7; }
+
+/* Each label's type is set once, for the label and its knockout copy (-ko-). */
+:is(.star-chart-centre-label, .star-chart-ko-centre) {
+  font-family: var(--star-chart-mono, ui-monospace, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.star-chart-centre-label { fill: var(--star-chart-faint, currentColor); }
+:is(.star-chart-family, .star-chart-ko-family) {
+  font-family: var(--star-chart-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.star-chart-family { fill: var(--star-chart-faint, currentColor); }
+:is(.star-chart-family, .star-chart-ko-family) .star-chart-blurb { font-size: 8.5px; letter-spacing: 0.08em; text-transform: none; }
+
+/* The knockout: the mask is white, and each label's copy is black with a
+ * thick round stroke, so the rings, spokes and figures stop just short of
+ * every letter, as on a printed chart. The stroke follows the label's size. */
+.star-chart-ko text { fill: #000; stroke: #000; stroke-width: 0.55em; stroke-linejoin: round; }
+.star-chart-svg mask { forced-color-adjust: none; }
+
+/* The figures are drawn in the markup. Only a chart that starts below the
+ * screen hides them (pending) and draws them in (drawing): star-chart.js sets
+ * data-figures. The transition sits on drawing alone, so nothing animates on
+ * the way out. */
+.star-chart-figure {
+  fill: none;
+  stroke: var(--star-chart-figure, currentColor);
+  stroke-width: 1;
+  stroke-opacity: var(--star-chart-figure-opacity, 0.5);
+}
+.star-chart-svg[data-figures="pending"] .star-chart-figure { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.star-chart-svg[data-figures="drawing"] .star-chart-figure {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.6s var(--star-chart-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* ---------- Stars ---------- */
+.star-chart-star { cursor: pointer; outline: none; }
+.star-chart-hit { fill: transparent; }
+.star-chart-glow { opacity: var(--star-chart-glow-opacity, 0.9); transition: opacity 0.35s; }
+.star-chart-glow-core { stop-color: var(--star-chart-glow-core, #fff); }
+.star-chart-glow-halo { stop-color: var(--star-chart-glow-halo, #a8c0ff); }
+.star-chart-spike { stroke: var(--star-chart-star, currentColor); stroke-width: 0.8; opacity: 0.55; }
+.star-chart-core { fill: var(--star-chart-star, currentColor); }
+.star-chart-mark:is(path) { fill: var(--star-chart-star, currentColor); }
+/* Ideas are hollow. */
+.star-chart-star[data-magnitude="5"] .star-chart-core { fill: none; stroke: var(--star-chart-idea, currentColor); stroke-width: 1; }
+/* Strokes that mark a star keep their width on screen however small the chart draws. */
+.star-chart-sel {
+  fill: none;
+  stroke: var(--star-chart-sel, currentColor);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+/* Keyboard focus gets its own ring, dashed in the focus colour, so it reads
+ * apart from the selection: SVG links draw no outline of their own in every engine. */
+.star-chart-focus {
+  fill: none;
+  stroke: var(--star-chart-focus, Highlight);
+  stroke-width: 2.2;
+  stroke-dasharray: 0.62 0.38;
+  opacity: 0;
+}
+:is(.star-chart-name, .star-chart-ko-name) {
+  font-family: var(--star-chart-font, system-ui, sans-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.star-chart-name { fill: var(--star-chart-name, currentColor); transition: fill 0.25s; }
+:is(.star-chart-mag, .star-chart-ko-mag) {
+  font-family: var(--star-chart-mono, ui-monospace, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.star-chart-mag { fill: var(--star-chart-faint, currentColor); }
+.star-chart-star:is(:hover, :focus-visible, [aria-current="true"]) :is(.star-chart-name, .star-chart-centre-label) { fill: var(--star-chart-name-lit, currentColor); }
+.star-chart-star:is(:hover, [aria-current="true"]) .star-chart-sel { opacity: 1; }
+.star-chart-star:focus-visible .star-chart-sel { opacity: 0; }
+.star-chart-star:focus-visible .star-chart-focus { opacity: 1; }
+/* The centre: the mark is its core, and its label lights as a name does. */
+.star-chart-star[data-centre] .star-chart-centre-label { transition: fill 0.25s; }
+
+/* The full chart reads at a larger size than the teaser. */
+[data-star-chart="full"] :is(.star-chart-name, .star-chart-ko-name) { font-size: 15px; }
+[data-star-chart="full"] :is(.star-chart-mag, .star-chart-ko-mag) { font-size: 9.5px; }
+[data-star-chart="full"] :is(.star-chart-family, .star-chart-ko-family) { font-size: 11px; }
+[data-star-chart="full"] :is(.star-chart-family, .star-chart-ko-family) .star-chart-blurb { font-size: 9.5px; }
+
+/* ---------- The tooltip ----------
+ * It never takes the pointer, so it can't stand between the pointer and a
+ * star; star-chart.js keeps it open while the pointer rests on it (WCAG 1.4.13). */
+.star-chart-tip {
+  position: absolute;
+  z-index: 5;
+  /* Physical, like the chart's coordinates: star-chart.js places it from the frame's top left. */
+  left: 0;
+  top: 0;
+  width: min(300px, 80vw);
+  max-width: 100%;
+  padding: 1rem 1.1rem 1.05rem;
+  border: 1px solid var(--star-chart-tip-line, transparent);
+  border-radius: var(--star-chart-tip-radius, 14px);
+  background: var(--star-chart-tip-bg, #fff);
+  color: var(--star-chart-tip-fg, #141a2e);
+  box-shadow: var(--star-chart-tip-shadow, 0 24px 60px -20px rgb(0 0 0 / 0.55));
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+}
+.star-chart-tip[data-show="true"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.25s var(--star-chart-ease, cubic-bezier(0.16, 1, 0.3, 1)), transform 0.35s var(--star-chart-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+/* Paragraphs, which the element-first styles give a bottom margin (base/typography.css). */
+.star-chart-tip > p { margin: 0; }
+.star-chart-tip > .star-chart-tip-stage { margin-block-end: 0.55rem; }
+.star-chart-tip > .star-chart-tip-name { margin-block-end: 0.3rem; }
+.star-chart-tip-stage {
+  color: var(--star-chart-tip-muted, rgb(20 26 46 / 0.68));
+  font-family: var(--star-chart-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.star-chart-tip-name { font-family: var(--star-chart-font, system-ui, sans-serif); font-size: 1.05rem; font-weight: 650; line-height: 1.25; }
+.star-chart-tip-one { color: var(--star-chart-tip-muted, rgb(20 26 46 / 0.68)); font-family: var(--star-chart-font, system-ui, sans-serif); font-size: 0.92rem; line-height: 1.45; }
+
+/* ---------- The magnitude legend ---------- */
+.star-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.6rem;
+  padding: 1.1rem 0;
+  color: var(--star-chart-faint, currentColor);
+  font-family: var(--star-chart-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.star-chart-legend-item { display: inline-flex; align-items: center; gap: 0.55rem; }
+.star-chart-legend-dot {
+  flex: none;
+  border-radius: 50%;
+  background: var(--star-chart-star, currentColor);
+  box-shadow: var(--star-chart-legend-glow, none);
+}
+.star-chart-legend-dot[data-magnitude="1"] { width: 9px; height: 9px; }
+.star-chart-legend-dot[data-magnitude="2"] { width: 7px; height: 7px; }
+.star-chart-legend-dot[data-magnitude="3"] { width: 5.5px; height: 5.5px; }
+.star-chart-legend-dot[data-magnitude="4"] { width: 4px; height: 4px; opacity: 0.7; }
+.star-chart-legend-dot[data-magnitude="5"] { width: 6px; height: 6px; background: none; box-shadow: inset 0 0 0 1px currentColor; }
+
+/* ---------- A narrow chart: an overview ----------
+ * Names for the shipped stars, the rest a tap away; the type grows so it
+ * reads, and the stars' hit areas grow for fingers. Names are 23 units, not
+ * starscape.biz's 25: in a wide system face (DejaVu Sans, where Linux
+ * resolves system-ui) "Starscape UI" ran into Identity's star at 25. */
+@container star-chart (max-width: 700px) {
+  :is(.star-chart-mag, .star-chart-ko-mag, .star-chart-centre-label, .star-chart-ko-centre),
+  :is(.star-chart-family, .star-chart-ko-family) .star-chart-blurb { display: none; }
+  [data-star-chart] :is(.star-chart-name, .star-chart-ko-name) { font-size: 23px; letter-spacing: 0; }
+  .star-chart-star:not([data-magnitude="1"]) .star-chart-name,
+  .star-chart-ko-name:not([data-magnitude="1"]) { display: none; }
+  [data-star-chart] :is(.star-chart-family, .star-chart-ko-family) { font-size: 22px; letter-spacing: 0.14em; }
+  .star-chart-hit { r: 34px; }
+  .star-chart-focus { stroke-width: 5; }
+}
+
+/* ---------- Motion ----------
+ * Reduced motion and capture mode: the figures are drawn from the start, even
+ * if a script asked otherwise, and nothing eases. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .star-chart-svg[data-figures] .star-chart-figure { stroke-dasharray: none; }
+  :root:not([data-motion="full"]) :is(.star-chart, .star-chart *) { transition: none !important; }
+}
+[data-motion="reduce"] .star-chart-svg[data-figures] .star-chart-figure { stroke-dasharray: none; }
+[data-motion="reduce"] :is(.star-chart, .star-chart *) { transition: none !important; }
+[data-shot] .star-chart-svg[data-figures] .star-chart-figure { stroke-dasharray: none; }
+[data-shot] :is(.star-chart, .star-chart *) { transition: none !important; animation: none !important; }
+
+@media (forced-colors: active) {
+  .star-chart-svg text { fill: CanvasText; }
+  .star-chart-core, .star-chart-mark:is(path) { fill: CanvasText; }
+  .star-chart-star[data-magnitude="5"] .star-chart-core { fill: none; stroke: CanvasText; }
+  .star-chart-sel, .star-chart-focus { stroke: Highlight; }
+  .star-chart-figure, .star-chart-ring, .star-chart-spoke { stroke: GrayText; }
+  .star-chart-tip { border-color: CanvasText; }
+}
+
+/* ==========================================================================
+ * Starscape layer
+ * ========================================================================== */
+
+/* The kit's properties in Starscape tokens. :where() = zero specificity, so an
+ * app sets any --star-chart-* on .star-chart or .star-chart-legend and wins.
+ * Day: the printed chart, ink on parchment. Every word reads at 4.5:1 or more,
+ * even on the parchment background's darkest corner: names in the lede's ink,
+ * labels in ink at 75% (5.2:1 there; --muted would be 3.0:1 on --paper). */
+:where(.star-chart, .star-chart-legend) {
+  --star-chart-line: var(--line);
+  --star-chart-line-strong: rgba(var(--ink-rgb), 0.3);
+  --star-chart-star: var(--ink);
+  --star-chart-idea: rgba(var(--ink-rgb), 0.7);
+  --star-chart-glow-halo: rgb(var(--starlight-rgb));
+  --star-chart-glow-opacity: 0.35;
+  --star-chart-sel: var(--ink);
+  --star-chart-focus: var(--accent);
+  --star-chart-name: var(--lede-color);
+  --star-chart-name-lit: var(--ink);
+  --star-chart-faint: rgba(var(--ink-rgb), 0.75);
+  --star-chart-font: var(--font-stack, system-ui, sans-serif);
+  --star-chart-mono: var(--font-mono, ui-monospace, monospace);
+  --star-chart-figure: var(--ink);
+  --star-chart-figure-opacity: 0.45;
+  --star-chart-tip-bg: var(--surface-strong);
+  --star-chart-tip-fg: var(--ink);
+  --star-chart-tip-muted: var(--lede-color);
+  --star-chart-tip-line: var(--line);
+  --star-chart-tip-radius: var(--radius-surface, 14px);
+  --star-chart-tip-shadow: var(--shadow);
+  --star-chart-legend-glow: none;
+}
+/* Night: the sky photographed, starlit lines and glowing stars. */
+:where([data-theme="dark"] :is(.star-chart, .star-chart-legend)) {
+  --star-chart-line: rgba(var(--starlight-rgb), 0.14);
+  --star-chart-line-strong: rgba(var(--starlight-rgb), 0.3);
+  --star-chart-glow-opacity: 0.9;
+  --star-chart-figure: var(--accent);
+  --star-chart-figure-opacity: 0.5;
+  --star-chart-legend-glow: 0 0 10px rgba(var(--starlight-rgb), 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"]) :is(.star-chart, .star-chart-legend)) {
+    --star-chart-line: rgba(var(--starlight-rgb), 0.14);
+    --star-chart-line-strong: rgba(var(--starlight-rgb), 0.3);
+    --star-chart-glow-opacity: 0.9;
+    --star-chart-figure: var(--accent);
+    --star-chart-figure-opacity: 0.5;
+    --star-chart-legend-glow: 0 0 10px rgba(var(--starlight-rgb), 0.6);
+  }
+}
+
+/* Guard: the element-first link underlines on hover (base/typography.css,
+ * a:hover at 0,1,1); a star is a link, and no star is underlined. */
+.star-chart .star-chart-star { text-decoration: none; }

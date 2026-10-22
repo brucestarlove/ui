@@ -1,0 +1,260 @@
+[
+  {
+    "slug": "starscape-app",
+    "centre": true,
+    "name": "starscape.app",
+    "short": "starscape.app",
+    "magnitude": 3,
+    "one_liner": "The home of every Starscape product, in one place.",
+    "body": "The hub and showcase for all our products, soon to go live. Each app gets its own address under starscape.app."
+  },
+  {
+    "slug": "orbit",
+    "family": "suite",
+    "name": "Starscape Orbit",
+    "short": "Orbit",
+    "magnitude": 1,
+    "position": [
+      214,
+      196
+    ],
+    "one_liner": "A local-first kanban board for people and their AI agents.",
+    "body": "Your agent keeps the tickets, plans and decisions through Orbit's MCP server, and you watch the work move on a calm board. Each board is its own SQLite database, on your machine or your own server.",
+    "facts": [
+      "Open source, AGPL-3.0",
+      "On npm as @starlove/orbit",
+      "Works with Claude Code, Codex, Cursor and Hermes"
+    ],
+    "links": [
+      {
+        "label": "orbit.starscape.app",
+        "href": "https://orbit.starscape.app"
+      },
+      {
+        "label": "npm",
+        "href": "https://www.npmjs.com/package/@starlove/orbit"
+      }
+    ],
+    "image": {
+      "night": "orbit-dark.webp",
+      "day": "orbit-light.webp",
+      "alt": "Orbit's kanban board in dark mode, with columns from Backlog to Done over a starfield.",
+      "alt_day": "Orbit's kanban board in light mode, with a ticket open in the side panel."
+    },
+    "case_study": "orbit"
+  },
+  {
+    "slug": "nebula",
+    "family": "suite",
+    "name": "Starscape Nebula",
+    "short": "Nebula",
+    "magnitude": 1,
+    "position": [
+      330,
+      138
+    ],
+    "one_liner": "An infinite sketching canvas for your projects, built on Excalidraw.",
+    "body": "Named canvases per project, Starscape light and dark rooms, text search and Obsidian-friendly export. Use it in the browser, or run it privately from npm.",
+    "facts": [
+      "Open source, MIT licence",
+      "On npm as @starlove/nebula",
+      "Hosted at nebula.starscape.app"
+    ],
+    "links": [
+      {
+        "label": "nebula.starscape.app",
+        "href": "https://nebula.starscape.app"
+      },
+      {
+        "label": "npm",
+        "href": "https://www.npmjs.com/package/@starlove/nebula"
+      }
+    ]
+  },
+  {
+    "slug": "sync",
+    "family": "suite",
+    "name": "Starscape Sync",
+    "short": "Sync",
+    "magnitude": 3,
+    "position": [
+      300,
+      276
+    ],
+    "one_liner": "Keeps you and your AI agents in sync, on every device.",
+    "body": "Agent activity on any of your devices flows to a local node, then over a private network to your own hub, where it becomes a durable, project-aware stream other tools can follow. On top of it comes a Discord-style home for you and your Hermes agents, with servers and threads in the browser or installed on your phone.",
+    "facts": [
+      "Relay at MVP 0.7: health checks and multi-device testing",
+      "Agent home designed, not started"
+    ]
+  },
+  {
+    "slug": "starlog",
+    "family": "suite",
+    "name": "Starscape Starlog",
+    "short": "Starlog",
+    "magnitude": 3,
+    "position": [
+      420,
+      226
+    ],
+    "one_liner": "Turns agent output into styled, searchable, versioned pages.",
+    "body": "Agents post a little structured data and Starlog renders it through a fixed set of templates into real pages: plans, reviews, risk tables, flowcharts. Pages link back to Orbit tickets.",
+    "facts": [
+      "In daily use while we build our other projects"
+    ]
+  },
+  {
+    "slug": "studio",
+    "family": "studios",
+    "name": "Starscape Video Studio",
+    "short": "Video Studio",
+    "magnitude": 3,
+    "position": [
+      668,
+      150
+    ],
+    "one_liner": "An AI video studio that takes an ad from rough idea to finished edit.",
+    "body": "Plan the shots, generate characters, items and styles as reusable objects, then assemble everything on a multi-track timeline with voice and music. It won a hackathon, and it's back in full development now that video models have caught up with the quality we want.",
+    "facts": [
+      "Hackathon winner",
+      "Desktop app for advertisers and creators, version 2 in development"
+    ]
+  },
+  {
+    "slug": "ui-studio",
+    "family": "studios",
+    "name": "Starscape UI Studio",
+    "short": "UI Studio",
+    "magnitude": 4,
+    "position": [
+      850,
+      232
+    ],
+    "one_liner": "Turns a rough vibe into a complete interface identity.",
+    "body": "Start from a prompt or a mood. UI Studio builds a themed system around it: components, design tokens, cursors, sound effects and 9-slice backgrounds, ready to export into design and code.",
+    "facts": [
+      "Working demo with an Earth Village theme"
+    ],
+    "image": {
+      "night": "ui-studio.webp",
+      "alt": "Starscape UI Studio with its pipeline and tools panel open beside a board of generated Earth Village interface screens."
+    }
+  },
+  {
+    "slug": "virtual-villages",
+    "family": "social",
+    "name": "Virtual Villages",
+    "short": "Virtual Villages",
+    "magnitude": 3,
+    "position": [
+      690,
+      452
+    ],
+    "one_liner": "A private, beautiful home for a community between its gatherings.",
+    "body": "Events, member profiles, chat rooms, courses and resources in one place, themed to each community. Underneath is one multi-tenant platform, so every community gets a front end of its own on shared infrastructure. The first is Earth Village C.I.C. in the UK.",
+    "facts": [
+      "First community onboarding now, in beta",
+      "Landing page coming to virtualvillages.app"
+    ],
+    "case_study": "earth-village"
+  },
+  {
+    "slug": "pulse",
+    "family": "social",
+    "name": "Starscape Pulse",
+    "short": "Pulse",
+    "magnitude": 3,
+    "position": [
+      790,
+      536
+    ],
+    "one_liner": "End-to-end encrypted chat that runs on your own server.",
+    "body": "Built on Matrix, the open standard for secure messaging. Pulse will be a full chat app of its own, and a server anyone can launch on their own VPS with one click, or by asking their AI agent. It will also carry the chat inside Virtual Villages and our other products.",
+    "facts": [
+      "Private pilot live on our own server"
+    ]
+  },
+  {
+    "slug": "connect",
+    "family": "social",
+    "name": "Starscape Connect",
+    "short": "Starscape Connect",
+    "magnitude": 3,
+    "position": [
+      856,
+      404
+    ],
+    "one_liner": "The global social platform we're working toward.",
+    "body": "We're building it in pieces, and some of them we haven't announced yet. Accounts come first, with Starscape Identity."
+  },
+  {
+    "slug": "ui",
+    "family": "structure",
+    "name": "Starscape UI",
+    "short": "Starscape UI",
+    "magnitude": 1,
+    "position": [
+      196,
+      470
+    ],
+    "one_liner": "Our open-source design system: parchment by day, a live starfield by night.",
+    "body": "Pure CSS tokens, components and backgrounds, with an optional thin React layer. Every Starscape app is built on it.",
+    "facts": [
+      "Open source, MIT licence",
+      "On npm as @starlove/ui"
+    ],
+    "links": [
+      {
+        "label": "ui.starscape.app",
+        "href": "https://ui.starscape.app"
+      },
+      {
+        "label": "npm",
+        "href": "https://www.npmjs.com/package/@starlove/ui"
+      }
+    ]
+  },
+  {
+    "slug": "themes",
+    "family": "structure",
+    "name": "Starscape Themes",
+    "short": "Themes",
+    "magnitude": 2,
+    "position": [
+      96,
+      540
+    ],
+    "one_liner": "Starscape Light and Dark for the third-party tools we use every day.",
+    "body": "An ongoing side project: we give the software we work in a Starscape skin. So far that means Cursor, Zed, Obsidian, Forgejo and Twenty."
+  },
+  {
+    "slug": "identity",
+    "family": "structure",
+    "name": "Starscape Identity",
+    "short": "Identity",
+    "magnitude": 3,
+    "position": [
+      392,
+      448
+    ],
+    "one_liner": "One Starscape account across our apps, without pooling your private data.",
+    "body": "Sign-in built on Zitadel and OpenID Connect. It will sit behind Virtual Villages and the Starscape apps, with account settings at starscape.app.",
+    "facts": [
+      "Tested in an isolated lab, not yet deployed"
+    ]
+  },
+  {
+    "slug": "docs",
+    "family": "structure",
+    "name": "Starscape Docs",
+    "short": "Docs",
+    "magnitude": 3,
+    "position": [
+      300,
+      556
+    ],
+    "one_liner": "Documentation for our apps and the shared UI packages.",
+    "body": "Usage guides, component references and the rules our apps follow, generated in part from the apps themselves."
+  }
+]

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery alone · ss-ui tests</title>
+  <!-- ?theme, ?motion and ?shot, before first paint, as an app's theme-init would. -->
+  <script src="/packages/css/src/theme-init.js"></script>
+  <!-- Only the component, as starscape.biz imports it: no tokens and no base, so
+       nothing but components/gallery.css answers for its motion (gallery.spec.ts,
+       capture mode). The kit's fallbacks draw it. -->
+  <link rel="stylesheet" href="/packages/css/src/components/gallery.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Gallery, on its own</h1>
+    <ul class="gallery" data-gallery aria-label="Screenshots">
+      <li>
+        <a class="gallery-link" href="gallery/studio-1882.webp" data-width="1882" data-height="1014"
+           data-srcset="gallery/studio-960.webp 960w, gallery/studio-1600.webp 1600w, gallery/studio-1882.webp 1882w"
+           data-caption="UI Studio, with its pipeline open.">
+          <img src="gallery/studio-thumb-240.webp" srcset="gallery/studio-thumb-480.webp 2x" width="240" height="180"
+               alt="A test capture of a design studio, with its pipeline beside a board of generated screens." loading="lazy" decoding="async">
+        </a>
+      </li>
+      <li>
+        <a class="gallery-link" href="gallery/night-1832.webp" data-width="1832" data-height="938"
+           data-srcset="gallery/night-960.webp 960w, gallery/night-1600.webp 1600w, gallery/night-1832.webp 1832w"
+           data-caption="A board by night.">
+          <img src="gallery/night-thumb-240.webp" srcset="gallery/night-thumb-480.webp 2x" width="240" height="180"
+               alt="A test capture of a kanban board by night, with columns from Backlog to Done." loading="lazy" decoding="async">
+        </a>
+      </li>
+      <li>
+        <a class="gallery-link" href="gallery/day-1832.webp" data-width="1832" data-height="938"
+           data-srcset="gallery/day-960.webp 960w, gallery/day-1600.webp 1600w, gallery/day-1832.webp 1832w">
+          <img src="gallery/day-thumb-240.webp" srcset="gallery/day-thumb-480.webp 2x" width="240" height="180"
+               alt="A test capture of the same kanban board by day, on parchment." loading="lazy" decoding="async">
+        </a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

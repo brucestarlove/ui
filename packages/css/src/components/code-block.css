@@ -3,15 +3,22 @@
  *   <figure class="code-block">
  *     <figcaption class="code-block-head">
  *       <span class="code-block-name">install.sh</span>
- *       <button class="code-block-copy">Copy</button>
+ *       <button type="button" class="code-block-copy" data-copy-target="#install">Copy<span class="visually-hidden"> install.sh</span></button>
  *     </figcaption>
- *     <pre data-numbered><code>npm i …
- * second line</code></pre>
+ *     <pre data-numbered><code id="install"><span class="line">npm i …</span><span class="line">second line</span></code></pre>
  *   </figure>
+ *
+ *   import { initCopy } from '@starlove/ui/copy';   // the Copy button, no framework needed
  *
  * <pre data-numbered>  → gutter line numbers (one .line span per line, or rely
  *                         on the counter on direct text lines)
  * <pre data-wrap>      → soft-wrap long lines instead of scrolling
+ *
+ * The Copy button copies its data-copy-target's text as shown, one line per
+ * .line (write them with nothing between them), and says so to screen
+ * readers (@starlove/ui/copy). It needs JavaScript, so it's hidden until
+ * <html data-js>. A button with your own click handler instead of
+ * data-copy-target always shows.
  */
 
 .code-block {
@@ -62,6 +69,25 @@
 .code-block-copy:focus-visible {
   outline: none;
   box-shadow: var(--accent-ring);
+}
+
+/* Copy through @starlove/ui/copy: nothing to press until its script runs. */
+:root:not([data-js]) .code-block-copy:is([data-copy], [data-copy-target]) {
+  display: none;
+}
+
+/* "Copy" names what it copies to screen readers only, even without
+ * utilities/visually-hidden. */
+.code-block-copy .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .code-block pre {

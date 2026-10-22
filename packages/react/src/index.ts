@@ -8,7 +8,11 @@ export type { ThemeMode, ResolvedTheme } from './useTheme';
 export { useMotion } from './useMotion';
 export type { MotionMode, ResolvedMotion } from './useMotion';
 export { useScrollAware } from './useScrollAware';
+export type { UseScrollAwareOptions } from './useScrollAware';
 export { useTooltipPlacement } from './useTooltipPlacement';
+export type { TooltipPlacementOptions } from './useTooltipPlacement';
+export { useCopy } from './useCopy';
+export type { CopyOptions } from '@starlove/ui/copy';
 export { useDisclosure } from './useDisclosure';
 export type { Disclosure, DisclosureProps } from './useDisclosure';
 export { useStepper } from './useStepper';
@@ -151,6 +155,61 @@ export type {
 } from './components/PageSidebar';
 export { MediaCard } from './components/MediaCard';
 export type { MediaCardProps, MediaPlayState } from './components/MediaCard';
+export { Gallery, useGallery } from './components/Gallery';
+export type { GalleryProps, GalleryImage } from './components/Gallery';
+export { Sky, useSky, useSkyHero, useFullTurn } from './components/Sky';
+export type { SkyProps, SkyOptions, SkyHeroOptions, FullTurnOptions } from './components/Sky';
+export { AuthPage, AuthForm } from './components/AuthPage';
+export type { AuthPageProps, AuthFormProps } from './components/AuthPage';
+export { StarChart, StarChartLegend, useStarCharts } from './components/StarChart';
+export type { StarChartProps, StarChartLegendProps } from './components/StarChart';
+export type { StarSelectDetail, StarChartInitOptions } from '@starlove/ui/star-chart';
+export type { ChartData, ChartRecords, Star, Family, Figure, Magnitude } from '@starlove/ui/star-chart-data';
+export { ThemeToggle, ThemeSwitch, useReveal } from './components/Theme';
+export type { ThemeToggleProps, ThemeSwitchProps } from './components/Theme';
+export { NavDialog, NavDialogTrigger, useNavDialog } from './components/NavDialog';
+export type { NavDialogProps, NavDialogTriggerProps, NavDialogOptions } from './components/NavDialog';
+export {
+  Pill,
+  Panel,
+  PanelHead,
+  PanelSection,
+  PanelLinks,
+  PanelLink,
+  PanelRows,
+  PanelRow,
+} from './components/Panel';
+export type {
+  PillProps,
+  PillVariant,
+  PanelProps,
+  PanelHeadProps,
+  PanelSectionProps,
+  PanelLinksProps,
+  PanelLinkProps,
+  PanelRowsProps,
+  PanelRowProps,
+} from './components/Panel';
+export {
+  ActionCard,
+  ActionCardCopy,
+  ActionCardLabel,
+  ActionCardTitle,
+  ActionCardText,
+  ActionCardToggle,
+  ActionCardPanel,
+  ActionCardLink,
+} from './components/ActionCard';
+export type {
+  ActionCardProps,
+  ActionCardCopyProps,
+  ActionCardLabelProps,
+  ActionCardTitleProps,
+  ActionCardTextProps,
+  ActionCardToggleProps,
+  ActionCardPanelProps,
+  ActionCardLinkProps,
+} from './components/ActionCard';
 export { Segmented } from './components/Segmented';
 export type { SegmentedProps, SegmentedOption } from './components/Segmented';
 export { Stepper } from './components/Stepper';

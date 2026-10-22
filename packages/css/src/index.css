@@ -36,6 +36,11 @@
 @import "./components/card-accordion.css";
 @import "./components/search-results.css";
 @import "./components/lightbox.css";
+@import "./components/gallery.css";
+@import "./components/sky.css";
+@import "./components/theme-switch.css";
+@import "./components/theme-toggle.css";
+@import "./components/nav-dialog.css";
 @import "./components/topbar.css";
 @import "./components/tabs.css";
 @import "./components/segmented.css";
@@ -66,6 +71,10 @@
 @import "./components/tag-input.css";
 @import "./components/number-field.css";
 @import "./components/code-block.css";
+@import "./components/copy.css";
+@import "./components/panel.css";
+@import "./components/action-card.css";
+@import "./components/star-chart.css";
 @import "./components/description-list.css";
 @import "./components/toast.css";
 @import "./components/sonner.css";

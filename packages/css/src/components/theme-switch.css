@@ -1,0 +1,102 @@
+/* Starscape v3 — the Night/Day switch: two words in a pill, for the
+ * professional surfaces (starscape.biz, sign-in and identity pages). The
+ * playful apps take the sun/moon button instead (components/theme-toggle).
+ *
+ *   <div class="theme-switch" role="group" aria-label="Theme">
+ *     <button type="button" data-set-theme="dark" aria-pressed="false">Night</button>
+ *     <button type="button" data-set-theme="light" aria-pressed="false">Day</button>
+ *   </div>
+ *
+ *   import { initPrefs } from '@starlove/ui/prefs';   // wires the buttons
+ *
+ * The words are the product's own; the values are always light and dark. An
+ * optional third button, data-set-theme="system", follows the OS.
+ *
+ * The pressed look comes from <html data-theme>, which theme-init.js sets
+ * before first paint, not from aria-pressed: styled from aria-pressed alone, a
+ * long page that painted before its script ran faded the switch from one word
+ * to the other on every load (starscape.biz, round 9). prefs.js keeps
+ * aria-pressed in step for assistive tech. The switch needs JavaScript, so it
+ * shows only under <html data-js>.
+ *
+ * Ported from starscape.biz (src/components/ThemeSwitch.astro and the
+ * .theme-switch rules in src/styles/chrome.css, 2026-10-21). Theme it through
+ * --theme-switch-* below; the Starscape mapping is zero-specificity.
+ */
+
+:where(.theme-switch) {
+  --theme-switch-line: color-mix(in srgb, var(--ink) 30%, transparent);
+  --theme-switch-fg: color-mix(in srgb, var(--ink) 68%, transparent);
+  --theme-switch-on-bg: var(--ink);
+  --theme-switch-on-fg: var(--paper);
+  --theme-switch-focus: var(--accent);
+  --theme-switch-font: var(--font-mono, ui-monospace, monospace);
+}
+
+.theme-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--theme-switch-line);
+  border-radius: 999px;
+}
+:root:not([data-js]) .theme-switch { display: none; }
+
+/* Quiet words, not ss-ui's element-first button: no gradient, lift, bevel,
+ * press-invert or sweep ring. */
+.theme-switch button,
+.theme-switch button:is(:hover, :active, :focus-visible) {
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.25rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--theme-switch-fg);
+  box-shadow: none;
+  filter: none;
+  transform: none;
+  font-family: var(--theme-switch-font);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  cursor: var(--sl-cursor-link, pointer);
+  transition: background-color 0.3s, color 0.3s;
+}
+.theme-switch button::after { content: none; }
+.theme-switch button:focus-visible {
+  outline: 2px solid var(--theme-switch-focus);
+  outline-offset: 2px;
+}
+
+/* Pressed: the theme on <html>, or with no choice made, the OS's. */
+:root[data-theme="dark"] .theme-switch [data-set-theme="dark"],
+:root[data-theme="light"] .theme-switch [data-set-theme="light"],
+:root:not([data-theme]) .theme-switch [data-set-theme="system"] {
+  background: var(--theme-switch-on-bg);
+  color: var(--theme-switch-on-fg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-switch:not(:has([data-set-theme="system"])) [data-set-theme="dark"] {
+    background: var(--theme-switch-on-bg);
+    color: var(--theme-switch-on-fg);
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .theme-switch:not(:has([data-set-theme="system"])) [data-set-theme="light"] {
+    background: var(--theme-switch-on-bg);
+    color: var(--theme-switch-on-fg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .theme-switch button { transition: none; }
+}
+[data-motion="reduce"] .theme-switch button,
+[data-shot] .theme-switch button { transition: none; }
+
+@media (forced-colors: active) {
+  .theme-switch { border-color: ButtonText; }
+  .theme-switch [aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}

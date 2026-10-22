@@ -1,0 +1,34 @@
+/* Starscape v3 — reveal: sections ease in as they arrive.
+ *
+ *   <section data-reveal>…</section>   + import { initReveal } from '@starlove/ui/reveal'
+ *
+ * An element hides only while the script runs (<html data-reveal-on>) and
+ * until it arrives (data-revealed), so a page is complete without JavaScript.
+ * Under reduced motion, in capture mode and in print everything shows at once.
+ *
+ *   --reveal-shift (24px)  how far below its place an element starts
+ *   --reveal-duration (0.9s)  --reveal-ease
+ *
+ * Ported from starscape.biz (the .reveal-on rules in src/styles/base.css).
+ */
+
+:root[data-reveal-on] [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(var(--reveal-shift, 24px));
+}
+:root[data-reveal-on] [data-reveal][data-revealed] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--reveal-duration, 0.9s) var(--reveal-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform calc(var(--reveal-duration, 0.9s) * 1.22) var(--reveal-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+[data-motion="reduce"] [data-reveal],
+[data-shot] [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+@media print {
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+}

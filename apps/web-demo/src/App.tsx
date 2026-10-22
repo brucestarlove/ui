@@ -4,11 +4,13 @@ import { toast } from 'sonner';
 type Direction = 'ltr' | 'rtl';
 import {
   EpicAccordion,
+  Gallery,
   LoadingScreen,
   Prose,
   Section,
   Starscape,
   Terminal,
+  ThemeToggle,
   WelcomeDialog,
   useClickOutside,
   useContextMenu,
@@ -23,13 +25,20 @@ import {
 import { Toaster } from '@starlove/ui-react/toaster';
 import { ShellDemo } from './ShellDemo';
 import { SidebarDemo } from './SidebarDemo';
+import { ThemeLane } from './lanes/ThemeLane';
+import { ChromeLane } from './lanes/ChromeLane';
+import { ActionCardLane } from './lanes/ActionCardLane';
+import { SkyLane } from './lanes/SkyLane';
+import { AuthDemo } from './lanes/AuthDemo';
+import { StarChartLane } from './lanes/StarChartLane';
 
-type DemoView = 'components' | 'shell' | 'sidebar';
+type DemoView = 'components' | 'shell' | 'sidebar' | 'sign-in';
 
 const DEMO_VIEWS: { id: DemoView; label: string }[] = [
   { id: 'components', label: 'components' },
   { id: 'shell', label: 'shell' },
   { id: 'sidebar', label: 'sidebar' },
+  { id: 'sign-in', label: 'sign-in' },
 ];
 
 function initialView(): DemoView {
@@ -76,6 +85,7 @@ export function App() {
       {view === 'components' && <ComponentsGallery />}
       {view === 'shell' && <ShellDemo />}
       {view === 'sidebar' && <SidebarDemo />}
+      {view === 'sign-in' && <AuthDemo />}
     </>
   );
 }
@@ -107,6 +117,8 @@ function ComponentsGallery() {
         <ReleaseBanner />
         <Hero />
         <section className="lane-grid">
+          <ThemeLane />
+          <ChromeLane />
           <ButtonsLane />
           <ArcLabLane />
           <FormFieldsLane />
@@ -122,6 +134,9 @@ function ComponentsGallery() {
           <EmptyStateLgLane />
           <UniversalCardsLane />
           <MediaCardLane />
+          <GalleryLane />
+          <SkyLane />
+          <StarChartLane />
           <BezelCardsLane />
           <GlowCardsLane />
           <BadgesAvatarsLane />
@@ -138,6 +153,7 @@ function ComponentsGallery() {
           <PaginationLane />
           <BreadcrumbLane />
           <CodeBlockLane />
+          <ActionCardLane />
           <TerminalLane />
           <ProseLane />
           <ScrollbarLane />
@@ -333,24 +349,7 @@ function Topbar({
               onClick={() => setDirection('rtl')}>rtl</button>
           </div>
 
-          <button
-            type="button"
-            className="topbar-btn topbar-ctl-shrink"
-            data-variant="theme"
-            aria-label={`Switch to ${theme.resolved === 'dark' ? 'light' : 'dark'} theme`}
-            onClick={() => theme.setMode(theme.resolved === 'dark' ? 'light' : 'dark')}
-          >
-            {theme.resolved === 'dark' ? (
-              <svg className="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
-            ) : (
-              <svg className="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <circle cx="12" cy="12" r="4.5" />
-                <path d="M12 2v2.2M12 19.8V22M3.5 12H5.7M18.3 12h2.2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5" />
-              </svg>
-            )}
-          </button>
+          <ThemeToggle className="topbar-ctl-shrink" />
 
           <button
             type="button"
@@ -1173,6 +1172,44 @@ function NumberedListLane() {
             <span>Use <code>.lane</code>, <code>.card</code>, <code>.topbar</code> — drop in primitives, no className gymnastics.</span>
           </li>
         </ol>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Gallery · lightbox (ported from starscape.biz, 2026-10-21)
+// ---------------------------------------------------------------------------
+
+const GALLERY_SHOTS = [
+  { k: 'ui-studio', w: 1882, h: 1014, alt: 'Starscape UI Studio with its pipeline and tools panel open beside a board of generated interface screens.', caption: 'UI Studio, with its pipeline open.' },
+  { k: 'orbit-dark', w: 1832, h: 938, alt: "Orbit's kanban board in dark mode, with columns from Backlog to Done over a starfield.", caption: 'Orbit by night.' },
+  { k: 'tall', w: 1440, h: 6000, alt: 'A test capture of a tall page, from its hero at the top through ten bands to its footer.', caption: 'A full-page capture: press F, or click it, to fill the width.' },
+  { k: 'phone', w: 390, h: 844, alt: 'A test capture of a phone screen with a header and four cards.' },
+  { k: 'wide', w: 3200, h: 900, alt: 'A test capture of a very wide screen with four panels side by side.', caption: 'Four panels in one wide capture.' },
+  { k: 'orbit-light', w: 1832, h: 938, alt: "Orbit's kanban board in light mode, with the same columns on parchment." },
+].map((s) => ({
+  href: `/gallery/${s.k}.webp`,
+  thumb: `/gallery/${s.k}-thumb.webp`,
+  width: s.w,
+  height: s.h,
+  alt: s.alt,
+  caption: s.caption,
+}));
+
+function GalleryLane() {
+  return (
+    <section className="lane lane-span-2">
+      <header className="lane-head">
+        <h3 className="lane-title">Gallery · lightbox</h3>
+        <span className="lane-subtitle">&lt;dialog&gt; · keys · swipe · fill width</span>
+      </header>
+      <div className="lane-body">
+        <Gallery images={GALLERY_SHOTS} label="Screenshots" />
+        <p className="lane-subtitle" style={{ marginTop: '0.75rem' }}>
+          Arrows, Home/End and swipe step (wrapping); Esc or Back closes; F fills the width on tall captures, and then Home/End scroll.
+          Without JavaScript each thumbnail is a plain link.
+        </p>
       </div>
     </section>
   );

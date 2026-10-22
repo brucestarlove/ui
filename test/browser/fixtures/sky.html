@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sky · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <!-- The wordmark's face, preloaded as starscape.biz's home does. -->
+  <link rel="preload" href="fonts/hubot-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <link rel="stylesheet" href="sky-page.css">
+  <script type="module" src="sky.js"></script>
+</head>
+<body>
+  <main>
+    <section class="sky-hero" data-sky-hero aria-labelledby="hero-title">
+      <div class="sky" aria-hidden="true"></div>
+      <div class="sky-hero-inner">
+        <div class="sky-hero-top">
+          <img class="sky-pole" data-sky-pole src="/apps/web-demo/public/Starscape-Star.png" alt="" width="92" height="92">
+        </div>
+        <h1 id="hero-title" class="sky-wordmark"><span class="sky-wordmark-text">Star<wbr>scape</span></h1>
+        <div class="sky-hero-foot">
+          <p class="hero-lede">The hero: a long exposure of the night sky behind the first screen, with the name cut out of it as windows.</p>
+          <div class="hero-actions">
+            <a class="hero-start" href="#contact">Start a project</a>
+            <a class="hero-more" href="#band-1">See the sections</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="band-1" aria-labelledby="band-1-title">
+      <h2 id="band-1-title">A section</h2>
+      <p>Scrolling past the hero collects light: its exposure grows as it leaves the screen.</p>
+    </section>
+    <section class="band" id="band-2" aria-labelledby="band-2-title">
+      <h2 id="band-2-title">Another section</h2>
+      <p>The footer's sky starts only when the footer comes near.</p>
+    </section>
+    <section class="band" id="band-3" aria-labelledby="band-3-title">
+      <h2 id="band-3-title">A third section</h2>
+      <p>Then it completes one full turn of the sky as it arrives.</p>
+    </section>
+  </main>
+
+  <!-- biz's contact call over the full turn (SiteFooter.astro there), its copy kept so the pixel tests measure the same lines. -->
+  <footer class="sky-turn" id="contact" data-sky-turn aria-labelledby="contact-title">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="sky-turn-inner">
+      <div class="sky-turn-copy" data-theme="dark">
+        <p class="eyebrow">Contact</p>
+        <h2 id="contact-title">Tell us what you're trying to build.</h2>
+        <p class="lede">A rough idea is enough to start a conversation.</p>
+        <div class="sky-turn-actions">
+          <a class="turn-start" href="mailto:team@starscape.app?subject=A%20new%20project">Start a project</a>
+          <a class="turn-link" href="mailto:team@starscape.app">team@starscape.app</a>
+        </div>
+      </div>
+    </div>
+    <!-- After the copy, so the star paints above the copy's scrim. -->
+    <div class="sky-turn-star" data-sky-pole aria-hidden="true">
+      <img src="/apps/web-demo/public/Starscape-Star.png" alt="" width="76" height="76">
+    </div>
+  </footer>
+</body>
+</html>

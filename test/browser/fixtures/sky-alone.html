@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sky, its own CSS only · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <!-- Only what an app takes à la carte: the tokens and the sky. No base (so
+       no base/motion.css and no type stack): the sky must honour capture mode
+       and reduced motion on its own, and its wordmark falls back to the
+       system's sans, whose proportions the slot doesn't know. -->
+  <link rel="stylesheet" href="/packages/css/src/tokens/index.css">
+  <link rel="stylesheet" href="/packages/css/src/components/sky.css">
+  <script type="module" src="sky.js"></script>
+</head>
+<body>
+  <main>
+    <section class="sky-hero" data-sky-hero aria-labelledby="hero-title">
+      <div class="sky" aria-hidden="true"></div>
+      <div class="sky-hero-inner">
+        <div class="sky-hero-top">
+          <img class="sky-pole" data-sky-pole src="/apps/web-demo/public/Starscape-Star.png" alt="" width="92" height="92">
+        </div>
+        <h1 id="hero-title" class="sky-wordmark"><span class="sky-wordmark-text">Star<wbr>scape</span></h1>
+        <div class="sky-hero-foot">
+          <p>The hero with nothing but its own CSS and the tokens.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="sky-turn" id="contact" data-sky-turn aria-labelledby="contact-title">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="sky-turn-inner">
+      <div class="sky-turn-copy" data-theme="dark">
+        <h2 id="contact-title">The full turn</h2>
+        <p>Always night.</p>
+      </div>
+    </div>
+    <div class="sky-turn-star" data-sky-pole aria-hidden="true">
+      <img src="/apps/web-demo/public/Starscape-Star.png" alt="" width="76" height="76">
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,27 @@
+/* The star chart's lane (StarChartLane.tsx): the chart, and in full mode the
+ * page's own card beside it, which the chart's selection drives. Demo only. */
+.star-chart-demo {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+.star-chart-demo[data-mode="full"] {
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 0.8fr);
+}
+@media (max-width: 900px) {
+  .star-chart-demo[data-mode="full"] { grid-template-columns: minmax(0, 1fr); }
+}
+.star-chart-demo-card {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface, 14px);
+  background: var(--surface-strong);
+}
+.star-chart-demo-card > :last-child { margin-block-end: 0; }
+.star-chart-demo-meta {
+  color: var(--lede-color);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}

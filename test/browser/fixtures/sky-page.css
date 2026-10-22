@@ -1,0 +1,51 @@
+/* The sky fixture's page, not the component: starscape.biz's home in
+ * miniature. The hero's wordmark is biz's own, Hubot Sans 800 at 125% (OFL,
+ * fonts/LICENSE-hubot-sans.txt; a test fixture only, never shipped), so its
+ * slot takes biz's measured proportions and WebKit takes the faux stretch.
+ * Then sections tall enough to put the footer far below the fold, then the
+ * full turn with biz's contact call. */
+@font-face {
+  font-family: "Hubot Sans";
+  src: url("fonts/hubot-sans.woff2") format("woff2");
+  font-weight: 750 800;
+  font-stretch: 100% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+body { margin: 0; }
+
+/* biz's wordmark: the ratios are the ink's width over its height, measured on
+ * canvas at 1000px in Chromium (home.css there). */
+.sky-hero {
+  --sky-wordmark-font: "Hubot Sans", system-ui, sans-serif;
+  --sky-wordmark-stretch: 125%;
+  --sky-wordmark-ratio: 10.111;
+  --sky-wordmark-ratio-stacked: 2.359;
+  --sky-wordmark-size: 12.1cqi;
+  --sky-wordmark-size-stacked: 20cqi;
+}
+
+.hero-lede {
+  max-width: 34rem;
+  margin: 0;
+  font-size: clamp(1.08rem, 1.35vw, 1.28rem);
+  line-height: 1.5;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+
+.band {
+  min-height: 70vh;
+  padding: 4rem clamp(1.25rem, 4vw, 3rem);
+  border-block-start: 1px solid var(--line);
+}
+.band > * { max-width: 40rem; }
+
+/* biz's contact call over the full turn. */
+.sky-turn-copy h2 {
+  max-width: 12ch;
+  margin-block-end: 1.4rem;
+  font-size: clamp(2.8rem, 7vw, 6.4rem);
+  line-height: 0.98;
+}
+.sky-turn-copy .lede { margin-block-end: 2.2rem; }

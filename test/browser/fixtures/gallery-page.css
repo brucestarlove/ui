@@ -1,0 +1,20 @@
+/* The gallery fixture's page, not the component: a header of links and one
+ * column, like a case study on starscape.biz. The room below the last gallery
+ * lets a hash link scroll. */
+.site-header,
+main {
+  width: min(100%, 64rem);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.site-header nav {
+  display: flex;
+  gap: 1.5rem;
+  padding-block: 1rem;
+}
+main {
+  padding-block: 0.5rem 60vh;
+}
+main > * + * {
+  margin-block-start: 1rem;
+}

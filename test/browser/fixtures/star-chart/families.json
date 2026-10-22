@@ -1,0 +1,38 @@
+[
+  {
+    "id": "suite",
+    "name": "Suite",
+    "blurb": "Tools for people and AI agents working together",
+    "label": [
+      236,
+      92
+    ]
+  },
+  {
+    "id": "studios",
+    "name": "Studios",
+    "blurb": "Creative tools for video and interfaces",
+    "label": [
+      760,
+      92
+    ]
+  },
+  {
+    "id": "social",
+    "name": "Social",
+    "blurb": "Community, chat and our social platform",
+    "label": [
+      800,
+      604
+    ]
+  },
+  {
+    "id": "structure",
+    "name": "Structure",
+    "blurb": "Accounts, design and docs",
+    "label": [
+      150,
+      604
+    ]
+  }
+]

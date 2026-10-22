@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Action card · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <link rel="stylesheet" href="action-card-page.css">
+  <script type="module" src="action-card.js"></script>
+</head>
+<body>
+  <main class="page">
+    <h1>Action card</h1>
+
+    <section aria-labelledby="start-title">
+      <div class="action-card" id="card">
+        <div class="action-card-copy">
+          <p class="action-card-label">Starscape UI</p>
+          <h2 class="action-card-title" id="start-title">Use it in your app.</h2>
+          <p class="action-card-text">Two packages: <a href="https://www.npmjs.com/package/@starlove/ui">@starlove/ui</a> is the CSS, with small plain-JavaScript helpers, and <a href="https://www.npmjs.com/package/@starlove/ui-react">@starlove/ui-react</a> wraps it for React.</p>
+        </div>
+        <details class="action-card-more">
+          <summary class="pill" data-variant="primary" data-size="lg" aria-controls="start-panel">
+            Get started
+            <svg class="action-card-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5 8 10.5l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+        </details>
+        <div class="action-card-panel panel" id="start-panel">
+          <p>Both packages are on npm, under the MIT licence.</p>
+          <ul class="panel-links" role="list">
+            <li>
+              <a class="pill" data-variant="filled" href="https://www.npmjs.com/package/@starlove/ui" rel="noopener">@starlove/ui <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <span class="panel-detail"><code>pnpm add @starlove/ui</code></span>
+            </li>
+            <li>
+              <a class="pill" data-variant="filled" href="https://www.npmjs.com/package/@starlove/ui-react" rel="noopener">@starlove/ui-react <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <span class="panel-detail"><code>pnpm add @starlove/ui-react</code></span>
+            </li>
+          </ul>
+          <p>Questions? Write to us at <a href="mailto:team@starscape.app">team@starscape.app</a>.</p>
+          <details class="panel-section" id="paths">
+            <summary class="panel-head">Import paths</summary>
+            <ul class="panel-rows" role="list">
+              <li>
+                <span class="panel-who"><span class="panel-name">Everything</span></span>
+                <code class="panel-value" id="path-all">import '@starlove/ui';</code>
+                <button type="button" class="pill" data-copy-target="#path-all">Copy<span class="visually-hidden"> the import for everything</span></button>
+              </li>
+              <li>
+                <span class="panel-who"><span class="panel-name">The action card</span></span>
+                <code class="panel-value" id="path-card">import '@starlove/ui/components/action-card';</code>
+                <button type="button" class="pill" data-copy-target="#path-card">Copy<span class="visually-hidden"> the import for the action card</span></button>
+              </li>
+              <li>
+                <span class="panel-who"><span class="panel-name">Its panel and pills</span></span>
+                <code class="panel-value" id="path-panel">import '@starlove/ui/components/panel';</code>
+                <button type="button" class="pill" data-copy-target="#path-panel">Copy<span class="visually-hidden"> the import for the panel and pills</span></button>
+              </li>
+              <li>
+                <span class="panel-who"><span class="panel-name">Copy buttons</span></span>
+                <code class="panel-value" id="path-copy">import { initCopy } from '@starlove/ui/copy';</code>
+                <button type="button" class="pill" data-copy-target="#path-copy">Copy<span class="visually-hidden"> the import for copy buttons</span></button>
+              </li>
+            </ul>
+          </details>
+        </div>
+        <a class="action-card-link pill" data-size="lg" href="#pieces-title">Read the docs</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="pieces-title" class="pieces">
+      <h2 id="pieces-title">The pieces on their own</h2>
+      <div class="panel" id="pieces">
+        <p>Pills: the outline default, filled, primary, off, and pressed.</p>
+        <p class="pills">
+          <a class="pill" id="pill-outline" href="#pieces-title">Outline</a>
+          <a class="pill" id="pill-filled" data-variant="filled" href="#pieces-title">Filled</a>
+          <a class="pill" id="pill-primary" data-variant="primary" href="#pieces-title">Primary</a>
+          <span class="pill" id="pill-off" data-variant="off">Off</span>
+          <button type="button" class="pill" id="pill-pressed" aria-pressed="true">Pressed</button>
+          <button type="button" class="pill" id="pill-button">A button</button>
+          <button type="button" class="pill" id="pill-primary-button" data-variant="primary" data-size="lg">A primary button</button>
+        </p>
+        <ul class="panel-links" role="list" id="links-notes">
+          <li>
+            <span class="pill" data-variant="off">Off</span>
+            <span class="panel-detail"><span class="panel-note">A quiet note, where a value would be.</span></span>
+          </li>
+          <li>
+            <a class="pill" data-variant="filled" href="#pieces-title">Filled</a>
+            <span class="panel-detail"><code class="handle">@starscape</code> <span class="panel-note">A note beside the value.</span></span>
+          </li>
+        </ul>
+        <details class="panel-section" open>
+          <summary class="panel-head">Rows</summary>
+          <ul class="panel-rows" role="list">
+            <li>
+              <span class="panel-who">
+                <span class="panel-name">A name</span>
+                <span class="panel-handle">@handle</span>
+                <span class="panel-note">A note under the name, on a line of its own.</span>
+              </span>
+              <code class="panel-value" id="value-long">a-value-long-enough-to-wrap-anywhere-rather-than-widen-the-page-0123456789</code>
+              <button type="button" class="pill" data-copy-target="#value-long">Copy<span class="visually-hidden"> the long value</span></button>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

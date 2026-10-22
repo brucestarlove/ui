@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nav dialog · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <link rel="stylesheet" href="nav-dialog.css">
+  <script type="module" src="nav-dialog.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Starscape, home">Starscape</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#projects" aria-current="page">Projects</a>
+      <a href="#services">Services</a>
+      <a href="#learning">Learning</a>
+      <a href="#about">About</a>
+    </nav>
+    <button class="nav-dialog-open" type="button" data-nav-dialog-open="menu">Menu</button>
+    <a class="nav-dialog-fallback" href="#sitemap">Menu</a>
+  </header>
+
+  <dialog class="nav-dialog" id="menu" aria-label="Menu" data-nav-dialog data-close-media="(min-width: 901px)">
+    <div class="nav-dialog-top">
+      <a class="brand" href="#top" aria-label="Starscape, home">Starscape</a>
+      <button class="nav-dialog-close" type="button" data-nav-dialog-close>Close</button>
+    </div>
+    <nav class="nav-dialog-links" aria-label="Menu">
+      <a href="#projects" aria-current="page">Projects</a>
+      <a href="#services">Services</a>
+      <a href="#learning">Learning</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-dialog-foot">
+      <a class="cta" href="#contact">Start a project</a>
+    </div>
+  </dialog>
+
+  <main id="main">
+    <h1 id="top">A page with a phone menu</h1>
+    <p><a href="#about" id="behind-link">A link on the page</a> <button type="button" id="other-opener" data-nav-dialog-open="menu">Another way in</button></p>
+    <section id="projects"><h2>Projects</h2></section>
+    <section id="services"><h2>Services</h2></section>
+    <section id="learning"><h2>Learning</h2></section>
+    <section id="about"><h2>About</h2></section>
+    <section id="contact"><h2>Contact</h2></section>
+  </main>
+  <footer>
+    <nav id="sitemap" aria-label="Site map">
+      <a href="#projects">Projects</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </footer>
+</body>
+</html>

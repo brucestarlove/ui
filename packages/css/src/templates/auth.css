@@ -1,0 +1,231 @@
+/* @starlove/ui — `auth` page template: the sign-in page.
+ *
+ * starscape.biz's footer composition, made a page: the full turn of the sky
+ * (always night, centred on the star) with a sign-in card where biz has its
+ * contact block. On phones the card comes first, in the reading and Tab order
+ * as well as on screen, and the star follows it in the sky below. Every
+ * Starscape sign-in page takes it as it is (starscape.app's PLAN, "The full
+ * turn as the sign-in page").
+ *
+ *   <main class="auth sky-turn" data-sky-turn="arrived">
+ *     <div class="sky" aria-hidden="true"></div>
+ *     <div class="auth-card">
+ *       <p class="auth-brand"><img src="/logo.png" alt="" width="28" height="28"> Your app</p>   optional
+ *       <h1 id="auth-title">Sign in</h1>
+ *       <p class="auth-lede">…</p>                                     optional
+ *       <form class="auth-form" method="post" action="/sign-in" aria-labelledby="auth-title">
+ *         <p class="auth-error" id="auth-error" role="alert"></p>     the server's message, or nothing
+ *         <div class="auth-field">
+ *           <label for="auth-username">Username or email</label>
+ *           <input id="auth-username" name="username" autocomplete="username"
+ *                  autocapitalize="none" spellcheck="false" required aria-describedby="auth-error">
+ *         </div>
+ *         <div class="auth-field">
+ *           <label for="auth-password">Password</label>
+ *           <input id="auth-password" name="password" type="password"
+ *                  autocomplete="current-password" required aria-describedby="auth-error">
+ *         </div>
+ *         <div class="auth-actions">
+ *           <button type="submit">Sign in</button>
+ *           <a class="auth-forgot" href="/forgot/">Forgot your password?</a>   slot
+ *         </div>
+ *       </form>
+ *       <div class="auth-alt" data-js-only>                             slot: another way in
+ *         <p class="auth-or">or</p>
+ *         <button type="button" data-variant="ghost">Sign in with a passkey</button>
+ *       </div>
+ *       <p class="auth-note">…</p>                                       slot: a footnote
+ *       <div class="auth-tools">…the Night/Day switch…</div>             optional
+ *     </div>
+ *     <div class="sky-turn-star" data-sky-pole aria-hidden="true"><img src="/star.png" alt="" width="76" height="76"></div>
+ *   </main>
+ *
+ *   import '@starlove/ui/components/sky';     // the sky, the full turn, the star
+ *   import '@starlove/ui/templates/auth';
+ *   import { initSkies } from '@starlove/ui/sky';   initSkies();   // draws the full turn
+ *
+ * The contract:
+ *   - Complete without JavaScript: a plain form that posts, over CSS's still
+ *     night. Scripts only draw the sky and run what needs them (the theme
+ *     switch, a passkey button), which stay hidden without them. Nothing on
+ *     the page needs a framework, so it renders at build time or on a server.
+ *   - data-sky-turn="arrived": the page is the full turn, so it completes as
+ *     the page opens (from 150° to 360°), not as you scroll; capture mode and
+ *     reduced motion show it complete and still. The star is the app's image.
+ *   - A labelled form (aria-labelledby the heading, which makes it a landmark
+ *     inside <main>), with autocomplete="username" and "current-password" so
+ *     password managers fill it, and no autofocus: it would skip the heading
+ *     and the page's name for screen readers.
+ *   - The error region: one element, role="alert", that every field names in
+ *     aria-describedby. The server writes its message there, and
+ *     aria-invalid="true" on the fields it concerns; a script that signs in
+ *     without reloading writes the same. Empty (no characters, not even a
+ *     space) it takes no room.
+ *   - Slots: a forgotten-password link, another way to sign in, a footnote,
+ *     tools. Mark anything that needs JavaScript (a passkey button) with
+ *     data-js-only: it's hidden until scripts run, so the page without them
+ *     offers only what works. The copy is the app's; nothing here names it.
+ *   - The card follows the theme (parchment by day, the night's paper by
+ *     night); the sky around it is always night. The fields and buttons are
+ *     ss-ui's own element-first ones, so the design blend restyles them here
+ *     too. The template adds layout, and a visible focus ring (2px, at least
+ *     3:1 on the card in both themes) on everything in the card.
+ *   - On phones (900px and narrower) one column: the card, then the star in
+ *     the sky below it. Logical properties throughout, so RTL mirrors it.
+ *
+ * Kit properties (fallbacks are biz's night card), mapped onto the tokens at
+ * zero specificity at the bottom:
+ *   --auth-card-width (28rem)  --auth-card-pad  --auth-card-radius  --auth-card-bg
+ *   --auth-card-fg  --auth-card-muted  --auth-card-line  --auth-card-shadow
+ *   --auth-focus  --auth-error  --auth-gutter  --auth-pad-block
+ *   --auth-star-space (the sky around the star on phones)
+ * The sky's own (components/sky.css) apply too: --sky-turn-night,
+ * --sky-turn-star-x, --sky-turn-star-y, --sky-turn-star-size.
+ */
+
+/* ---------- The page: the full turn, with the card at the inline start ---------- */
+.auth {
+  /* No page above to fade in from: this is the page. */
+  --sky-turn-from: transparent;
+  display: grid;
+  grid-template-columns: minmax(0, var(--auth-card-width, 28rem)) minmax(0, 1fr);
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-block: var(--auth-pad-block, clamp(2rem, 6vh, 4rem));
+  padding-inline: var(--auth-gutter, clamp(1.25rem, 4vw, 3rem));
+}
+
+/* ---------- The card ---------- */
+.auth-card {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: var(--auth-card-pad, clamp(1.5rem, 4vw, 2.5rem));
+  border: 1px solid var(--auth-card-line, rgb(168 192 255 / 0.18));
+  border-radius: var(--auth-card-radius, 22px);
+  background: var(--auth-card-bg, rgb(16 23 48));
+  color: var(--auth-card-fg, rgb(234 239 255));
+  box-shadow: var(--auth-card-shadow, 0 1.5rem 4rem rgb(0 0 0 / 0.4));
+}
+.auth-card > * { margin: 0; }
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.auth-brand img { width: 1.75rem; height: auto; }
+.auth-card h1 {
+  max-width: none;
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1.1;
+}
+.auth-lede,
+.auth-note { color: var(--auth-card-muted, rgb(234 239 255 / 0.78)); }
+.auth-note { font-size: 0.88rem; }
+/* Links inside a sentence are underlined, not told apart by colour alone. */
+.auth-card p a { text-decoration: underline; text-underline-offset: 0.18em; }
+
+/* ---------- The form: ss-ui's own fields and buttons ---------- */
+.auth-form { display: grid; gap: 1rem; }
+.auth-field { display: grid; gap: 0.35rem; min-width: 0; }
+.auth-field > input { width: 100%; }
+.auth-error {
+  margin: 0;
+  padding-block: 0.6rem;
+  padding-inline: 0.9rem;
+  border-inline-start: 3px solid var(--auth-error, rgb(248 113 113));
+  border-radius: 6px;
+  color: var(--auth-error, rgb(248 113 113));
+  background: color-mix(in srgb, var(--auth-error, rgb(248 113 113)) 9%, transparent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.auth-error:empty { display: none; }
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+.auth-actions button[type="submit"] { flex: 1 1 10rem; }
+
+/* ---------- Another way in, and the foot ---------- */
+.auth-alt { display: grid; gap: 1rem; }
+.auth-alt > :is(button, a) { width: 100%; }
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--auth-card-muted, rgb(234 239 255 / 0.78));
+  font-size: 0.82rem;
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1 1 0;
+  border-block-start: 1px solid var(--auth-card-line, rgb(168 192 255 / 0.18));
+}
+.auth-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.75rem; }
+
+/* Without JavaScript, what needs it is hidden (theme-init.js sets data-js
+ * before the first paint, so with it nothing moves). */
+:root:not([data-js]) .auth [data-js-only],
+:root:not([data-js]) .auth-tools:not(:has(> :not(.theme-switch))) { display: none; }
+
+/* A focus ring that reads on the card in both themes (WCAG 1.4.11, 2.4.7):
+ * the element-first fields and buttons draw only a faint glow of their own. */
+.auth-card :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--auth-focus, rgb(92 196 236));
+  outline-offset: 2px;
+}
+
+/* ---------- Phones: the card first, then the star in the sky below it ---------- */
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .auth-card { width: min(100%, var(--auth-card-width, 28rem)); justify-self: center; }
+  /* The star joins the flow, below the card, with sky all around it. */
+  .auth > .sky-turn-star {
+    position: relative;
+    inset: auto;
+    justify-self: center;
+    margin: var(--auth-star-space, 5rem) 0;
+  }
+  /* Night from the top, where the card is, thinning toward the star. */
+  .sky-turn.auth::before {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--sky-turn-night, rgb(7 10 22)) 80%, transparent) 0%,
+      color-mix(in srgb, var(--sky-turn-night, rgb(7 10 22)) 45%, transparent) 55%,
+      transparent 85%);
+  }
+}
+
+/* ==========================================================================
+ * Starscape layer
+ * ========================================================================== */
+
+/* The card in the page's theme: parchment by day, the night's paper by night.
+ * :where() = zero specificity, so an app's own --auth-* win. */
+:where(.auth) {
+  --auth-card-bg: var(--paper);
+  --auth-card-fg: var(--ink);
+  /* The lede's ink, not --muted: secondary text must read at 4.5:1 on parchment. */
+  --auth-card-muted: var(--lede-color);
+  --auth-card-line: var(--line);
+  --auth-card-shadow: var(--shadow);
+  --auth-card-radius: var(--radius-surface, 14px);
+  --auth-focus: var(--accent);
+  --auth-error: var(--danger);
+}
