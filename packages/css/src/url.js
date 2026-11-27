@@ -2,7 +2,7 @@
  * Starscape UI — URL safety, shared by everything that puts a URL it didn't
  * write into a link, an image or a navigation: the star chart's renderer, the
  * gallery, and ui-react's links. Moved here from star-chart-render.js after
- * Secu's review of 3.4.0, so every module asks the same question the same way.
+ * the 3.4.0 security review, so every module asks the same question the same way.
  *
  *   import { isSafeUrl } from '@starlove/ui/url';
  *   isSafeUrl('/projects/#orbit');                      // true

@@ -12,7 +12,7 @@
  *      feedback (token-swapped rather than filter:invert so it stays on-brand).
  *
  * The sweep ring is now the shared button grammar (§ "ring hosts" below):
- * every button hosts it EXCEPT command, plus, Orbit lane create controls,
+ * every button hosts it EXCEPT command, plus, icon, Orbit lane create controls,
  * compact card accordions, explicit opt-outs, and the clip-path shapes. So the default primary,
  * .btn-secondary, .ghost, [data-variant="arc"], and the epic CTA all light up.
  * Each variant supplies its own surface (button.css); this file supplies the
@@ -32,11 +32,12 @@
 /* ---------- Ring hosts — vars + stacking context (shared) ----------
  *
  * The sweep ring is now the shared button grammar: every button hosts it
- * EXCEPT the command, plus, Orbit lane create controls, compact card accordion, opt-out, and clip-path
+ * EXCEPT the command, plus, icon, Orbit lane create controls, compact card accordion, opt-out, and clip-path
  * shape variants (which have their own treatment) — and EXCEPT [data-tooltip]
  * buttons: the CSS tooltip (tooltip.css) also lives on ::after, and an element
  * gets only one ::after, so a tooltip button yields its ::after to the bubble
- * rather than the ring.
+ * rather than the ring — and EXCEPT list items (.flyout-item, .menu-flyout-item,
+ * .search-hit), which wear the ring only as the current item (below).
  *
  * The exclusion chain is wrapped in :where() so it contributes ZERO
  * specificity — the host stays at just `button` (0,0,1). That's deliberate:
@@ -46,7 +47,8 @@
  * and silence them. The same `:where(:not(…))` is reused verbatim for the
  * ::after ring, its hover/disabled triggers, and the dark rim colors. */
 
-button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip])) {
+button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip])),
+:where(.flyout-item, .menu-flyout-item, .search-hit) {
   /* Arc ring colors — overridable per-instance. Defaults: light theme. */
   --arc-c0: rgba(var(--accent-rgb), 0);
   --arc-c1: rgba(var(--accent-rgb), 0.95);
@@ -60,8 +62,16 @@ button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data
   isolation: isolate;
 }
 
+/* A list item's ring sits inside its edge (a list scrolls, and would cut off a ring drawn outside
+ * it), a touch wider than a button's. */
+:where(.flyout-item, .menu-flyout-item, .search-hit) {
+  --arc-width: 1.5px;
+  --arc-inset: 0px;
+}
+
 /* The sweeping arc ring — a masked-border pseudo-element behind the host. */
-button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip]))::after {
+button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip]))::after,
+:where(.flyout-item, .menu-flyout-item, .search-hit):where([aria-current]:not([aria-current="false"]), .is-current, :checked):where(:not([aria-checked]))::after {
   content: "";
   position: absolute;
   inset: var(--arc-inset);
@@ -109,19 +119,49 @@ button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data
   mask-composite: exclude;
 }
 
-button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip])):hover::after,
-button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip])):focus-visible::after,
-button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip])):active::after {
+button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip])):hover::after,
+button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip])):focus-visible::after,
+button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip])):active::after {
   opacity: 1;
   animation-play-state: running;   /* sweep only while the ring is shown */
 }
 
-button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip])):disabled::after,
-button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip]))[data-disabled]::after,
-button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip]))[aria-disabled="true"]::after,
-button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip])).is-disabled::after {
+button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip])):disabled::after,
+button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip]))[data-disabled]:not([data-disabled="false"])::after,
+button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip]))[aria-disabled="true"]::after,
+button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip])).is-disabled::after {
   animation: none;
   opacity: 0;
+}
+
+/* ---------- The ring beyond buttons: the current item of a list ----------
+ *
+ * The chosen row of a list wears the ring always on and sweeping (Bruce, 2026-11-22: "like the
+ * arc button w/ animated border (not hover-only in this case)"), never a left-border accent.
+ * "Current" is `aria-current` (any value but "false") and `.is-current`; the row look is
+ * components/list-item. A row that shows a check (`aria-checked`: a menu's choices) and the
+ * select's options (their ::checkmark) take no ring: the check and the row's tint say "this one"
+ * (Bruce, 2026-11-25: "just the check + background color is fine").
+ * List items take no hover ring (they're left out of the button chain above): the ring means
+ * "this one", and the row's tint is its hover. Reduced motion and capture mode keep the ring and
+ * stop the sweep (`animation: none`: WebKit kept looping a near-zero duration), resting where the
+ * sweep starts. */
+:where(.flyout-item, .menu-flyout-item, .search-hit):where([aria-current]:not([aria-current="false"]), .is-current, :checked):where(:not([aria-checked]))::after {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :where(.flyout-item, .menu-flyout-item, .search-hit):where([aria-current]:not([aria-current="false"]), .is-current, :checked):where(:not([aria-checked]))::after {
+    animation: none;
+    background-position: 15% 15%;
+  }
+}
+
+[data-motion="reduce"] :where(.flyout-item, .menu-flyout-item, .search-hit):where([aria-current]:not([aria-current="false"]), .is-current, :checked):where(:not([aria-checked]))::after,
+[data-shot] :where(.flyout-item, .menu-flyout-item, .search-hit):where([aria-current]:not([aria-current="false"]), .is-current, :checked):where(:not([aria-checked]))::after {
+  animation: none;
+  background-position: 15% 15%;
 }
 
 @keyframes arc-sweep {
@@ -197,14 +237,16 @@ button[data-variant="arc"]:disabled {
 
 /* ---------- Dark: cyan + violet rim (ring vars, shared) ---------- */
 
-[data-theme="dark"] button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip])) {
+[data-theme="dark"] button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip])),
+[data-theme="dark"] :where(.flyout-item, .menu-flyout-item, .search-hit) {
   --arc-c0: rgba(var(--cyan-rgb), 0);
   --arc-c1: rgba(var(--cyan-rgb), 0.95);
   --arc-c2: rgba(var(--violet-rgb), 0.9);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not([data-tooltip])) {
+  :root:not([data-theme="light"]) button:where(:not([data-variant="command"]):not([data-variant="plus"]):not([data-variant="icon"]):not([data-variant="card-accordion"]):not([data-no-arc]):not(.btn-plus):not(.column-add-btn):not(.add-card-phantom):not([data-variant="arc-star"]):not([data-variant="arc-hex"]):not([data-variant="arc-shield"]):not([data-variant="translucent"]):not(.flyout-item):not(.menu-flyout-item):not(.search-hit):not([data-tooltip])),
+  :root:not([data-theme="light"]) :where(.flyout-item, .menu-flyout-item, .search-hit) {
     --arc-c0: rgba(var(--cyan-rgb), 0);
     --arc-c1: rgba(var(--cyan-rgb), 0.95);
     --arc-c2: rgba(var(--violet-rgb), 0.9);

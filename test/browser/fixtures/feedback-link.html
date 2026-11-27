@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feedback link · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+</head>
+<body>
+  <!-- No script of its own: the link is a plain link, and works as one. -->
+  <main>
+    <h1>Feedback link</h1>
+    <p><button type="button" id="before">Before</button></p>
+
+    <p id="pair"><span id="pair-text">Settings</span><a class="help-link" id="help" href="https://docs.starscape.app/orbit/agents/" target="_blank" rel="noopener noreferrer" data-tooltip="How Orbit works with your agents" aria-label="How Orbit works with your agents (opens the docs in a new tab)"></a><a class="feedback-link" id="icon" href="https://starscape.app/?app=orbit&amp;v=2.0.0#feedback" target="_blank" rel="noopener noreferrer" data-tooltip="Report a problem or share an idea" aria-label="Send feedback"></a></p>
+
+    <p id="word-row"><a class="feedback-link" id="word" data-variant="label" href="https://starscape.app/?app=nebula&amp;v=1.4.2#feedback" target="_blank" rel="noopener noreferrer" data-tooltip="Report a problem or share an idea" aria-label="Send feedback">Feedback</a></p>
+
+    <h2 id="s-heading">Section heading<a class="feedback-link" href="https://starscape.app/?app=suite#feedback" target="_blank" rel="noopener noreferrer" data-tooltip="Report a problem or share an idea" aria-label="Send feedback"></a></h2>
+    <p id="s-body">Body text<a class="feedback-link" href="https://starscape.app/?app=pulse#feedback" target="_blank" rel="noopener noreferrer" data-tooltip="Report a problem or share an idea" aria-label="Send feedback"></a></p>
+    <p id="s-small"><small>Small label<a class="feedback-link" href="https://starscape.app/?app=account#feedback" target="_blank" rel="noopener noreferrer" data-tooltip="Report a problem or share an idea" aria-label="Send feedback"></a></small></p>
+
+    <p id="narrow">A long label that wraps on a phone and still has room for the link at its end<a class="feedback-link" href="https://starscape.app/?app=starscape-app#feedback" target="_blank" rel="noopener noreferrer" data-tooltip="Report a problem or share an idea" aria-label="Send feedback" data-tooltip-placement="left"></a></p>
+
+    <p><button type="button" id="after">After</button></p>
+  </main>
+</body>
+</html>

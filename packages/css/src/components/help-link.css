@@ -1,0 +1,150 @@
+/* Starscape v3 — help link: a small circled "?" that explains one thing in a
+ * tooltip and opens the right docs page.
+ *
+ *   <a class="help-link"
+ *      href="https://docs.starscape.app/orbit/agents/#from-another-computer"
+ *      target="_blank" rel="noopener noreferrer"
+ *      data-tooltip="Connect an agent that runs on another computer"
+ *      aria-label="Connect an agent that runs on another computer (opens the docs in a new tab)"></a>
+ *
+ * A plain link: hover and keyboard focus show the tooltip (components/tooltip,
+ * so load that file with this one), a click or tap opens the page in a new tab
+ * and the app keeps what is on screen. Without JavaScript nothing changes.
+ * `data-tooltip-placement="top|bottom|left|right"` picks the side; the
+ * placement engine (`@starlove/ui/tooltip-placement`) flips it near an edge.
+ * The accessible name is the aria-label: the sentence, plus where the link goes.
+ *
+ * The circled "?" is the link's `::before`, so the tooltip keeps its own
+ * `::after`. It is a link, not a button, so the arc ring (`button::after`)
+ * never applies and `data-no-arc` is not needed.
+ *
+ * Size: the glyph is the text's size (1em, a little over its cap height) and
+ * sits on the text's cap height; the target is 24 by 24 px (WCAG 2.5.8) and
+ * takes its overhang back with negative margins, so it never pushes the line
+ * apart. Put it straight after the label's text, inside the label.
+ *
+ * Properties (zero specificity, so an app overrides them on `.help-link`):
+ *   --help-link-ink     the glyph at rest      (--lede-color)
+ *   --help-link-accent  hover and focus        (--accent)
+ *   --help-link-target  the hit area           (1.5rem)
+ *   --help-link-gap     space before the glyph (0.25em)
+ */
+
+:where(.help-link) {
+  --help-link-ink: var(--lede-color);
+  --help-link-accent: var(--accent);
+  --help-link-target: 1.5rem;
+  --help-link-gap: 0.25em;
+}
+
+/* `:root a.help-link` (0,2,1) beats the base `a` colour and underline in every
+ * theme, including the system-dark one (`:root:not([data-theme="light"]) a`). */
+:root a.help-link {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--help-link-target);
+  block-size: var(--help-link-target);
+  /* Hand the overhang back: the margin box is 1em tall, cap-height-centred
+   * (vertical-align lowers its bottom edge, the empty box's baseline). */
+  margin-block: calc((1em - var(--help-link-target)) / 2);
+  margin-inline: calc((1em - var(--help-link-target)) / 2 + var(--help-link-gap)) calc((1em - var(--help-link-target)) / 2);
+  vertical-align: -0.15em;
+  color: var(--help-link-ink);
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: var(--sl-cursor-link, pointer);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  transition: color 140ms ease;
+}
+
+/* The circled "?": a ring in the ink, centred in the target. */
+:root a.help-link::before {
+  content: "?";
+  content: "?" / "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  inline-size: 1.4em;
+  block-size: 1.4em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.72em;
+  font-weight: inherit;
+  line-height: 1;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+:root a.help-link:is(:hover, :focus-visible) {
+  color: var(--help-link-accent);
+  text-decoration: none;
+}
+
+:root a.help-link:hover::before {
+  background-color: var(--accent-hover);
+}
+
+/* ss-ui's focus ring (the halo), drawn round the glyph and not the whole 24 px
+ * target, with a 2 px accent outline inside it: the halo token alone is 12%
+ * alpha, too faint to see by night. The glyph also takes the accent ink and a
+ * fill. */
+:root a.help-link:focus-visible::before {
+  background-color: var(--accent-hover);
+  box-shadow: var(--accent-ring);
+  outline: 2px solid var(--help-link-accent);
+  outline-offset: 2px;
+}
+
+/* The tooltip: wrap long sentences instead of one wide line, and keep it
+ * inside a phone's width. (The bare `[data-tooltip]` bubble is nowrap.) */
+.help-link[data-tooltip]::after {
+  inline-size: max-content;
+  max-inline-size: min(16rem, calc(100vw - 2rem));
+  white-space: normal;
+  text-align: start;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+/* A touch screen has no hover: a tap opens the page. Without this, a browser
+ * that fakes hover on tap (iOS Safari) may spend the first tap on the tooltip.
+ * Keyboard focus still shows it. */
+@media (hover: none) {
+  :root .help-link[data-tooltip]:hover:not(:focus-visible)::after {
+    opacity: 0;
+  }
+}
+
+/* Forced colours drop box-shadow and take the outline's colour from the system. */
+@media (forced-colors: active) {
+  :root a.help-link:focus-visible::before {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) a.help-link,
+  :root:not([data-motion="full"]) a.help-link::before {
+    transition: none;
+  }
+}
+
+[data-motion="reduce"] a.help-link,
+[data-motion="reduce"] a.help-link::before {
+  transition: none;
+}
+
+/* Capture mode (?shot): one still frame. */
+[data-shot] a.help-link,
+[data-shot] a.help-link::before {
+  transition: none;
+}

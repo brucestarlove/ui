@@ -1,8 +1,11 @@
 /* Starscape v3 — flyout / popover / menu.
  *
  * Anchored, lightweight overlay surface. Use for context menus, command
- * palettes, dropdowns, and inline create forms.
+ * palettes, dropdowns, and inline create forms. Its rows (`.flyout-item`) are
+ * the shared list items (list-item.css, imported here so this file works alone).
  */
+
+@import "./list-item.css";
 
 .flyout {
   position: absolute;
@@ -11,7 +14,7 @@
   padding: 0.35rem;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--surface-raised);
+  background: var(--surface-list, var(--surface-raised));
   box-shadow: var(--flyout-shadow);
   transform-origin: top right;
   transform: translateY(-4px) scale(0.98);
@@ -28,42 +31,6 @@
   pointer-events: auto;
 }
 
-.flyout-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  padding: 0.5rem 0.65rem;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.85rem;
-  text-align: start;
-  cursor: var(--sl-cursor-link, pointer);
-  transition: background 140ms ease, color 140ms ease;
-}
-
-.flyout-item:hover,
-.flyout-item:focus-visible {
-  background: var(--accent-hover);
-  color: var(--ink);
-  outline: none;
-}
-
-.flyout-item[aria-selected="true"],
-.flyout-item.is-active {
-  background: var(--accent-active);
-  color: var(--ink);
-}
-
-.flyout-item[aria-disabled="true"],
-.flyout-item:disabled {
-  opacity: 0.55;
-  cursor: var(--sl-cursor-unavailable, not-allowed);
-}
-
 .flyout-separator {
   height: 1px;
   margin: 0.3rem 0;
@@ -72,7 +39,8 @@
 
 .flyout-section-label {
   padding: 0.35rem 0.65rem 0.2rem;
-  color: var(--muted);
+  /* --lede-color, not --muted: --muted on paper is 3.0:1 by day, under AA for text. */
+  color: var(--lede-color, var(--muted));
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -90,13 +58,11 @@
 }
 
 [data-theme="dark"] .flyout {
-  background: rgba(16, 24, 48, 0.96);
   border-color: rgba(var(--starlight-rgb), 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .flyout {
-    background: rgba(16, 24, 48, 0.96);
     border-color: rgba(var(--starlight-rgb), 0.16);
   }
 }

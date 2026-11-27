@@ -36,6 +36,23 @@ import '@starlove/ui/utilities/skip-link';
 import '@starlove/ui/utilities/text-gradient';
 ```
 
+## The wordmark's face: Hubot Sans Expanded
+
+Hubot Sans Expanded ExtraBold, GitHub's Hubot Sans in its release's static Expanded ExtraBold instance (unmodified, 36 KB), is the face of the Starscape hero's wordmark: `--font-sky-wordmark` (`"Hubot Sans Expanded", var(--font-stack)`, in `base/typography.css`) names it, and the sky's hero cuts its letters in it ("Sky", below). It is a static expanded face, so every browser draws it at its own width on canvas, WebKit included. The kitchen-sink import declares it; à la carte, import its `@font-face` yourself, and preload it on the pages that show the wordmark:
+
+```js
+import '@starlove/ui/fonts/hubot-sans-expanded';                        // the @font-face
+import face from '@starlove/ui/fonts/hubot-sans-expanded.woff2?url';    // its URL, for the preload (Vite, Astro)
+```
+
+```astro
+<link rel="preload" href={face} as="font" type="font/woff2" crossorigin />
+```
+
+In plain HTML, preload the file at the URL you serve `src/fonts/hubot-sans-expanded-extrabold.woff2` from; `crossorigin` is required for fonts even on the same origin.
+
+The font is under the SIL Open Font License 1.1 (`src/fonts/LICENSE-hubot-sans.txt`), not this package's MIT licence. For a wordmark in a face of your own, set `--sky-wordmark-font` (with `--sky-wordmark-weight` and `--sky-wordmark-stretch`) and measure the slot's ratios for it ("Sky", below).
+
 ## Theming
 
 By default the library follows the OS via `prefers-color-scheme`. To force a theme, set `data-theme` on `<html>`:
@@ -153,9 +170,10 @@ import liveLink from '@starlove/ui/cursors/live_link.cur?url';
 ## What's included
 
 - **tokens** — color, surface, button, accent, scrollbar, RGB-channel duals, motion durations, **spacing scale (`--space-0..8`)**
-- **base** — reset, typography (Aptos Display / Bahnschrift / Segoe UI Variable), themed scrollbars, selection, shared keyframes, **forced-colors-mode adjustments**
+- **base** — reset, typography (Aptos Display / Bahnschrift / Segoe UI Variable, and `--font-sky-wordmark`), themed scrollbars, selection, shared keyframes, **forced-colors-mode adjustments**
+- **fonts** — `fonts/hubot-sans-expanded`, the wordmark's face (`fonts/hubot-sans-expanded.woff2` to preload it; SIL OFL 1.1, see `src/fonts/LICENSE-hubot-sans.txt`)
 - **backgrounds** — animated starfield + nebula + milky way (dark), parchment + warm corner washes (light), no SVG
-- **components** — gallery + lightbox (`components/gallery` with `@starlove/ui/gallery`), the long-exposure sky (`components/sky` with `@starlove/ui/sky`), the star chart (`components/star-chart` with `@starlove/ui/star-chart`, drawn at build time by `@starlove/ui/star-chart-render` on `@starlove/ui/star-chart-data`), action card (`components/action-card`) with its panel and pills (`components/panel`), copy buttons (`components/copy` with `@starlove/ui/copy`), phone menu (`components/nav-dialog` with `@starlove/ui/nav-dialog`), scroll-aware (`@starlove/ui/scroll-aware`), tooltip placement (`@starlove/ui/tooltip-placement`), button, input/select/textarea (+ search variant), checkbox/radio, switch, tabs, segmented control, card (with `[data-variant="epic|feature|task|bug"]` bezels), badge, alert/banner, empty-state, drawer, modal, flyout, toast, sonner overrides, divider
+- **components** — gallery + lightbox (`components/gallery` with `@starlove/ui/gallery`), the long-exposure sky (`components/sky` with `@starlove/ui/sky`), the star chart (`components/star-chart` with `@starlove/ui/star-chart`, drawn at build time by `@starlove/ui/star-chart-render` on `@starlove/ui/star-chart-data`), action card (`components/action-card`) with its panel and pills (`components/panel`), copy buttons (`components/copy` with `@starlove/ui/copy`), phone menu (`components/nav-dialog` with `@starlove/ui/nav-dialog`), scroll-aware (`@starlove/ui/scroll-aware`), tooltip placement (`@starlove/ui/tooltip-placement`), help link (`components/help-link`, a circled "?" with a tooltip that opens its docs page), feedback link (`components/feedback-link` with `@starlove/ui/feedback-link`, a speech bubble that opens the feedback form), button, input/select/textarea (+ search variant), checkbox/radio, switch, tabs, segmented control, card (with `[data-variant="epic|feature|task|bug"]` bezels), badge, alert/banner, empty-state, drawer, modal, flyout, toast, sonner overrides, divider
 - **utilities** — `visually-hidden`, `skip-link`, `text-gradient`, `reveal`
 - **url** — `@starlove/ui/url`'s `isSafeUrl(url, { image? })`: the one check every module makes before it puts a URL it didn't write into a link, an image or a navigation (relative, http, https or mailto; `data:image` for images), read the way browsers read schemes
 - **templates** — page layouts: `templates/shell`, `templates/sidebar`, and `templates/auth` (the sign-in page, on `components/sky`)
@@ -461,7 +479,7 @@ const undo = initSkies();                           // every [data-sky-hero] and
 ```
 
 - `.sky` is the container, decorative: it fills its section (give your own section `position` and `isolation: isolate`, as `.sky-hero` and `.sky-turn` have). `[data-sky-pole]` is the star the sky turns around.
-- The wordmark is real text, an `<h1>`, in a slot sized from the font's proportions, so nothing shifts when the letters are cut. Once they are, the slot gets `data-cut` and the text turns transparent; it stays for screen readers and search engines. `<wbr>` marks where it breaks on two lines, below 560px of slot.
+- The wordmark is real text, an `<h1>`, in a slot sized from the font's proportions, so nothing shifts when the letters are cut. Once they are, the slot gets `data-cut` and the text turns transparent; it stays for screen readers and search engines. `<wbr>` marks where it breaks on two lines, below 560px of slot; there the slot is inset to the text column under it (`--sky-wordmark-inset-stacked`, the foot's gutter by default), so the letters stay off a phone's edges.
 - The full turn's copy is a night island (`data-theme="dark"`): every token inside it is the night's, buttons and links included. The star comes after the copy so it paints above the copy's scrim.
 - `data-sky-turn="arrived"` is for a full turn that is the page itself (the sign-in page): it completes as the page opens rather than as you scroll.
 
@@ -472,7 +490,7 @@ Bruce's rule for starscape.biz: the text arrives first, even on 3G, and the heav
 - **Without JavaScript, and until the engine draws,** each `.sky` is a still night from CSS alone: a ground, the galactic band and a field of point stars (an inline SVG, no request). The wordmark is solid text in its slot.
 - **Importing `@starlove/ui/sky` does nothing:** no canvas, observer, listener or frame exists until a function is called, so it loads as a deferred module or by dynamic import, and it's safe to import on a server.
 - **biz's waits are kept:** the letters are cut only after `document.fonts.ready` and their own face; the full turn starts only when its section comes within 60% of a screen of the window (an IntersectionObserver); between slivers a developing sky sleeps on a timer instead of waking every frame. A sky that starts late (a lazy import) exposes for the scroll it finds.
-- **Weight budget:** the script bundled with what it imports (`sky-math`, `sky-speed`, `prefs`) at most 7 KB gzipped (about 6.7 KB today; starscape.biz's own sky, hero and footer bundled the same way are 4.7 KB), and `components/sky.css` at most 2.5 KB gzipped (about 2.2 KB). `test/sky-weight.test.mjs` holds both, and that importing does nothing.
+- **Weight budget:** the script bundled with what it imports (`sky-math`, `sky-speed`, `prefs`) at most 7.75 KB gzipped (about 7.5 KB today, the wordmark's ink fit included; starscape.biz's own sky, hero and footer bundled the same way are 5.5 KB), and `components/sky.css` at most 2.5 KB gzipped (about 2.2 KB). `test/sky-weight.test.mjs` holds both, and that importing does nothing.
 
 ### Behaviour
 
@@ -480,7 +498,7 @@ Bruce's rule for starscape.biz: the text arrives first, even on 3G, and the heav
 - **The hero** (`initSkyHero`) opens at 12° and exposes up to 152° as you scroll it away, and keeps developing while it's on screen, up to `max`. **The full turn** (`initFullTurn`) completes from 150° to 360° as its section arrives, centred on its star, always night.
 - **Speed:** Bruce's approved speed is the default: one turn a minute, 0.75° of trail a second (3 minutes of exposure), developing up to 160° (10 h 40 min). `?speed=developing|timelapse`, `?drift=`, `?period=` and `?max=` preview others without saving anything (`previews: false` turns that off); `SPEEDS` and `parseSpeed` are in `@starlove/ui/sky-speed`.
 - **The shutter:** `start: 0` opens on point stars, and the trails grow from them (starscape.app's opening).
-- **Theme:** parchment scrim by day, the night scrim by night, followed live from `prefs`, `<html data-theme>` and the OS. `alwaysNight` keeps a sky night in the light theme (the full turn does).
+- **Theme:** parchment scrim by day, the night scrim by night, followed live from `prefs`, `<html data-theme>` and the OS. The letters' outline is the star mark's cyan, lit by night and at its own depth by day (#208cc0). `alwaysNight` keeps a sky night in the light theme (the full turn does).
 - **Reduced motion** (the OS unless `data-motion="full"`, or `data-motion="reduce"`): one still exposure, 24° in the hero and the whole turn in the full turn; nothing turns, breathes or fades. **Capture mode** (`<html data-shot>`, `?shot`): one still frame, the hero at 18° (`?exposure=` sets it) and the full turn at 360° at once. `components/sky.css` stills its own animations, so it holds without `base/motion.css`.
 - CSP-safe: the canvases are placed through `element.style`, which `style-src 'self'` allows; no inline script or style.
 - `initSkies(root?, { hero, turn })` is idempotent; call it again on markup added later. Every function returns its undo: canvases, observers, listeners, timers, the animation and the marks (`data-drawn`, `data-cut`, `data-exposure`) all go.
@@ -504,7 +522,7 @@ Bruce's rule for starscape.biz: the text arrives first, even on 3G, and the heav
 
 The full turn passes its own defaults to the engine, which your options override: `start: 150`, `still: 360`, `instantExposure: 360`, `max: 360`, `drift: 0`, `scrim: false`, `alwaysNight: true`, `density: 0.0006` and a seed of its own.
 
-The wordmark's face comes from CSS: `--sky-wordmark-font`, `--sky-wordmark-weight` and `--sky-wordmark-stretch` on the hero or the slot (ss-ui's own sans until the blend brings a display face). Measure `--sky-wordmark-ratio` and `--sky-wordmark-ratio-stacked` for your font so the slot fits it; the letters are fitted inside the slot whatever the font. WebKit can't stretch canvas type, so there a stretched face is drawn at its normal width and scaled (`fauxStretch`, 1.19 for 125%). starscape.biz's own: Hubot Sans 800 at 125%, ratios 10.111 and 2.359.
+The wordmark's face comes from CSS: `--sky-wordmark-font`, `--sky-wordmark-weight` and `--sky-wordmark-stretch` on the hero or the slot. The Starscape layer sets Hubot Sans Expanded (`--font-sky-wordmark`, weight 800, stretch 100%, since the face is expanded itself; import `@starlove/ui/fonts/hubot-sans-expanded` when you don't take the kitchen sink, and preload it: "The wordmark's face: Hubot Sans Expanded", above), with its ratios, 9.514 on one line and 2.567 as two, and its sizes without JavaScript (`12.1cqi`, and 0.21 of the slot's width as two lines). For another face, measure `--sky-wordmark-ratio` and `--sky-wordmark-ratio-stacked` (the ink's width over its height) so the slot fits it; the letters are fitted inside the slot whatever the font. The engine fits each line by its drawn ink, read from a scratch canvas at layout (resize, fonts, theme; never per frame), because canvas text metrics round glyph bounds out and left the letters a few pixels off centre; where no ink can be read, the metric fit stands. Two lines share one size, the widest line's, so STAR over SCAPE keeps one letter height as the slot's text does; each line is centred. WebKit can't stretch canvas type, so there a stretched face is drawn at its normal width and scaled (`fauxStretch`, 1.19 for 125%; the variable Hubot Sans at 800 and 125% measures 10.111 and 2.691). A static expanded instance, as the Starscape layer uses, needs none.
 
 ### Bindings
 
@@ -530,7 +548,7 @@ Every colour and length is a `--sky-*` property with a fallback (biz's own); the
 
 | The container and the canvases | The hero and the full turn |
 |---|---|
-| `--sky-ground` `--sky-band` `--sky-stars` `--sky-band-blur` `--sky-star-cool` `--sky-star-white` `--sky-star-warm` `--sky-star-head` (the four star colours are read by `sky.js` off the container, so `components/sky.css` doesn't define them) `--sky-night-scrim` `--sky-night-ink` `--sky-night-outline` `--sky-day-scrim` `--sky-day-stain-1` `--sky-day-stain-2` `--sky-day-ink` `--sky-day-outline` | `--sky-hero-height` `--sky-hero-fg` `--sky-hero-fade` `--sky-hero-fade-height` `--sky-hero-pad-top` `--sky-hero-gutter` `--sky-hero-foot-gutter` `--sky-pole-size` `--sky-pole-glow` `--sky-wordmark-*` `--sky-turn-night` `--sky-turn-from` `--sky-turn-fg` `--sky-turn-height` `--sky-turn-gutter` `--sky-turn-pad-top` `--sky-turn-pad-bottom` `--sky-turn-star-size` `--sky-turn-star-x` `--sky-turn-star-y` `--sky-turn-star-glow` |
+| `--sky-ground` `--sky-band` `--sky-stars` `--sky-band-blur` `--sky-star-cool` `--sky-star-white` `--sky-star-warm` `--sky-star-head` (the four star colours are read by `sky.js` off the container, so `components/sky.css` doesn't define them) `--sky-night-scrim` `--sky-night-ink` `--sky-night-outline` `--sky-day-scrim` `--sky-day-stain-1` `--sky-day-stain-2` `--sky-day-ink` `--sky-day-outline` | `--sky-hero-height` `--sky-hero-fg` `--sky-hero-fade` `--sky-hero-fade-height` `--sky-hero-pad-top` `--sky-hero-gutter` `--sky-hero-foot-gutter` `--sky-pole-size` `--sky-pole-glow` `--sky-wordmark-font` `--sky-wordmark-weight` `--sky-wordmark-stretch` `--sky-wordmark-ratio` `--sky-wordmark-ratio-stacked` `--sky-wordmark-size` `--sky-wordmark-size-stacked` `--sky-wordmark-inset-stacked` `--sky-turn-night` `--sky-turn-from` `--sky-turn-fg` `--sky-turn-height` `--sky-turn-gutter` `--sky-turn-pad-top` `--sky-turn-pad-bottom` `--sky-turn-star-size` `--sky-turn-star-x` `--sky-turn-star-y` `--sky-turn-star-glow` |
 
 ## Sign-in page
 
@@ -668,6 +686,133 @@ Every colour, font and length is a `--star-chart-*` property with a fallback (th
 | `--star-chart-line` `--star-chart-line-strong` `--star-chart-star` `--star-chart-idea` `--star-chart-glow-core` `--star-chart-glow-halo` `--star-chart-glow-opacity` `--star-chart-sel` `--star-chart-focus` `--star-chart-legend-glow` | `--star-chart-name` `--star-chart-name-lit` `--star-chart-faint` `--star-chart-font` `--star-chart-mono` `--star-chart-figure` `--star-chart-figure-opacity` `--star-chart-tip-bg` `--star-chart-tip-fg` `--star-chart-tip-muted` `--star-chart-tip-line` `--star-chart-tip-radius` `--star-chart-tip-shadow` `--star-chart-ease` |
 
 Bindings: **React** `<StarChart>`, `<StarChartLegend>` and `useStarCharts(ref)` from `@starlove/ui-react`; **Astro** and **plain HTML** as above. A site's detail and catalogue cards stay its own: the chart only says which star was chosen.
+
+## Help link
+
+A small circled "?" beside a label that says what the thing is in a tooltip and opens the right docs page in a new tab. Quiet: the `--lede-color` ink, the accent on hover and focus, no glow, no underline.
+
+```html
+<link rel="stylesheet" href="@starlove/ui/components/help-link.css">
+<link rel="stylesheet" href="@starlove/ui/components/tooltip.css">   <!-- the bubble is [data-tooltip] -->
+
+<label>Remote agents<a class="help-link"
+  href="https://docs.starscape.app/orbit/agents/#from-another-computer"
+  target="_blank" rel="noopener noreferrer"
+  data-tooltip="Connect an agent that runs on another computer"
+  aria-label="Connect an agent that runs on another computer (opens the docs in a new tab)"></a></label>
+```
+
+```js
+import '@starlove/ui/components/help-link';
+import '@starlove/ui/components/tooltip';
+```
+
+- **A plain link, no JavaScript.** Hover and keyboard focus show the tooltip; a click or tap opens the page in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), so a local-first app keeps what is on screen. The accessible name is the `aria-label`: the sentence, then where the link goes.
+- **Placement**: `data-tooltip-placement="top|bottom|left|right"` (default top), and the placement engine (`@starlove/ui/tooltip-placement`) flips it near an edge. The bubble wraps at 16rem. A tooltip centres on its link and does not shift to stay inside the screen, so on a phone a link near the edge wants `right` or `left`; `left` opens over the label it follows.
+- **Size**: the glyph is 1em, the text's size, centred on its cap height. The target is 24 by 24 px (WCAG 2.5.8) and hands its overhang back with negative margins, so it never pushes a line apart. Put it straight after the label's text, inside the label.
+- **Touch**: a screen with no hover (`hover: none`) shows no tooltip on tap, so the tap goes to the link (iOS Safari can spend a first tap on a hover-revealed element); keyboard focus still shows it.
+- **Focus**: the glyph takes the accent ink and a fill, with `--accent-ring` and a 2 px accent outline round it (the ring token alone is faint by night); forced colours get the system outline.
+- It is an `<a>`, so the arc ring (`button::after`) never applies and `data-no-arc` is not needed.
+
+### Theming
+
+| Property | Default |
+|---|---|
+| `--help-link-ink` | `var(--lede-color)` |
+| `--help-link-accent` | `var(--accent)` |
+| `--help-link-target` | `1.5rem` |
+| `--help-link-gap` | `0.25em` |
+
+Set them on `.help-link`. Transitions stop under reduced motion (the OS or `data-motion="reduce"`) and in capture mode (`[data-shot]`).
+
+Bindings: **React** `<HelpLink href tip placement? />` from `@starlove/ui-react`; **Astro** and **plain HTML** as above.
+
+## Feedback link
+
+One "send feedback" button for every Starscape app: a speech bubble with an exclamation mark, a plain link to the feedback form at starscape.app that opens in a new tab. The help link's sibling: the same 24 px target, size, tooltip and new-tab rule.
+
+```html
+<link rel="stylesheet" href="@starlove/ui/components/feedback-link.css">
+<link rel="stylesheet" href="@starlove/ui/components/tooltip.css">   <!-- the bubble is [data-tooltip] -->
+
+<a class="feedback-link"
+   href="https://starscape.app/?app=orbit&v=2.0.0#feedback"
+   target="_blank" rel="noopener noreferrer"
+   data-tooltip="Report a problem or share an idea"
+   aria-label="Send feedback"></a>
+
+<!-- With the word, in a menu or a footer -->
+<a class="feedback-link" data-variant="label" href="…" target="_blank" rel="noopener noreferrer"
+   data-tooltip="Report a problem or share an idea" aria-label="Send feedback">Feedback</a>
+```
+
+```js
+import '@starlove/ui/components/feedback-link';
+import '@starlove/ui/components/tooltip';
+import { feedbackUrl } from '@starlove/ui/feedback-link';
+
+feedbackUrl({ app: 'orbit', version: '2.0.0' });   // "https://starscape.app/?app=orbit&v=2.0.0#feedback"
+```
+
+- **The address carries the app's id and version, and nothing else**: never the page's address, a board or document name, an account or anything the person typed. `app` is one of `orbit`, `nebula`, `account`, `suite`, `pulse`, `starscape-app` (`FEEDBACK_APPS`); anything else throws a `TypeError`. `version` is a plain release name (letters, digits, `.`, `+`, `_`, `-`; at most 32 characters) or left out in development; anything else is left out of the link, never thrown, so the link can't break an app. starscape.app drops what is not on the list when it reads the address.
+- **Words**: the accessible name is "Send feedback", the tooltip "Report a problem or share an idea", the word beside the bubble "Feedback". Never "issue" or "ticket".
+- **A plain link, no JavaScript.** Hover and keyboard focus show the tooltip; a click or tap opens the form in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), so a local-first app keeps what is on screen.
+- **The bubble** is the link's `::before`: one inline SVG (a `data:` image, so a CSP needs `img-src data:`, as the checkbox's tick does) used as a mask over `currentColor`. The tooltip keeps `::after`. Forced colours keep it in the link colour.
+- **Size**: the glyph is the help link's box, a little over 1em, centred on the text's cap height, with a 1 px stroke like the help link's ring. The target is 24 by 24 px (WCAG 2.5.8) and hands its overhang back with negative margins, so it never pushes a line apart. Beside a label, put it straight after the text.
+- **`data-variant="label"`** grows the link to fit the word: a pill, the bubble in front.
+- **Placement**: `data-tooltip-placement="top|bottom|left|right"` (default top) and the placement engine (`@starlove/ui/tooltip-placement`) flips it near an edge. A tooltip centres on its link and does not shift to stay inside the screen, so near a phone's edge use `left` or `right`.
+- **Touch**: a screen with no hover (`hover: none`) shows no tooltip on tap, so the tap goes to the link; keyboard focus still shows it.
+- **Focus**: the accent ink, a fill and a 2 px accent outline round the bubble; forced colours get the system outline.
+
+### Theming
+
+| Property | Default |
+|---|---|
+| `--feedback-link-ink` | `var(--lede-color)` |
+| `--feedback-link-accent` | `var(--accent)` |
+| `--feedback-link-target` | `1.5rem` |
+| `--feedback-link-gap` | `0.25em` |
+
+Set them on `.feedback-link`. Transitions stop under reduced motion (the OS or `data-motion="reduce"`) and in capture mode (`[data-shot]`). Weight: about 1.2 KB gzipped for the stylesheet and 0.4 KB for the helper.
+
+Bindings: **React** `<FeedbackLink app version? label? placement? />` from `@starlove/ui-react`; **Astro** and **plain HTML** as above. The reference page is `docs/components/feedback-link.md`.
+
+## Controls at their default
+
+Nothing here takes an opt-in class. The reference page is `docs/components/controls.md`; the demo's "Controls at their default" lane shows each piece.
+
+### Select
+
+`<select>` itself (`components/input`; React `<Select>`) wears the input's chrome in both themes, so a select beside an input matches it (fill, edge, radius, size), with one chevron inset by `--select-chevron-pad-x`: two 1.5 px strokes made with CSS gradients, not an image, so it shows on pages whose CSP allows no `data:` images (Starscape's identity pages use `img-src 'self'`), follows the theme through a token and mirrors in RTL. A `multiple` select, or one with `size` above 1, is a list box: no chevron. Under forced colours the select keeps the system's own arrow.
+
+Where the browser lets CSS style the open list (`appearance: base-select`: Chrome 135+, Safari 27+) it is a menu: `::picker(select)` on the menu surface (`--surface-list`, edge, radius, shadow, padding), `::picker-icon` as the same chevron (turning while open, still under reduced motion), options as the shared list items (at zero specificity, for a dropdown only: a list box keeps the system's rows, and an app's own `select option` rules win), `option::checkmark` in the check column, and the chosen option marked by its check and the row's tint. Options may hold markup (`<option><span class="priority-pill" data-variant="high">High</span></option>`); the closed field shows the chosen option's text. Firefox shows its own list and the closed look. `select-chevron-field` (the opt-in of 3.4.0 and before) is removed from the CSS: markup that still carries it looks the same.
+
+| Property | Default | |
+|---|---|---|
+| `--select-chevron-color` | `var(--lede-color)` (`--ink` on hover) | the strokes' colour; set at zero specificity |
+| `--select-chevron-stroke` | `1.5px` | the strokes' width |
+| `--select-chevron-size` | `12px` (tokens) | the chevron's width; it is half as tall |
+| `--select-chevron-pad-x` | `0.55rem` (tokens) | its distance from the edge |
+
+### Menus and lists: one row look
+
+`components/list-item` is the one look for `.flyout-item` (flyout, `.context-menu`), `.menu-flyout-item`, `.search-hit` and the select's `option`: hover, the keyboard-active row (`.is-active`, `[data-active]`, `:focus-visible`, `[aria-selected="true"]`), the check column (`[aria-checked]`), the current item (`[aria-current]` or `.is-current`), the disabled row (`:disabled`, `[aria-disabled="true"]`) and the danger row (`[data-danger]`). A component whose rows differ sets the `--item-*` tokens on its own item class. Menus and the select's list sit on `--surface-list`, an opaque menu surface.
+
+The **current item** takes a faint fill, never a left border. With no check it also wears the arc sweep ring (`components/button-arc`'s variables, dark colours and keyframes), always on; a row that shows a check (`aria-checked`, a select's options) doesn't, since the check marks it. Under reduced motion (OS or `data-motion="reduce"`) and `data-shot` it shows without sweeping.
+
+### Categorical pills
+
+`.priority-pill`, `.type-pill` and the card accordion's `.card-type-id` read 4.5:1 or more as text in both themes, at rest and under the pointer, on a card and on a menu: each variant sets its hue (`--pill-hue`) and the one ink per theme, `--pill-ink-lightness` (`0.45` by day, `0.82` by night), makes its text. Put a pill inside a menu row and the menu shows what the card shows.
+
+### Round icon button
+
+`button[data-variant="icon"]` is the one round button (a 1.75rem circle for a glyph: close, remove, detach; size `--icon-btn-size`; needs an `aria-label`). Every other button, the bare one included, keeps `--radius-control`.
+
+### Toasts and `data-disabled`
+
+`components/sonner` wins over the sheet Sonner 2 injects after it: the message clears a small round close button inside the toast's right edge, and the button closes the toast. A button counts as disabled by attribute only when `data-disabled` isn't `"false"` (Sonner puts `data-disabled="false"` on every toast's close button).
+
+To change a toast's colours, set Sonner's triplets (`--normal-bg`, `--normal-border`, `--normal-text`, and the same for `success`, `info`, `warning` and `error`) on the toast itself. The component sets them on each toast (`[data-sonner-toaster] [data-sonner-toast]`), so a value set on the toaster (`<Toaster style={{ '--normal-bg': … }}>`) never reaches a toast. Two places do: `toastOptions={{ style: { '--normal-bg': '…' } }}` (Sonner puts it on each toast element), or a rule of your own on `[data-sonner-toaster] [data-sonner-toast]` (add `[data-type="success"]` for one type) linked after the library.
 
 ## Accessibility
 

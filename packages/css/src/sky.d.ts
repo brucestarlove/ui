@@ -10,7 +10,7 @@ export interface SkyWordmark {
    * own words, split at its <wbr> below 560px (`slotLines`).
    */
   lines?: ((width: number) => string[]) | string[];
-  /** The face to cut the letters in. Default: the slot's computed font (components/sky.css: --sky-wordmark-font). */
+  /** The face to cut the letters in. Default: the slot's computed font (components/sky.css: --sky-wordmark-font; Hubot Sans Expanded in the Starscape layer). */
   font?: { family?: string; weight?: string | number; stretch?: string };
   /**
    * Where canvas can't stretch type (WebKit), a stretched font is drawn at its

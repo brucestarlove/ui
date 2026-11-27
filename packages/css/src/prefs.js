@@ -235,7 +235,7 @@ function migrate(legacy) {
     }
     const value = map && Object.prototype.hasOwnProperty.call(map, old) ? map[old] : old;
     // A value this spec can't read stays where it is, for a corrected spec to
-    // move later; forgetting it first lost the choice for good (Secu, 3.4.0).
+    // move later; forgetting it first lost the choice for good (3.4.0).
     if (!valid.includes(value)) continue;
     write(target, value);
     // Forget the old key only once the new one holds the choice.

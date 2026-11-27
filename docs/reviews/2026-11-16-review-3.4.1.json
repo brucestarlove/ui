@@ -1,0 +1,106 @@
+{
+ "verdict": "block",
+ "findings": [
+  {
+   "id": "S1",
+   "severity": "minor",
+   "human_speed": true,
+   "file": "packages/react/src/components/FeedbackLink.tsx",
+   "line": 122,
+   "issue": "The feedback link uses rel=\"noopener\" without noreferrer (the React wrapper, the markup in feedback-link.css lines 7 and 16, both READMEs, docs/components/feedback-link.md). A click sends the host page in the Referer header. In Chromium, with starscape.app intercepted: under the default policy the Referer was the app's origin (http://127.0.0.1:4395/, which for a self-hosted or tailnet app is a private hostname); under no-referrer-when-downgrade it was the whole page address, /board/Secret-Plan?doc=Taxes-2026. This breaks invariant 2 (never the page's address) on every ordinary click.",
+   "fix": "Use rel=\"noopener noreferrer\" (optionally referrerPolicy=\"no-referrer\") in FeedbackLink.tsx, the feedback-link.css markup, both READMEs and the docs page; add a browser spec that reads the Referer from an intercepted popup; repack and update the sums."
+  },
+  {
+   "id": "S2",
+   "severity": "minor",
+   "human_speed": false,
+   "file": "packages/react/src/components/FeedbackLink.tsx",
+   "line": 126,
+   "issue": "The extra props are spread after href, target and rel, so a runtime href replaces the starscape.app address (the published dist rendered href=\"https://evil.example/?doc=Taxes\") and rel can drop noopener (rel=\"opener\" rendered on a target=_blank link). The docs say href cannot be set; TypeScript's Omit only stops a typed literal, not a spread object.",
+   "fix": "Spread the passed props first, then set href={feedbackUrl(...)} last, and always merge noopener noreferrer into rel (the same rel merge in HelpLink.tsx); add a render test that passes href and rel."
+  },
+  {
+   "id": "S3",
+   "severity": "minor",
+   "human_speed": true,
+   "file": "packages/css/src/components/sky.css",
+   "line": 262,
+   "issue": "The full turn's star moved from logical negative margins to a physical translate(-50%, -50%), so on dir=rtl pages it sits one star-width off its --sky-turn-star-x point. Chromium, 60 px star: 3.4.0 centred it on its point (x 972); 3.4.1 puts it at x 912. The trails follow the star's box, so the whole turn moves.",
+   "fix": "Add .sky-turn-star:dir(rtl) { transform: translate(50%, -50%) } (or go back to margin-inline-start) and add an RTL case to the sky spec."
+  },
+  {
+   "id": "S4",
+   "severity": "minor",
+   "human_speed": true,
+   "file": "packages/css/src/components/feedback-link.css",
+   "line": 51,
+   "issue": "The bubble is a data: SVG mask. Under img-src 'self' (the identity pages, and 'account' is in FEEDBACK_APPS) the bubble-only link shows no glyph: 6 CSP violations in the Chromium probe; the word variant still shows its word. It is documented, so invariant 4 holds as written, but the select's chevron was rewritten in this release for exactly those pages.",
+   "fix": "Have <FeedbackLink> render an inline <svg> child (CSS keeps the mask for plain HTML), or record in the account adoption that it must use the word variant."
+  },
+  {
+   "id": "S5",
+   "severity": "minor",
+   "human_speed": true,
+   "file": "packages/css/src/components/sky.css",
+   "line": 335,
+   "issue": "The new library token --font-wordmark (Hubot Sans Expanded, the hero face) reuses the name starscape-app (src/styles/tokens.css:23), ss-pulse and ss-identity already define for their header brand (Hubot Sans). Because the sky reads it, starscape-app's hero on adoption takes its brand face with Expanded's slot ratios (the lane report says it moves to Hubot Sans Expanded, which is wrong), and an app that loads base/typography after its own tokens would see Hubot Sans Expanded replace its header brand face. Once published, the name is public API.",
+   "fix": "Before publishing, rename it (for example --font-sky-wordmark) or set the sky's --sky-wordmark-font default to \"Hubot Sans Expanded\", var(--font-stack) directly; correct the consumer table in the report."
+  },
+  {
+   "id": "S6",
+   "severity": "nit",
+   "human_speed": true,
+   "file": "packages/css/src/components/input.css",
+   "line": 106,
+   "issue": "The night rules for every bare select are gone, not only for .select-chevron-field: a bare dark select moves from the navy gradient with a starlight border at 25% to --surface-input with a white border at 10% (computed styles compared, 3.4.0 against 3.4.1). That is intended, but the CHANGELOG's upgrade note only mentions .select-chevron-field.",
+   "fix": "Add an upgrade note: every bare <select> by night now wears the input's chrome."
+  },
+  {
+   "id": "S7",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/css/src/feedback-link.js",
+   "line": 15,
+   "issue": "The header comment still says a malformed version throws; commit 60aeb77 changed the behaviour but not this comment, and it ships in the tarball.",
+   "fix": "Say that a version that isn't a plain release name is left out and only an unknown app id throws."
+  },
+  {
+   "id": "S8",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/css/src/sky.js",
+   "line": 698,
+   "issue": "A comment names Slant. No face, URL or @font-face ships, but the word ships in the public file.",
+   "fix": "Reword it to 'with a display face' if Bruce wants no mention at all."
+  },
+  {
+   "id": "S9",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/css/src/feedback-link.js",
+   "line": 28,
+   "issue": "The version check accepts any word up to 32 characters, so feedbackUrl({app:'starscape-app', version:'my-secret-board'}) puts that word in the link.",
+   "fix": "Require a leading digit (an optional v, then a digit), changed together with starscape.app's own check, or accept the risk since the version is a build constant."
+  },
+  {
+   "id": "S10",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/react/src/components/HelpLink.tsx",
+   "line": 168,
+   "issue": "The href comes from props unchecked; the package supports React 18 and up, and React 18 renders a javascript: href (React 19 blocks it, confirmed in the probe).",
+   "fix": "Render the href only when it is https: (or on docs.starscape.app), otherwise drop it."
+  }
+ ],
+ "verified": [
+  "sha256 of both tarballs matches the release commit; every shipped src file is byte-identical to git show c103938 (only package.json differs, from pnpm's manifest rewrite)",
+  "3.4.0 (npm pack) against 3.4.1, file by file: the only new files are help-link, feedback-link and fonts/*; the React dist adds only HelpLink and FeedbackLink, with Toaster and the chunk byte-identical",
+  "No tests, fixtures, renders, plans, site data, secrets or local paths in either tarball (grep); no Slant except the comment at sky.js:698",
+  "The Hubot Sans Expanded ExtraBold woff2 and its licence are byte-identical to GitHub's hubot-sans v1.0.1 release (OFL 1.1, with Reserved Font Name 'Hubot Sans'; fine for an unmodified file)",
+  "feedbackUrl against new URL() and URLSearchParams: 200,285 cases (edge strings, non-strings, a changing getter, wrong app ids, fixed-seed fuzz), 0 failures: always starscape.app's root with #feedback, keys app (plus v only for a plain version), v round-trips exactly, only an unknown app id throws",
+  "renderToStaticMarkup of the tarball's FeedbackLink and HelpLink: a bad version is left out, an unknown app throws, extra props override href and rel (S2), tip markup is escaped",
+  "Chromium probe on 127.0.0.1:4395 (stopped afterwards) under img-src 'self': Referer with the default and a permissive policy (S1), the bubble missing (S4), bare and chevron select computed styles 3.4.0 against 3.4.1 in both themes (S6), RTL star centre (S3)",
+  "Read the whole packages/ diff by hand: no new bare-element rules except the select's night rule; reduced motion and capture mode kept by the skip link, both links and the select, specificity checked; the star chart's focus ring still shows, including forced colours; sky ink fit bounded (16M-pixel cap, two passes, cached per layout, nothing at import); the day outline is decorative because the letters are holes in the scrim",
+  "node --test feedback-link, sky-weight and css-package: 51 of 51 passed; review worktree still clean"
+ ]
+}

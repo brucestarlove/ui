@@ -34,6 +34,8 @@
   .tab:focus-visible,
   .segmented-option:focus-visible,
   .flyout-item:focus-visible,
+  .menu-flyout-item:focus-visible,
+  .search-hit:focus-visible,
   .drawer-tab:focus-visible,
   .drawer-close:focus-visible,
   .alert-close:focus-visible,
@@ -57,7 +59,10 @@
   .segmented-option[disabled],
   .segmented-option[aria-disabled="true"],
   .flyout-item:disabled,
-  .flyout-item[aria-disabled="true"] {
+  .flyout-item[aria-disabled="true"],
+  .menu-flyout-item:disabled,
+  .menu-flyout-item[aria-disabled="true"],
+  .search-hit[aria-disabled="true"] {
     color: GrayText;
     border-color: GrayText;
   }
@@ -72,10 +77,20 @@
   .drawer-tab[aria-selected="true"],
   .drawer-tab.is-active,
   .flyout-item[aria-selected="true"],
-  .flyout-item.is-active {
+  .flyout-item.is-active,
+  .menu-flyout-item.is-active,
+  .search-hit.is-active {
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
+  }
+
+  /* The current item of a list: its sweeping ring is a background, which forced colours drop, so
+   * it gets a real outline inside its edge. */
+  :is(.flyout-item, .menu-flyout-item, .search-hit):is([aria-current]:not([aria-current="false"]), .is-current),
+  select option:checked {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
   }
 
   /* Switch — paint the on-state with system Highlight. */

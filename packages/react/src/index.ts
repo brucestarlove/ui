@@ -237,6 +237,10 @@ export { Accordion, AccordionGroup } from './components/Accordion';
 export type { AccordionProps } from './components/Accordion';
 export { tooltip } from './components/tooltip';
 export type { TooltipPlacement } from './components/tooltip';
+export { HelpLink } from './components/HelpLink';
+export type { HelpLinkProps } from './components/HelpLink';
+export { FeedbackLink } from './components/FeedbackLink';
+export type { FeedbackLinkProps } from './components/FeedbackLink';
 
 // Ported from ss-orbit (2026-05-29)
 export { Prose } from './components/Prose';

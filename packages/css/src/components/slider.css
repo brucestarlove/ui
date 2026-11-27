@@ -178,7 +178,7 @@ input[type="range"].slider:focus-visible,
 }
 
 input[type="range"]:disabled,
-.slider[data-disabled] > input[type="range"] {
+.slider[data-disabled]:not([data-disabled="false"]) > input[type="range"] {
   opacity: 0.5;
   cursor: var(--sl-cursor-unavailable, not-allowed);
 }

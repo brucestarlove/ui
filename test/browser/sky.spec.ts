@@ -30,7 +30,12 @@ async function openSky(page: Page, query = '') {
   await expect(page.locator('html[data-ready]')).toBeAttached();
 }
 
-/** Where the letter-shaped holes in the hero's front canvas are, against the wordmark slot. */
+/**
+ * Where the letters are in the hero's front canvas, against the wordmark slot:
+ * the letter-shaped holes and their outline, which is what a visitor sees
+ * (starscape.biz's wordmarkInk). Holes alone read an acute corner as short,
+ * since the outline covers its tip (Slant's E ends in a 45° point).
+ */
 function wordmarkInk(page: Page) {
   return page.evaluate(() => {
     const hero = document.querySelector('.sky-hero')!;
@@ -49,8 +54,11 @@ function wordmarkInk(page: Page) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (let y = 0; y < Y1 - Y0; y++) {
       for (let x = 0; x < W; x++) {
-        // Inside a letter the scrim is cut away: only faint grid lines remain.
-        if (data[(y * W + x) * 4 + 3]! < 40) {
+        // Inside a letter the scrim is cut away (only faint grid lines remain);
+        // round it, the outline is the star mark's cyan, mostly opaque, by night
+        // and by day (the parchment and the night scrim are neither).
+        const i = (y * W + x) * 4;
+        if (data[i + 3]! < 40 || (data[i + 3]! > 128 && data[i]! < 120 && data[i + 2]! > 150)) {
           minX = Math.min(minX, x); maxX = Math.max(maxX, x);
           minY = Math.min(minY, y); maxY = Math.max(maxY, y);
         }
@@ -77,29 +85,179 @@ test.describe('hero', () => {
     await expect(page.locator('.sky-hero').getByRole('link', { name: 'See the sections' })).toHaveAttribute('href', '#band-1');
   });
 
-  for (const [width, height, lines] of [[1440, 900, 'one line'], [390, 844, 'two lines']] as const) {
-    test(`the letters fill the wordmark slot on ${lines} (${width}px)`, async ({ page, browserName }) => {
+  // The engine fits each line by its drawn ink (sky.js, fitInk), so ask for what
+  // matters, in both engines alike: centred within 3px, nearly the full width,
+  // and inside the slot give or take the outline's outer half and its
+  // anti-aliasing. Text metrics alone left Slant (starscape.biz's face) 3 to
+  // 6px off centre in WebKit. In Hubot Sans Expanded (the Starscape layer's) by
+  // night and by day, and in the variable Hubot Sans at 125% (?face=hubot), the
+  // stretched face WebKit draws with its faux stretch.
+  const fills = ([['by night', '&theme=dark'], ['by day', '&theme=light'], ['in Hubot Sans at 125%', '&face=hubot']] as const)
+    .flatMap(([how, query]) => ([[1440, 900, 'one line'], [390, 844, 'two lines']] as const).map(([width, height, lines]) => ({ how, query, width, height, lines })));
+  for (const { how, query, width, height, lines } of fills) {
+    test(`the letters fill the wordmark slot on ${lines} (${width}px), ${how}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
-      await openSky(page, '?shot&exposure=60');
+      await openSky(page, `?shot&exposure=60${query}`);
+      await expect(page.locator('.sky-wordmark[data-cut]')).toHaveCount(1);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(300);
       const { ink, slot } = await wordmarkInk(page);
-      // The outline and anti-aliasing take a pixel or two off each edge, and
-      // WebKit's text metrics run about 0.8% wide, so ask for what matters:
-      // centred, nearly the full width, and inside the slot vertically.
-      // At device scale 1 WebKit's metrics put the letters up to 1.5px off
-      // centre, 3px between the insets: biz's own page stayed just inside its
-      // 3, this fixture lands on it, so WebKit gets half a pixel more.
       const insetLeft = ink.left - slot.left;
       const insetRight = slot.right - ink.right;
-      expect(Math.abs(insetLeft - insetRight)).toBeLessThan(browserName === 'webkit' ? 3.5 : 3);
+      expect(Math.abs(insetLeft - insetRight), `insets ${insetLeft.toFixed(2)} and ${insetRight.toFixed(2)}`).toBeLessThan(3);
       expect((ink.right - ink.left) / (slot.right - slot.left)).toBeGreaterThan(0.97);
-      expect(ink.top).toBeGreaterThan(slot.top - 2);
-      expect(ink.bottom).toBeLessThan(slot.bottom + 2);
+      expect(ink.left).toBeGreaterThan(slot.left - 3);
+      expect(ink.right).toBeLessThan(slot.right + 3);
+      expect(ink.top).toBeGreaterThan(slot.top - 3);
+      expect(ink.bottom).toBeLessThan(slot.bottom + 3);
       // The letters fill the slot's height too, so the slot was sized right before they arrived.
       expect(ink.bottom - ink.top).toBeGreaterThan((slot.bottom - slot.top) * 0.93);
     });
   }
+
+  // The engine fits the letters by reading their pixels (sky.js, fitInk): four
+  // strips a pass, two passes a line, so 8 reads for the one line at 1440. That
+  // happens once per layout (allow two, should the fonts settle late): the
+  // scrim's fade-in repaints every frame for about 20 frames, and a theme
+  // change repaints, with the same lines (starscape.biz's Secu review, S1).
+  // Only the engine's scratch canvas is counted: it is never in the document.
+  test('the letters are fitted once per layout, not on every frame of the fade-in', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      const w = window as unknown as { probeReads: number };
+      w.probeReads = 0;
+      const read = CanvasRenderingContext2D.prototype.getImageData;
+      CanvasRenderingContext2D.prototype.getImageData = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof read>) {
+        if (this.canvas instanceof HTMLCanvasElement && !this.canvas.isConnected) w.probeReads++;
+        return read.apply(this, args);
+      };
+    });
+    await openSky(page, '?theme=dark');
+    await expect(page.locator('.sky-wordmark[data-cut]')).toHaveCount(1);
+    // Long enough for the whole fade-in, even in WebKit's software rendering.
+    await page.waitForTimeout(2500);
+    const reads = () => page.evaluate(() => (window as unknown as { probeReads: number }).probeReads);
+    const afterIntro = await reads();
+    expect(afterIntro).toBeGreaterThan(0);
+    expect(afterIntro).toBeLessThanOrEqual(16);
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+    await page.waitForTimeout(500);
+    expect(await reads()).toBe(afterIntro);
+  });
+
+  // Some browsers add noise to every pixel read against fingerprinting (Tor,
+  // Mullvad, LibreWolf), and a read can throw. Faint noise is read past; loud
+  // noise or a failed read keeps the metrics' fit, a few pixels off centre at
+  // most, rather than shrinking the letters to the edges of the engine's
+  // scratch canvas or leaving the hero without them. The reads say which path
+  // ran: four strips a pass, so 8 when both passes trusted the pixels, 4 when
+  // the first pass refused them, 1 when it threw.
+  for (const [kind, centred, reads] of [['faintly noisy', 3, 8], ['loudly noisy', 8, 4], ['failing', 8, 1]] as const) {
+    test(`with ${kind} pixel reads the letters still fill the slot`, async ({ page }) => {
+      const errors: Error[] = [];
+      page.on('pageerror', (e) => errors.push(e));
+      await page.addInitScript((kind) => {
+        const w = window as unknown as { probeReads: number };
+        w.probeReads = 0;
+        const read = CanvasRenderingContext2D.prototype.getImageData;
+        CanvasRenderingContext2D.prototype.getImageData = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof read>) {
+          // Only the engine's scratch canvas, never the page's own (the test reads those).
+          const probe = this.canvas instanceof HTMLCanvasElement && !this.canvas.isConnected;
+          if (probe) w.probeReads++;
+          if (probe && kind === 'failing') throw new RangeError('out of memory');
+          const out = read.apply(this, args);
+          if (probe) {
+            const loud = kind === 'loudly noisy';
+            for (let i = 3; i < out.data.length; i += 4) {
+              const noise = loud ? (Math.random() < 0.5 ? 60 : 0) : (Math.random() * 3) | 0;
+              out.data[i] = Math.max(out.data[i]!, noise);
+            }
+          }
+          return out;
+        };
+      }, kind);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await openSky(page, '?shot&exposure=60&theme=dark');
+      await expect(page.locator('.sky-wordmark[data-cut]')).toHaveCount(1);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => (window as unknown as { probeReads: number }).probeReads)).toBe(reads);
+      const { ink, slot } = await wordmarkInk(page);
+      // Letters, not an empty canvas: wordmarkInk would read a canvas with no
+      // scrim as ink everywhere, 20px past the slot on every side.
+      expect(ink.top).toBeGreaterThan(slot.top - 3);
+      expect(ink.bottom).toBeLessThan(slot.bottom + 3);
+      const width = (ink.right - ink.left) / (slot.right - slot.left);
+      expect(width).toBeGreaterThan(0.97);
+      expect(width).toBeLessThan(1.01);
+      expect(Math.abs(ink.left - slot.left - (slot.right - ink.right))).toBeLessThan(centred);
+      expect(ink.bottom - ink.top).toBeGreaterThan((slot.bottom - slot.top) * 0.9);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('on a phone the stacked wordmark keeps to the text column; on one line it spans the hero', async ({ page }) => {
+    // Bruce, 2026-10-25: STAR over SCAPE with side margins, not edge to edge.
+    const edges = () => page.evaluate(() => {
+      const box = (sel: string) => {
+        const el = document.querySelector(sel)!;
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return [r.left + parseFloat(cs.paddingLeft), r.right - parseFloat(cs.paddingRight)];
+      };
+      const slot = document.querySelector('.sky-wordmark')!.getBoundingClientRect();
+      return { slot: [slot.left, slot.right], column: box('.sky-hero-foot'), inner: box('.sky-hero-inner') };
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSky(page, '?shot');
+    let e = await edges();
+    expect(e.column[0] - e.inner[0], 'the text column is inset from the hero').toBeGreaterThan(4);
+    expect(Math.abs(e.slot[0] - e.column[0])).toBeLessThan(0.5);
+    expect(Math.abs(e.slot[1] - e.column[1])).toBeLessThan(0.5);
+    // An app sets its own inset, on the section.
+    await page.locator('.sky-hero').evaluate((el: HTMLElement) => el.style.setProperty('--sky-wordmark-inset-stacked', '40px'));
+    e = await edges();
+    expect(e.slot[0] - e.inner[0]).toBeCloseTo(40, 1);
+    expect(e.inner[1] - e.slot[1]).toBeCloseTo(40, 1);
+    // On one line the slot spans the hero's content box, as before.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSky(page, '?shot');
+    e = await edges();
+    expect(Math.abs(e.slot[0] - e.inner[0])).toBeLessThan(0.5);
+    expect(Math.abs(e.slot[1] - e.inner[1])).toBeLessThan(0.5);
+  });
+
+  test("the letters' outline is the star mark's cyan: lit by night, at its own depth by day", async ({ page }) => {
+    // Pixels on the hole's side of the outline carry the stroke's own colour
+    // (nothing lies under it there), whatever their coverage.
+    const outline = (rgb: readonly number[]) => page.evaluate((want) => {
+      const hero = document.querySelector('.sky-hero')!;
+      const canvas = hero.querySelector<HTMLCanvasElement>('canvas.sky-front')!;
+      const slot = hero.querySelector('.sky-wordmark')!.getBoundingClientRect();
+      const box = canvas.getBoundingClientRect();
+      const sx = canvas.width / box.width;
+      const x0 = Math.floor((slot.left - box.left) * sx);
+      const y0 = Math.floor((slot.top - box.top) * sx);
+      const w = Math.floor(slot.width * sx);
+      const h = Math.floor(slot.height * sx);
+      const d = canvas.getContext('2d')!.getImageData(x0, y0, w, h).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4)
+        if (d[i + 3]! > 120 && Math.abs(d[i]! - want[0]!) <= 16 && Math.abs(d[i + 1]! - want[1]!) <= 16 && Math.abs(d[i + 2]! - want[2]!) <= 16) n++;
+      return n;
+    }, rgb);
+    const DAY = [32, 140, 192]; // #208cc0
+    const NIGHT = [6, 182, 212]; // --cyan-rgb
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSky(page, '?shot&theme=light');
+    await expect(page.locator('.sky-wordmark[data-cut]')).toHaveCount(1);
+    expect(await outline(DAY), 'by day').toBeGreaterThan(300);
+    expect(await outline(NIGHT), 'no night cyan by day').toBeLessThan(20);
+    await openSky(page, '?shot&theme=dark');
+    await expect(page.locator('.sky-wordmark[data-cut]')).toHaveCount(1);
+    expect(await outline(NIGHT), 'by night').toBeGreaterThan(300);
+    expect(await outline(DAY), 'no day cyan by night').toBeLessThan(20);
+  });
 
   test('the slot is sized before the sky runs, so nothing shifts', async ({ page, browserName }) => {
     await page.addInitScript(() => {
@@ -261,9 +419,47 @@ test.describe('without JavaScript', () => {
     await expect(fallback).toBeVisible();
     await expect(fallback).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)');
     const box = await page.locator('.sky-wordmark').boundingBox();
-    // The same aspect ratio the sky uses with JavaScript on (sky-page.css).
-    expect(box!.height).toBeCloseTo(box!.width / 10.111, 0);
+    // The same aspect ratio the sky uses with JavaScript on (the Starscape layer's face's).
+    expect(box!.height).toBeCloseTo(box!.width / 9.514, 0);
   });
+
+  for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+    test(`the text fills its slot without spilling (${width}px)`, async ({ page }) => {
+      // The Starscape layer's no-JS sizes are fractions of the slot's width
+      // (components/sky.css): each line's box stays inside the slot, and the
+      // longest nearly spans it.
+      await page.setViewportSize({ width, height });
+      await open(page, 'sky');
+      await page.evaluate(() => document.fonts.ready);
+      const r = await page.locator('.sky-wordmark').evaluate((slot) => {
+        const s = slot.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(slot.querySelector('.sky-wordmark-text')!);
+        const lines = [...range.getClientRects()].filter((x) => x.width > 0);
+        // A row can be several boxes (the text breaks into pieces at its <wbr>).
+        const rows = new Map<number, number[]>();
+        for (const x of lines) {
+          const [l, r] = rows.get(Math.round(x.top)) ?? [Infinity, -Infinity];
+          rows.set(Math.round(x.top), [Math.min(l, x.left), Math.max(r, x.right)]);
+        }
+        const spans = [...rows.values()];
+        return {
+          family: getComputedStyle(slot).fontFamily,
+          rows: spans.length,
+          left: Math.min(...spans.map(([l]) => l)) - s.left,
+          right: s.right - Math.max(...spans.map(([, r]) => r)),
+          widest: Math.max(...spans.map(([l, r]) => r - l)) / s.width,
+        };
+      });
+      expect(r.family).toMatch(/^"?Hubot Sans Expanded"?,/); // WebKit serialises it unquoted
+      expect(r.rows).toBe(width < 560 ? 2 : 1);
+      expect(r.left).toBeGreaterThan(0);
+      expect(r.right).toBeGreaterThan(0);
+      // The longest line nearly spans the slot: STARSCAPE at 12.1cqi, or SCAPE
+      // at 0.21 of the stacked slot, each about 0.88 of it.
+      expect(r.widest).toBeGreaterThan(0.8);
+    });
+  }
 
   test('each sky is a still night from CSS alone: a ground, the galactic band and point stars', async ({ page }) => {
     await open(page, 'sky', '?theme=light');
@@ -420,7 +616,7 @@ test.describe('loading: the text first, the sky after', () => {
   test('the letters wait for the fonts: nothing is cut, and the text stays, until the face has loaded', async ({ page }) => {
     let release!: () => void;
     const held = new Promise<void>((r) => (release = r));
-    await page.route('**/fixtures/fonts/hubot-sans.woff2', async (route) => {
+    await page.route('**/fonts/hubot-sans-expanded-extrabold.woff2', async (route) => {
       await held;
       await route.continue();
     });
@@ -439,7 +635,12 @@ test.describe('loading: the text first, the sky after', () => {
     release();
     await expect(page.locator('.sky-wordmark[data-cut]')).toHaveCount(1, { timeout: 10_000 });
     await expect(page.locator('.sky-wordmark-text')).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
-    await expect.poll(() => page.locator('.sky-hero canvas.sky-front').evaluate((c: HTMLCanvasElement) => c.getContext('2d')!.getImageData(4, c.height - 8, 1, 1).data[3])).toBeGreaterThan(150);
+    // The scrim fades in by 0.05 a frame to 74% (alpha 189), so a read above 150 needs 16
+    // frames. The wait is for frames, not seconds: alone, WebKit's software canvas makes them
+    // inside the old ten seconds, but under a loaded host (load 6 to 8 on 4 cores, 2026-11-22)
+    // it made 15 and read 140. The bound stays; the wait is thirty seconds, and a scrim that
+    // never fades in still reads 0.
+    await expect.poll(() => page.locator('.sky-hero canvas.sky-front').evaluate((c: HTMLCanvasElement) => c.getContext('2d')!.getImageData(4, c.height - 8, 1, 1).data[3]), { timeout: 30_000 }).toBeGreaterThan(150);
   });
 
   test('between slivers a developing sky sleeps, waking a few times a second rather than every frame', async ({ page, browserName }) => {
@@ -646,7 +847,15 @@ test.describe('with nothing but its own CSS (an app without base/motion.css)', (
       expect(ink.left).toBeGreaterThan(slot.left - 2);
       expect(ink.right).toBeLessThan(slot.right + 2);
       expect(ink.top).toBeGreaterThan(slot.top - 2);
-      expect(ink.bottom).toBeLessThan(slot.bottom + 2);
+      // The ink's edges are whole pixels and the outline (1.4px by night, 1.6 by day,
+      // centred on the letters' edge) leaves 0.7 to 0.8px outside them; Chromium here
+      // also puts the baseline on a whole pixel, which can seat the letters a pixel low.
+      // Measured past the slot's bottom (six widths and themes, both engines): 2.0 at
+      // 1440px in DejaVu Sans Bold, whose slot is 143.0px tall and ends at exactly 901
+      // (the ink ran 758 to 903, where `< slot.bottom + 2` wants under 903), then 1.19,
+      // 1.0 and under. Three leaves that pixel edge its pixel and still fails letters one
+      // pixel lower (904) or not shrunk to the slot's height (about 8px over at each end).
+      expect(ink.bottom).toBeLessThan(slot.bottom + 3);
       // WebKit's text metrics: up to 1.5px off centre (see 'the letters fill the wordmark slot').
       const off = browserName === 'webkit' ? 3.5 : 3;
       expect(Math.abs((ink.left - slot.left) - (slot.right - ink.right))).toBeLessThan(off);

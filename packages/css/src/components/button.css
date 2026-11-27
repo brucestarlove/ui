@@ -19,6 +19,8 @@
  *                                    (see button-arc.css)
  *   [data-variant="command"]       → monospace command/terminal-flavored (no ring)
  *   [data-variant="plus"]          → small "+" glyph (no ring)
+ *   [data-variant="icon"]          → a round icon button: a circle holding a glyph (close,
+ *                                    remove, detach), quiet, no ring. Needs an aria-label.
  *
  * Theme strategy: the primary background, color, border, and shadow flow from
  * the --btn-* token group, redefined in tokens/dark.css and tokens/system.css.
@@ -79,8 +81,10 @@ button:focus-visible {
   box-shadow: var(--btn-shadow), var(--accent-ring);
 }
 
+/* data-disabled counts only when it isn't "false": sonner marks every toast's close button
+ * data-disabled="false", and a bare [data-disabled] read that as disabled (no clicks). */
 button:disabled,
-button[data-disabled],
+button[data-disabled]:not([data-disabled="false"]),
 button[aria-disabled="true"] {
   cursor: var(--sl-cursor-unavailable, not-allowed);
   pointer-events: none;
@@ -90,7 +94,7 @@ button[aria-disabled="true"] {
 }
 
 [data-theme="dark"] button:disabled,
-[data-theme="dark"] button[data-disabled],
+[data-theme="dark"] button[data-disabled]:not([data-disabled="false"]),
 [data-theme="dark"] button[aria-disabled="true"] {
   filter: saturate(0.5) brightness(1.15);
   opacity: 0.45;
@@ -98,7 +102,7 @@ button[aria-disabled="true"] {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) button:disabled,
-  :root:not([data-theme="light"]) button[data-disabled],
+  :root:not([data-theme="light"]) button[data-disabled]:not([data-disabled="false"]),
   :root:not([data-theme="light"]) button[aria-disabled="true"] {
     filter: saturate(0.5) brightness(1.15);
     opacity: 0.45;
@@ -463,4 +467,49 @@ button[data-variant="plus"]:hover {
     background: rgba(var(--starlight-rgb), 0.1);
     border-color: rgba(var(--starlight-rgb), 0.22);
   }
+}
+
+/* ---------- Icon — a round icon button ----------
+ *
+ *   <button type="button" data-variant="icon" aria-label="Remove label"><svg …/></button>
+ *
+ * The one place a button is a circle (every other button keeps --radius-control): a glyph with no
+ * word beside it, so its shape reads as a mark, not a pill. 1.75rem, over WCAG 2.5.8's 24px
+ * target. Quiet like `plus` (no ring, no lift); the hover is the menus' tint. The size is
+ * --icon-btn-size. */
+
+button[data-variant="icon"] {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--icon-btn-size, 1.75rem);
+  block-size: var(--icon-btn-size, 1.75rem);
+  min-block-size: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill, 999px);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+button[data-variant="icon"] > svg {
+  inline-size: 0.95em;
+  block-size: 0.95em;
+  pointer-events: none;
+}
+
+button[data-variant="icon"]:is(:hover, :active) {
+  border-color: var(--accent-border);
+  background: var(--accent-hover);
+  transform: none;
+  filter: none;
+  box-shadow: none;
+}
+
+button[data-variant="icon"]:focus-visible {
+  box-shadow: var(--accent-ring);
 }

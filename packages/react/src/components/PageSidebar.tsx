@@ -82,14 +82,14 @@ export interface PageSidebarProps extends React.HTMLAttributes<HTMLDivElement> {
  *
  * ```tsx
  * <PageSidebar
- *   brand={<PageSidebarHeader logo="✦" title="aeva" subtitle="command deck" />}
+ *   brand={<PageSidebarHeader logo="✦" title="orbit" subtitle="command deck" />}
  *   search={<PageSidebarSearch><input className="input" placeholder="Search…" /></PageSidebarSearch>}
  *   nav={
  *     <PageSidebarNav>
  *       <PageSidebarSection label="workspace">
  *         <PageSidebarNavItem icon={<HomeIcon />} active badge="3">overview</PageSidebarNavItem>
  *         <PageSidebarNavGroup label="profile" icon={<UserIcon />} defaultExpanded>
- *           <PageSidebarNavItem>aeva</PageSidebarNavItem>
+ *           <PageSidebarNavItem>account</PageSidebarNavItem>
  *         </PageSidebarNavGroup>
  *       </PageSidebarSection>
  *     </PageSidebarNav>

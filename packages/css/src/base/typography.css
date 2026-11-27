@@ -2,7 +2,12 @@
  *
  * Font stack and rhythm. The v3 source uses Aptos Display with Bahnschrift
  * and Segoe UI Variable fallbacks; on non-Windows systems the generic
- * sans-serif at the end keeps things readable.
+ * sans-serif at the end keeps things readable. --font-sky-wordmark is the
+ * Starscape wordmark's face, Hubot Sans Expanded ExtraBold, over the text's
+ * stack: its @font-face is fonts/hubot-sans-expanded.css
+ * (@starlove/ui/fonts/hubot-sans-expanded, in the kitchen-sink import), and the
+ * sky's hero cuts its letters in it. A site with a face of its own sets
+ * --sky-wordmark-font and the slot's ratios (components/sky.css).
  *
  * Heading scale uses clamp() for responsive sizing so h1/h2 feel right on
  * both phones and 32" monitors without media queries.
@@ -19,6 +24,7 @@
     "Helvetica Neue",
     Arial,
     sans-serif;
+  --font-sky-wordmark: "Hubot Sans Expanded", var(--font-stack);
   --font-mono:
     "Cascadia Mono",
     ui-monospace,

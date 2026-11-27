@@ -1,0 +1,49 @@
+/* The help link's lane (HelpLinkLane.tsx). Demo only: the cards stand in for an
+ * app's settings rows, set at Orbit's Settings label size. */
+.help-link-demo {
+  display: grid;
+  gap: 1.5rem;
+}
+.help-link-demo-card > :last-child { margin-block-end: 0; }
+.help-link-demo-note {
+  margin: 0 0 0.6rem;
+  color: var(--lede-color);
+  font-size: 0.78rem;
+}
+.help-link-demo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+/* Orbit's .settings-row-title: label size 0.9rem, bold, 1.3 line height. */
+.help-link-demo-row button {
+  flex: none;
+  white-space: nowrap;
+}
+.help-link-demo-label {
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+/* One cell for each placement. A label sits where its tooltip has room: top
+ * and bottom centred, the left one at its cell's end, the right one at its
+ * start, so a phone's single column fits them too (a tooltip centres on its
+ * link and never shifts to stay inside the screen). */
+.help-link-demo-placements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 3.5rem 1rem;
+  padding-block: 3.5rem;
+}
+.help-link-demo-placements > .help-link-demo-label { justify-self: center; }
+.help-link-demo-placements > .help-link-demo-label[data-side="right"] { justify-self: start; }
+.help-link-demo-placements > .help-link-demo-label[data-side="left"] { justify-self: end; }
+.help-link-demo-size {
+  margin: 0;
+  padding-block: 0.4rem;
+  color: var(--ink);
+  font-weight: 700;
+}

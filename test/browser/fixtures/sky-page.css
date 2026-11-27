@@ -1,9 +1,11 @@
 /* The sky fixture's page, not the component: starscape.biz's home in
- * miniature. The hero's wordmark is biz's own, Hubot Sans 800 at 125% (OFL,
- * fonts/LICENSE-hubot-sans.txt; a test fixture only, never shipped), so its
- * slot takes biz's measured proportions and WebKit takes the faux stretch.
- * Then sections tall enough to put the footer far below the fold, then the
- * full turn with biz's contact call. */
+ * miniature. The hero's wordmark is the Starscape layer's own, Hubot Sans
+ * Expanded, with its ratios and sizes (components/sky.css). ?face=hubot (sky.js
+ * here) cuts it in the variable Hubot Sans at 800 and 125% instead (OFL,
+ * fonts/LICENSE-hubot-sans.txt; a test fixture only, never shipped), so a
+ * stretched face is tested too: WebKit takes the faux stretch. Then sections
+ * tall enough to put the footer far below the fold, then the full turn with
+ * biz's contact call. */
 @font-face {
   font-family: "Hubot Sans";
   src: url("fonts/hubot-sans.woff2") format("woff2");
@@ -15,13 +17,15 @@
 
 body { margin: 0; }
 
-/* biz's wordmark: the ratios are the ink's width over its height, measured on
- * canvas at 1000px in Chromium (home.css there). */
-.sky-hero {
+/* biz's earlier wordmark: the ratios are the ink's width over its height,
+ * measured on canvas at 1000px in Chromium (home.css there); as two lines,
+ * STAR over SCAPE at one size, SCAPE's (2.691; each line fitted alone, 2.359). */
+[data-face="hubot"] .sky-hero {
   --sky-wordmark-font: "Hubot Sans", system-ui, sans-serif;
+  --sky-wordmark-weight: 800;
   --sky-wordmark-stretch: 125%;
   --sky-wordmark-ratio: 10.111;
-  --sky-wordmark-ratio-stacked: 2.359;
+  --sky-wordmark-ratio-stacked: 2.691;
   --sky-wordmark-size: 12.1cqi;
   --sky-wordmark-size-stacked: 20cqi;
 }

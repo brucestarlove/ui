@@ -39,7 +39,7 @@ const round = (n) => Math.round(n * 10) / 10;
 const num = (n) => (Number.isFinite(n) ? String(round(n) + 0) : '0');
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 
-// isSafeUrl moved to url.js (Secu's review of 3.4.0) so the gallery and
+// isSafeUrl moved to url.js (the 3.4.0 security review) so the gallery and
 // ui-react ask the same question; it stays exported here, as before.
 export { isSafeUrl };
 

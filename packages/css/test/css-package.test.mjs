@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -71,8 +72,9 @@ test("flyout action head and section use the shared compact control grammar", ()
 test("search-result typeahead presents keyboard and empty states in both dark modes", () => {
   const css = readFileSync(join(pkgRoot, "src/components/search-results.css"), "utf8");
   assert.match(css, /\.typeahead-results\s*\{\s*position:\s*fixed;/);
-  assert.match(css, /\.typeahead-results \.search-hit\.is-active\s*\{\s*background:\s*var\(--accent-hover\);/);
-  assert.match(css, /\.typeahead-results \.search-hit\.typeahead-empty:hover\s*\{\s*background:\s*transparent;/);
+  // The keyboard-active row is the shared list item's (list-item.css); "no results" is no choice.
+  assert.match(css, /@import "\.\/list-item\.css";/);
+  assert.match(css, /\.typeahead-results \.search-hit\.typeahead-empty\s*\{[^}]*--item-hover-bg:\s*transparent;/);
   assert.match(css, /\[data-theme="dark"\] \.typeahead-results\s*\{/);
   assert.match(css, /:root:not\(\[data-theme="light"\]\) \.typeahead-results\s*\{/);
 });
@@ -321,4 +323,109 @@ test("theme-init survives tree-shaking, and the URL check is one shared module",
   const gallery = readFileSync(join(pkgRoot, "src/gallery.js"), "utf8");
   assert.match(render, /from '\.\/url\.js'/);
   assert.match(gallery, /import \{ isSafeUrl \} from '\.\/url\.js';/);
+});
+
+test("the wordmark's face, Hubot Sans Expanded, ships unmodified with its licence, its token and the kitchen-sink import; Slant doesn't ship", () => {
+  const indexCss = readFileSync(join(pkgRoot, "src/index.css"), "utf8");
+  const face = readFileSync(join(pkgRoot, "src/fonts/hubot-sans-expanded.css"), "utf8");
+  const typography = readFileSync(join(pkgRoot, "src/base/typography.css"), "utf8");
+  const readme = readFileSync(join(pkgRoot, "README.md"), "utf8");
+  const licence = readFileSync(join(pkgRoot, "src/fonts/LICENSE-hubot-sans.txt"), "utf8");
+
+  // Both exports resolve: the @font-face, and the file itself so an app can preload it by URL.
+  assert.equal(pkg.exports["./fonts/hubot-sans-expanded"], "./src/fonts/hubot-sans-expanded.css");
+  assert.equal(pkg.exports["./fonts/hubot-sans-expanded.woff2"], "./src/fonts/hubot-sans-expanded-extrabold.woff2");
+  for (const sub of ["./fonts/hubot-sans-expanded", "./fonts/hubot-sans-expanded.woff2"]) assert.ok(existsSync(join(pkgRoot, pkg.exports[sub])), sub);
+  // GitHub's release file, byte for byte (Hubot-Sans.zip v1.0.1, WOFF 2/HubotSansExpanded-ExtraBold.woff2).
+  const sha = createHash("sha256").update(readFileSync(join(pkgRoot, "src/fonts/hubot-sans-expanded-extrabold.woff2"))).digest("hex");
+  assert.equal(sha, "119d955fa832ca4c8ac39c1a053cabdd4ea7e6fd8ff498c834f48f8095ccb5fc");
+  // One face, swapped in when it arrives, at the URL beside it.
+  assert.equal(face.replace(/\/\*[\s\S]*?\*\//g, "").match(/@font-face/g).length, 1);
+  assert.match(face, /font-family:\s*"Hubot Sans Expanded";\s*src:\s*url\("\.\/hubot-sans-expanded-extrabold\.woff2"\) format\("woff2"\);\s*font-weight:\s*800;\s*font-style:\s*normal;\s*font-display:\s*swap;/);
+  // The kitchen sink declares it ahead of the components.
+  const at = indexCss.indexOf('@import "./fonts/hubot-sans-expanded.css";');
+  assert.ok(at > 0, "index.css imports fonts/hubot-sans-expanded.css");
+  assert.ok(at < indexCss.indexOf('@import "./components/'), "ahead of the components");
+  // The token, beside the text's stack.
+  assert.match(typography, /--font-sky-wordmark:\s*"Hubot Sans Expanded", var\(--font-stack\);/);
+  // The SIL Open Font License travels with it, and the README says so.
+  assert.match(licence, /SIL Open Font License, Version 1\.1/);
+  assert.match(licence, /Reserved Font Name "Hubot Sans"/);
+  assert.match(readme, /SIL Open Font License 1\.1/);
+  // Slant has no known licence, so it never ships (Bruce, 2026-10-29): no file, export or import names it.
+  for (const name of readdirSync(join(pkgRoot, "src/fonts"))) assert.doesNotMatch(name, /slant/i, name);
+  assert.ok(!Object.keys(pkg.exports).some((k) => /slant/i.test(k)), "no Slant export");
+  assert.doesNotMatch(indexCss + typography, /slant/i);
+});
+
+test("the sky's Starscape layer cuts the wordmark in Hubot Sans Expanded, outlined in the star mark's cyan, inset on phones", () => {
+  const css = readFileSync(join(pkgRoot, "src/components/sky.css"), "utf8");
+  const js = readFileSync(join(pkgRoot, "src/sky.js"), "utf8");
+  const layer = css.slice(css.indexOf(" * Starscape layer\n"));
+  const block = (sel) => layer.match(new RegExp(`:where\\(${sel}\\)\\s*\\{([^}]*)\\}`))[1];
+  const hero = block("\\.sky-hero");
+  // The face, its measured proportions and its no-JS sizes (components/sky.css).
+  assert.match(hero, /--sky-wordmark-font:\s*var\(--font-sky-wordmark\);/);
+  // Secu S5: the token apps already use for their header brand stays theirs.
+  assert.doesNotMatch(readFileSync(join(pkgRoot, "src/base/typography.css"), "utf8") + css, /--font-wordmark\b/);
+  // Secu S3, T4: the full turn's star is centred on its point whatever the direction (the dir
+  // attribute or CSS direction), by its inline start less half its size, never a translate that
+  // :dir() would have to flip.
+  const star = css.match(/\n\.sky-turn-star\s*\{([^}]*)\}/)[1];
+  assert.match(star, /inset-inline-start:\s*calc\(var\(--sky-turn-star-x, 73%\) - var\(--sky-turn-star-size, clamp\(56px, 5vw, 76px\)\) \/ 2\);/);
+  assert.match(star, /transform:\s*translateY\(-50%\);/);
+  assert.doesNotMatch(css, /sky-turn-star:dir\(/);
+  assert.match(hero, /--sky-wordmark-weight:\s*800;/);
+  assert.match(hero, /--sky-wordmark-stretch:\s*100%;/);
+  assert.match(hero, /--sky-wordmark-ratio:\s*9\.514;/);
+  assert.match(hero, /--sky-wordmark-ratio-stacked:\s*2\.567;/);
+  assert.match(hero, /--sky-wordmark-size:\s*12\.1cqi;/);
+  assert.match(hero, /--sky-wordmark-size-stacked:\s*calc\(\(100cqi - 2 \* var\(--sky-wordmark-inset-stacked,[^;]*\* 0\.21\);/);
+  // The day outline is the star mark's cyan at its own depth (#208cc0); the night's stays the lit cyan.
+  const sky = block("\\.sky");
+  assert.match(sky, /--sky-day-outline:\s*rgba\(32, 140, 192, 0\.95\);/);
+  assert.match(sky, /--sky-night-outline:\s*rgba\(var\(--cyan-rgb\), 0\.9\);/);
+  assert.match(js, /'--sky-day-outline': \[32, 140, 192, 0\.95\]/);
+  // As two lines the slot keeps to the text column: the kit's own property, the foot's gutter by default.
+  assert.match(css, /@container sky-hero \(width < 560px\)\s*\{[\s\S]*?--_wm-inset:\s*var\(--sky-wordmark-inset-stacked, var\(--sky-hero-foot-gutter, clamp\(0rem, 2vw, 2rem\)\)\);[\s\S]*?margin-inline:\s*var\(--_wm-inset\);/);
+  // The kit stays generic: no face, no measured ratios above the layer.
+  const kit = css.slice(0, css.indexOf(" * Starscape layer\n")).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(kit, /Slant|Hubot|9\.514|2\.567|font-wordmark/);
+  // The ink fit: one scratch canvas, made lazily and read often, only in layout.
+  assert.match(js, /this\.probe \?\?= document\.createElement\('canvas'\)/);
+  assert.match(js, /getContext\('2d', \{ willReadFrequently: true \}\)/);
+  assert.equal(js.match(/this\.fitInk\(/g).length, 1, "called once, from layoutWordmark");
+});
+
+test("the skip link slides in and leaves at once, so it never covers the next focus ring", () => {
+  // WCAG 2.4.11: on its way out, a sliding link hid the next Tab stop for 200ms
+  // (starscape.app's brand link). The slide belongs to the focused state only.
+  const css = readFileSync(join(pkgRoot, "src/utilities/skip-link.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const base = css.match(/(?:^|\})\s*\.skip-link\s*\{([^}]*)\}/)?.[1];
+  assert.ok(base, "the .skip-link rule");
+  assert.doesNotMatch(base, /transition/);
+  assert.match(css, /\.skip-link:focus,\s*\.skip-link:focus-visible\s*\{[^}]*transition:\s*transform 200ms/);
+  // Reduced motion still stills it.
+  assert.match(css, /prefers-reduced-motion: reduce\)\s*\{\s*:root:not\(\[data-motion="full"\]\) \.skip-link\s*\{\s*transition: none;/);
+});
+
+test("the select is styled at the element: one chevron drawn with CSS on a token, no opt-in class, the open list on base-select", () => {
+  const css = readFileSync(join(pkgRoot, "src/components/input.css"), "utf8");
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
+  const select = rules.filter((r) => /\bselect\b/.test(r.selector.replace(/\/\*[\s\S]*?\*\//g, "")));
+  assert.ok(select.length > 0, "select rules found");
+  for (const r of select) assert.doesNotMatch(r.body, /url\(/, `${r.selector} paints no image`);
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /select-chevron-field/, "no opt-in class: the element carries the look");
+  assert.match(css, /:where\(select\)\s*\{[^}]*--select-chevron-color:\s*var\(--lede-color/, "the colour is a token at zero specificity");
+  const dropdown = 'select:where(:not([multiple], [size]:not([size="0"], [size="1"])))';
+  assert.ok(css.includes(`${dropdown} {\n  appearance: none;`), "a dropdown (not a list box) drops the system arrow");
+  assert.match(css, /select:where\(:not\(\[multiple\][^{]*\{[^}]*linear-gradient\(45deg[^}]*linear-gradient\(135deg/, "two strokes");
+  assert.match(css, /:where\(:dir\(rtl\)\)\s*\{\s*background-position:\s*left/, "mirrored right to left");
+  assert.match(css, /@supports \(appearance: base-select\)\s*\{[\s\S]*::picker\(select\)\s*\{\s*appearance: base-select;/, "the open list on base-select");
+  assert.match(css, /::picker-icon\s*\{[^}]*content: "";[^}]*linear-gradient\(45deg/, "the picker icon is the same chevron");
+  // The list surface first, then the fallbacks an app without the tokens gets (its paper, then Canvas).
+  assert.match(css, /::picker\(select\)\s*\{[^}]*background: var\(--surface-list, var\(--paper, Canvas\)\)/, "the list on the list surface, opaque without the tokens too");
+  assert.match(css, /@media \(forced-colors: active\)\s*\{\s*select:where[^{]*\{[^}]*appearance: auto/, "forced colours get the system arrow");
+  assert.match(css, /@import "\.\/list-item\.css";/, "options are the shared list items");
+  assert.doesNotMatch(css, /\[data-theme="dark"\] select\s*\{/, "no dark-only select fill: the select wears the input's chrome");
 });

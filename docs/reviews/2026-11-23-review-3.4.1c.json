@@ -1,0 +1,123 @@
+{
+ "verdict": "approve",
+ "tree": "38d4aa4 (review/ui-3.4.1c), git diff d989e70 38d4aa4",
+ "findings": [
+  {
+   "id": "U1",
+   "severity": "minor",
+   "human_speed": true,
+   "file": "packages/css/src/components/list-item.css",
+   "line": 62,
+   "issue": "`select option` shares :is(.flyout-item, .menu-flyout-item, .search-hit, select option), so the option rules weigh (0,1,0) at rest and (0,2,0) to (0,3,0) in their states. They also apply outside @supports (appearance: base-select) and to list boxes (button-arc.css:51/74/147 likewise for the ring). Reproduced in both engines: an app's later `select option {font-size:16px; padding:2px 4px; font-weight:700}` loses (13.6px/8px/400; at d989e70 the app won). In Chromium, list-box rows went from 18 to 36 px (a size=4 box from 91.6 to 163.6 px), and the unfocused selection lost the system grey for an 8% tint plus a ring that sweeps forever, with no check mark. No current consumer has a list box or a bare option rule that loses (Orbit's (0,2,1) option rules still win).",
+   "fix": "Take `select option` out of the shared :is() lists. Give the open list its own zero-specificity rules, only for a dropdown and only inside @supports (appearance: base-select): :where(select:not([multiple], [size]:not([size=\"0\"], [size=\"1\"])) option<state>) {...}, plus :where(D option)::checkmark. In button-arc.css, use `D option` in the :where() lists, and carry the reduced-motion and data-shot rules over. Applied and tested in scratch (fixpatch.py, fixprobe.mjs, both engines): list boxes are back to system rows, the app rule wins, the picker rows, ring and check stay, and the keyboard still chooses. Add a spec for both."
+  },
+  {
+   "id": "U2",
+   "severity": "minor",
+   "human_speed": true,
+   "file": "packages/css/src/components/input.css",
+   "line": 143,
+   "issue": "Under appearance: base-select, the chevron (::picker-icon with margin-inline-start: auto) relies on the select being a flex box. An app's `display: block` on its select (common form CSS) breaks the line: Chromium 36.6 to 48.6 px with the chevron under the text at the end, WebKit 53.6 px with the chevron under the text at the start. It still opens and chooses. No Starscape app is hit today.",
+   "fix": "On the dropdown under base-select, set position: relative (keep padding-inline-end for the chevron). On ::picker-icon, set position: absolute; inset-inline-end: var(--select-chevron-pad-x); inset-block: 0; margin-block: auto, replacing margin-inline-start: auto. Tested in both engines: display:block and width:100% selects are 36.6 px, the input's height, with one centred chevron, and it still turns when open."
+  },
+  {
+   "id": "U3",
+   "severity": "minor",
+   "human_speed": true,
+   "file": "CHANGELOG.md",
+   "line": 31,
+   "issue": "The 3.4.1 section describes neither lane. It still documents select.select-chevron-field and <Select chevron> (:23), says the option list keeps its navy, and lists the five 'Known' sky failures sky-calib fixed (:31-38). It never mentions that every bare select and its options change, nor list-item, --surface-list, --pill-ink-lightness, the pill inks, data-variant=icon, the data-disabled fix, sonner, or the removed chevron prop. Bruce publishes from this tree and npm takes no second upload.",
+   "fix": "Merge the lanes' CHANGELOG lines (reports/controls.md, reports/sky-calib.md) and delete '### Known'. Add upgrade notes: every bare select and its open list change (and list-box options, unless U1 is fixed); apps with their own option rules; the `chevron` prop is gone (set appearance: auto on a class for the native look); the type pills' inks moved."
+  },
+  {
+   "id": "U4",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/react/src/components/forms.tsx",
+   "line": 30,
+   "issue": "`chevron?: boolean`, published in 3.4.0, is removed in a patch release. <Select chevron={false}> now fails TypeScript, and React 19.2.6 logs 'Received `false` for a non-boolean attribute `chevron`'. The opt-out to the native look is gone. No consumer passes it.",
+   "fix": "Record it as a breaking change in the CHANGELOG (U3), with appearance: auto on a class as the way back to the native look (PHILOSOPHY rules out compat aliases)."
+  },
+  {
+   "id": "U5",
+   "severity": "nit",
+   "human_speed": true,
+   "file": "packages/css/src/components/input.css",
+   "line": 127,
+   "issue": "A base-select select inherits its label's weight: inside a bold <label> its value shows at 600 in both engines (it was 400, as the input beside it is).",
+   "fix": "Add font-weight: normal (or the input's weight) to the dropdown's base-select rule."
+  },
+  {
+   "id": "U6",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/css/src/sky.js",
+   "line": 802,
+   "issue": "Differential against d989e70. Realistic noise behaves exactly as before: +0..7 alpha on every pixel is accepted with 0.03 px error, +8 and over is refused, ink-only noise gives 0.13 px or less, and blank, opaque or partial reads are refused. The lane's whole-pixel stray is now read correctly. Only sparse full-alpha dots differ: at 130 px with p=1e-4, acceptance rises from 52% to 80% and the worst edge error from 3.5 to 8.0 px, and one stray dot now moves an edge up to m (6% of an em) where it was refused past about 3 px. The width/height check (max(4, 2%, 2m)) is now implied by the per-edge checks. The probe canvas is private, so exposure is a patched canvas prototype.",
+   "fix": "Optional hardening: ignore an edge column or row that holds a lone inked pixel (require two or more), and drop the implied sum check or tighten it. Port the tolerance to starscape.biz sky.ts before it sets a wider face."
+  },
+  {
+   "id": "U7",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "test/browser/select.spec.ts",
+   "line": 15,
+   "issue": "The allowance (here and list-items.spec.ts:14) matches the two generic messages WebKit gives for any inline style attribute. A real style=\"\" set in HTML or by script passes in WebKit (reproduced); Chromium still fails it. WebKit reports its own select's violation with target SELECT.",
+   "fix": "Record e.target.nodeName in helpers.ts's securitypolicyviolation listener, and allow style-src-attr only when the target is SELECT, only in WebKit."
+  },
+  {
+   "id": "U8",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/css/src/components/list-item.css",
+   "line": 169,
+   "issue": "One selector list joins a valid selector with `select option:checked:disabled::checkmark`. Browsers without ::checkmark (Firefox, Chrome < 134, Safari < 27) drop the whole rule, so a current row that is also disabled doesn't dim its check mark there.",
+   "fix": "Split it into two rules."
+  },
+  {
+   "id": "U9",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/css/src/components/badge.css",
+   "line": 145,
+   "issue": ".type-pill[data-variant] colours any variant. An app's own variant has no --pill-hue, so its colour is invalid at computed-value time and it inherits the parent's ink instead of .type-pill's --lede-color. The no-relative-colour fallback likewise takes a muted parent's muted ink.",
+   "fix": "Scope the rule to the five variants, or add an @supports not (color: oklch(from red l c h)) block with explicit inks."
+  },
+  {
+   "id": "U10",
+   "severity": "nit",
+   "human_speed": true,
+   "file": "packages/css/src/components/input.css",
+   "line": 201,
+   "issue": "The dark option navy now applies only where base-select isn't supported. In Chrome 135+ and Safari 27, a select set to appearance: none by an app (all 12 of Orbit's) opens the system popup with transparent options and --ink text, readable through color-scheme: dark, not navy. Unverified: headless draws no native popup.",
+   "fix": "Look once in headed Chrome on Linux or Windows with Orbit. If it matters, restore the navy for the closed-popup case through the app's class; an unconditional navy would out-rank the zero-specificity picker rows."
+  },
+  {
+   "id": "U11",
+   "severity": "nit",
+   "human_speed": true,
+   "file": "packages/css/src/components/sonner.css",
+   "line": 37,
+   "issue": "The colour triplets are now declared on each toast, so they override an app that sets --normal-bg and the others on <Toaster style> (sonner's documented place). No consumer imports components/sonner today.",
+   "fix": "Document toastOptions.style, or a rule on [data-sonner-toast], as the override point."
+  }
+ ],
+ "verified": [
+  "Aeva's whole-suite run on 38d4aa4 (suite.out): Chromium 415 passed and 3 skipped, WebKit 410 passed and 8 skipped, rc 0, ended 00:41:41Z.",
+  "data-disabled, both engines, before and after: =\"false\" is enabled (pointer-events auto, opacity 1, the hit-test reaches it; before, it fell through to the parent). \"\", \"true\", \"0\", \"False\", =\"false\" with disabled, and aria-disabled=\"true\" stay disabled. .slider[data-disabled=\"false\"] is enabled and =\"\" still dims. Sonner 1.7.4 writes only \"true\"/\"false\" (data-disabled={type==='loading'}). Decision: keep \"0\" and \"False\" as disabled (presence semantics, fails closed).",
+  "Pill contrast without relative colour syntax (Chromium, an invalid --pill-hue as the stand-in, the same invalid-at-computed-time path): by day 10.7 to 14.4:1 (urgent 5.48), by night 9.0 to 13.5:1 (urgent 4.83, unchanged); card, menu and menu under the pointer. With relative colour syntax it matches the lane: lowest 5.12 by day, 4.83 by night. The day card-type-id pills were 1.45 to 2.4:1 at d989e70.",
+  "Sky inkEdges differential, old against new on synthetic canvases (sky-diff.out): the lane's 3 to 4.5% em stray is now read exactly (it was refused, leaving the letters 3.9 to 8.6 px off); realistic noise is identical in both; blank, opaque and missing-letter reads are refused in both.",
+  "sky.spec.ts: the +3 bottom bound and the 30 s scrim poll (bound unchanged) still catch what they guard.",
+  "WebKit's bare <select> under a strict CSP gives exactly the two allowed messages, with target SELECT; Chromium gives none from the library CSS.",
+  "An app class with appearance: none beats the library's base-select in both engines (Orbit's case); Orbit's (0,2,1) option rules still win.",
+  "The U1 and U2 fixes, applied to a scratch copy of the CSS: list boxes back to system rows, the app's option rule wins, the picker rows, ring and check kept, the keyboard chooses, display:block selects 36.6 px with one centred chevron; Chromium and WebKit.",
+  "Import purity: no new JavaScript runs at import (sky.js changed one constant and a comment; <Select> lost its prop)."
+ ],
+ "not_covered": [
+  "Firefox and real Safari are not installed; U8 and U10 are reasoned from the cascade.",
+  "Headless draws no native select popup.",
+  "The lanes' specs, mutations, renders and pnpm test/build were not re-run (verified per the brief).",
+  "Round-2 findings T1 to T3 are outside this diff.",
+  "waitgate.sh 10 never opened (Aeva's WebKit run held it). My probes ran after it timed out, one engine at a time in 2400M capped scopes on port 4419."
+ ]
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Select · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <link rel="stylesheet" href="select.css">
+</head>
+<body>
+  <main>
+    <h1>When were you born?</h1>
+    <form class="select-form" action="#">
+      <div class="form-row">
+        <label for="month">Month</label>
+        <select id="month" name="month">
+          <option value="">Choose…</option>
+          <option value="6">June</option>
+          <option value="9">September</option>
+          <option value="12" disabled>December</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="year">Year</label>
+        <input id="year" name="year" type="text" inputmode="numeric" placeholder="1990">
+      </div>
+    </form>
+
+    <!-- Markup from before 3.4.1 still carries the old opt-in class: it must look the same. -->
+    <form class="select-form" action="#">
+      <div class="form-row">
+        <label for="day">Day</label>
+        <select id="day" name="day" class="select-chevron-field">
+          <option value="">Choose…</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+        </select>
+      </div>
+      <div class="form-row" dir="rtl">
+        <label for="rtl">Day, right to left</label>
+        <select id="rtl" name="rtl">
+          <option value="">Choose…</option>
+          <option value="1">1</option>
+        </select>
+      </div>
+    </form>
+
+    <!-- An app's form stylesheet often sets select { display: block } (and width: 100%): the chevron stays at
+         the end of the field's one line, in both directions. -->
+    <form class="select-form block-selects" action="#">
+      <div class="form-row">
+        <label for="blocky">Month, as a block</label>
+        <select id="blocky" name="blocky">
+          <option value="">Choose…</option>
+          <option value="6">June</option>
+        </select>
+      </div>
+      <div class="form-row" dir="rtl">
+        <label for="blocky-rtl">Month, block, right to left</label>
+        <select id="blocky-rtl" name="blocky-rtl">
+          <option value="">Choose…</option>
+          <option value="6">June</option>
+        </select>
+      </div>
+    </form>
+
+    <!-- A label that wraps its select is bold (the library's labels are 600): the select keeps the input's weight. -->
+    <form class="select-form" action="#">
+      <label for="inlabel" class="wrap">Month
+        <select id="inlabel" name="inlabel">
+          <option value="6">June</option>
+          <option value="9">September</option>
+        </select>
+      </label>
+    </form>
+
+    <!-- List boxes show their rows, so they take no chevron. -->
+    <form class="select-form" action="#">
+      <div class="form-row">
+        <label for="boards">Boards</label>
+        <select id="boards" name="boards" multiple>
+          <option value="a" selected>Launch</option>
+          <option value="b">Docs</option>
+          <option value="c">Website</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="lanes">Lane</label>
+        <select id="lanes" name="lanes" size="3">
+          <option value="todo">To do</option>
+          <option value="doing" selected>Doing</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+    </form>
+
+    <!-- A categorical choice: each option carries its pill where CSS draws the open list. -->
+    <form class="select-form" action="#">
+      <div class="form-row">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          <option value="maybe"><span class="priority-pill" data-variant="maybe">Maybe</span></option>
+          <option value="low"><span class="priority-pill" data-variant="low">Low</span></option>
+          <option value="med" selected><span class="priority-pill" data-variant="med">Med</span></option>
+          <option value="high"><span class="priority-pill" data-variant="high">High</span></option>
+        </select>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

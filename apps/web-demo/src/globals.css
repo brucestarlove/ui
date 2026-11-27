@@ -24,13 +24,16 @@ body {
   padding-top: 5.5rem;
   padding-left: clamp(1rem, 3vw, 2rem);
   padding-right: clamp(1rem, 3vw, 2rem);
-  padding-bottom: clamp(2rem, 5vw, 4rem);
+  /* More than the footer's 5rem fade (site-footer.css), so it never reaches a lane. */
+  padding-bottom: 6rem;
   flex: 1 1 auto;
 }
 
 .demo-hero {
-  max-width: 56rem;
-  margin: 1rem auto 2.5rem;
+  /* On the lanes' left edge, with a reading measure (it sat centred in a
+     56rem box, 240px in from everything below it at 1440px). */
+  max-width: 50rem;
+  margin: clamp(1.5rem, 4vw, 3rem) 0 clamp(2rem, 4vw, 3rem);
 }
 
 .demo-hero .demo-row {
@@ -153,3 +156,40 @@ body {
 .theme-lane { display: grid; gap: 1rem; }
 .theme-lane-item { display: flex; align-items: center; gap: 1rem; }
 .theme-lane-item p { margin: 0.15rem 0 0; color: var(--muted); }
+
+/* The page's index (LaneIndex.tsx): a link to every lane, after the hero. A
+   plain heading and a list, no panel around it. */
+.lane-index {
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  scroll-margin-top: 6rem;
+}
+.lane-index-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.lane-index-count { color: var(--lede-color); font-weight: 500; letter-spacing: 0; }
+.lane-index ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 12rem;
+  column-gap: 1.5rem;
+}
+.lane-index li { break-inside: avoid; padding-block: 0.18rem; font-size: 0.9rem; }
+.lane-index a { color: var(--lede-color); text-decoration: none; }
+.lane-index a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* A lane reached from the index lands below the fixed top bar. */
+.lane-grid > .lane,
+.lane-grid > .epic-accordion { scroll-margin-top: 6rem; }
+
+/* The fixed view switcher sits 1rem from the bottom and is about 3rem tall: a
+   link reached by Tab stops above it (WCAG 2.4.11). The footer's last line
+   clears it with its own padding (site-footer.css). */
+html { scroll-padding-bottom: 5rem; }

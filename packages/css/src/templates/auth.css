@@ -202,6 +202,7 @@
     inset: auto;
     justify-self: center;
     margin: var(--auth-star-space, 5rem) 0;
+    transform: none;
   }
   /* Night from the top, where the card is, thinning toward the star. */
   .sky-turn.auth::before {

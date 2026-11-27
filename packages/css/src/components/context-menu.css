@@ -1,8 +1,11 @@
 /* Starscape v3 — context menu.
  *
- * A right-click menu. Shares the .flyout-* item/separator/section-label
- * vocabulary; only the positioning shell differs (fixed, placed at the cursor
- * by useContextMenu, viewport-clamped).
+ * A right-click menu. Its rows are the shared list items (list-item.css,
+ * imported here): hover, the keyboard-active row, the check column, the current
+ * item's ring, disabled and danger rows. Separators and section labels are the
+ * flyout's (.flyout-separator, .flyout-section-label: components/flyout). Only
+ * the positioning shell is its own (fixed, placed at the cursor by
+ * useContextMenu, viewport-clamped).
  *
  *   const menu = useContextMenu();
  *   <div onContextMenu={menu.onContextMenu}>…</div>
@@ -15,6 +18,8 @@
  *   )}
  */
 
+@import "./list-item.css";
+
 .context-menu {
   position: fixed;
   z-index: 60;
@@ -22,28 +27,16 @@
   padding: 0.35rem;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--surface-raised);
+  background: var(--surface-list, var(--surface-raised));
   box-shadow: var(--flyout-shadow);
 }
 
-.context-menu .flyout-item[data-danger] {
-  color: var(--danger);
-}
-
-.context-menu .flyout-item[data-danger]:hover,
-.context-menu .flyout-item[data-danger]:focus-visible {
-  background: rgba(var(--coral-rgb), 0.14);
-  color: var(--danger);
-}
-
 [data-theme="dark"] .context-menu {
-  background: rgba(16, 24, 48, 0.96);
   border-color: rgba(var(--starlight-rgb), 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .context-menu {
-    background: rgba(16, 24, 48, 0.96);
     border-color: rgba(var(--starlight-rgb), 0.16);
   }
 }

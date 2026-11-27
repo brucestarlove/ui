@@ -9,21 +9,23 @@ A pure-CSS design system. The "Starscape" aesthetic — warm parchment in light 
 | [`@starlove/ui`](./packages/css) | The CSS library — tokens, base, backgrounds, components, utilities, cursors. Import what you need. |
 | [`@starlove/ui-react`](./packages/react) | Optional thin React layer — theme/motion/disclosure/clickOutside/escapeKey hooks + Sonner `<Toaster>` wrapper + `<Starscape>` background mount. |
 
-See [CHANGELOG.md](./CHANGELOG.md) for what's in each version.
+See [CHANGELOG.md](./CHANGELOG.md) for what's in each version, and [`docs/`](./docs/README.md) for the reference: imports, markup, options, accessibility and theming, page by page.
 
 ## Apps
 
 | App | Description |
 |---|---|
 | [`web-demo`](./apps/web-demo) | Vite + React preview app with a masonry gallery of the component surface. |
-| [`docs`](./docs) | Astro Starlight documentation app for the UI packages and future Starscape project adoption notes. |
+
+## Documentation
+
+The developer reference is plain Markdown in [`docs/`](./docs/README.md), readable here as it is: the two packages, the foundations (theme, motion, focus, tokens, templates, the sign-in page), the larger components, and the rules for adopting the library in an app. The same pages are shown beside the live demos at ui.starscape.app. The reference for people who use Starscape's apps is a separate site, docs.starscape.app.
 
 ## Quick start
 
 ```bash
 pnpm install
 pnpm dev          # starts web-demo on http://localhost:13730
-pnpm docs:dev     # starts Starlight docs
 ```
 
 ## Theming model
@@ -53,7 +55,7 @@ Same shape, different attribute. By default the library follows OS `prefers-redu
 <html>                       <!-- follow OS (default) -->
 ```
 
-The React hook is `useMotion()` and works exactly like `useTheme()`. See [`docs/motion.md`](./docs/motion.md) for the full guide.
+The React hook is `useMotion()` and works exactly like `useTheme()`. See [Motion](./docs/foundations/motion.md) for the full guide.
 
 ## Why a v3?
 

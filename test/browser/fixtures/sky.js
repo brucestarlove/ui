@@ -3,13 +3,17 @@
 // it by dynamic import once the page has loaded (?lazy=ms waits that long
 // more), as a site that puts its text first would. ?start=0 opens the hero on
 // point stars (starscape.app's shutter). ?ratio=12 sets the wordmark slot's
-// proportions (--sky-wordmark-ratio) far from the font's. ?noprefs leaves
-// prefs.js uncalled, as an app without theme controls would.
+// proportions (--sky-wordmark-ratio) far from the font's. ?face=hubot cuts the
+// wordmark in the variable Hubot Sans at 800 and 125% (sky-page.css), a
+// stretched face (WebKit's faux stretch), rather than the layer's static
+// Hubot Sans Expanded. ?noprefs
+// leaves prefs.js uncalled, as an app without theme controls would.
 import { initPrefs } from '/packages/css/src/prefs.js';
 
 const params = new URLSearchParams(location.search);
 const w = window;
 if (!params.has('noprefs')) initPrefs();
+if (params.has('face')) document.documentElement.setAttribute('data-face', params.get('face'));
 if (params.has('ratio')) document.querySelector('.sky-hero')?.style.setProperty('--sky-wordmark-ratio', params.get('ratio'));
 
 const hero = {};

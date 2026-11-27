@@ -62,6 +62,12 @@
   /* Surfaces. */
   --surface: rgba(var(--paper-rgb), 0.86);
   --surface-raised: rgba(var(--paper-rgb), 0.98);
+  /* Menus and lists that open over the page (the context menu, the flyout, the select's open
+     list): opaque, since a surface even 96% opaque ghosts the text it covers. */
+  --surface-list: rgb(var(--paper-rgb));
+  /* Categorical pills (priority, type, the card's type pills): each pill's text is its hue at
+     this oklch lightness, so every pill reads 4.5:1 or more on a card and in a menu. */
+  --pill-ink-lightness: 0.45;
   --surface-dim: rgba(var(--paper-rgb), 0.58);
   --surface-input: rgba(var(--paper-rgb), 0.76);
   --topbar-bg: rgba(246, 240, 229, 0.88);

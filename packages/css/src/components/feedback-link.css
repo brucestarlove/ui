@@ -1,0 +1,187 @@
+/* Starscape v3 — feedback link: one "send feedback" button for every Starscape
+ * app. A speech bubble with an exclamation mark in it, a plain link to the
+ * feedback form at starscape.app that opens in a new tab.
+ *
+ *   <a class="feedback-link"
+ *      href="https://starscape.app/?app=orbit&v=2.0.0#feedback"
+ *      target="_blank" rel="noopener noreferrer"
+ *      data-tooltip="Report a problem or share an idea"
+ *      aria-label="Send feedback"></a>
+ *
+ * Build the href with `feedbackUrl({ app, version })` (`@starlove/ui/feedback-link`):
+ * it carries the app's id and version and nothing else. With a word beside the
+ * glyph (a menu, a footer) the link holds the text, and `data-variant="label"`
+ * lets it grow to fit it:
+ *
+ *   <a class="feedback-link" data-variant="label" href="…" target="_blank" rel="noopener noreferrer"
+ *      data-tooltip="Report a problem or share an idea" aria-label="Send feedback">Feedback</a>
+ *
+ * A plain link, the help link's sibling (components/help-link): the same 24 px
+ * target, the same size and the same tooltip (components/tooltip, so load that
+ * file with this one), a click or tap opens the page in a new tab and the app
+ * keeps what is on screen. Without JavaScript nothing changes.
+ * `data-tooltip-placement="top|bottom|left|right"` picks the tooltip's side.
+ * The accessible name is the aria-label.
+ *
+ * The bubble is the link's `::before`, drawn from one inline SVG (a data: URI,
+ * no request) used as a mask over `currentColor`, so it takes the ink, the
+ * accent and the forced-colours colour like text, and a strict CSP needs no
+ * inline style or script (`img-src data:`, as the checkbox's tick does). The
+ * tooltip keeps `::after`. It is a link, so the arc ring never applies.
+ *
+ * Size: the glyph box is the help link's (1.4 × 0.72em, a little over 1em) and
+ * sits on the text's cap height; the target is 24 by 24 px (WCAG 2.5.8) and
+ * hands its overhang back with negative margins, so it never pushes a line
+ * apart. Beside text, put it straight after the label.
+ *
+ * Properties (zero specificity, so an app overrides them on `.feedback-link`):
+ *   --feedback-link-ink     the glyph at rest      (--lede-color)
+ *   --feedback-link-accent  hover and focus        (--accent)
+ *   --feedback-link-target  the hit area           (1.5rem)
+ *   --feedback-link-gap     space before the glyph (0.25em)
+ */
+
+:where(.feedback-link) {
+  --feedback-link-ink: var(--lede-color);
+  --feedback-link-accent: var(--accent);
+  --feedback-link-target: 1.5rem;
+  --feedback-link-gap: 0.25em;
+  /* Private: the glyph box, and the bubble itself (mask: its alpha is the shape). */
+  --_glyph: 1.008em;
+  --_bubble: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M5.3 1.8h13.4a3.8 3.8 0 0 1 3.8 3.8v7.8a3.8 3.8 0 0 1-3.8 3.8h-6.6l-5.7 4.9V17.2H5.3a3.8 3.8 0 0 1-3.8-3.8V5.6a3.8 3.8 0 0 1 3.8-3.8z'/><path d='M12 5.6v4.4' stroke-width='2.1'/><circle cx='12' cy='13' r='1.2' fill='black' stroke='none'/></svg>");
+}
+
+/* `:root a.feedback-link` (0,2,1) beats the base `a` colour and underline in
+ * every theme, including the system-dark one (`:root:not([data-theme="light"]) a`). */
+:root a.feedback-link {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--feedback-link-target);
+  block-size: var(--feedback-link-target);
+  /* The padding leaves the glyph's box as the content box, which is all the
+   * hover fill covers (background-clip below): the same disc the help link has. */
+  padding: max(0px, calc((var(--feedback-link-target) - var(--_glyph)) / 2));
+  /* Hand the overhang back: the margin box is 1em tall, cap-height-centred
+   * (vertical-align lowers its bottom edge, the empty box's baseline). */
+  margin-block: calc((1em - var(--feedback-link-target)) / 2);
+  margin-inline: calc((1em - var(--feedback-link-target)) / 2 + var(--feedback-link-gap)) calc((1em - var(--feedback-link-target)) / 2);
+  vertical-align: -0.15em;
+  border-radius: 50%;
+  background-color: transparent;
+  background-clip: content-box;
+  color: var(--feedback-link-ink);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: var(--sl-cursor-link, pointer);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+/* The bubble: the ink, cut to the SVG's shape and centred in the target. */
+:root a.feedback-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  inline-size: var(--_glyph);
+  block-size: var(--_glyph);
+  background-color: currentColor;
+  -webkit-mask: var(--_bubble) center / 100% 100% no-repeat;
+  mask: var(--_bubble) center / 100% 100% no-repeat;
+}
+
+:root a.feedback-link:is(:hover, :focus-visible) {
+  background-color: var(--accent-hover);
+  color: var(--feedback-link-accent);
+  text-decoration: none;
+}
+
+/* ss-ui's focus ring: the accent outline 2 px outside the glyph (the help
+ * link's ring, drawn on the link because the mask would cut a ring off the
+ * glyph), inside the 24 px target at body sizes. */
+:root a.feedback-link:focus-visible {
+  outline: 2px solid var(--feedback-link-accent);
+  outline-offset: calc((var(--_glyph) + 4px - var(--feedback-link-target)) / 2);
+}
+
+/* With a word: the link grows to fit it, a pill; the bubble joins the flow. */
+:root a.feedback-link[data-variant="label"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  inline-size: auto;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 0.55em 0.8em;
+  vertical-align: middle;
+  border-radius: 999px;
+  background-clip: border-box;
+  white-space: nowrap;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+
+:root a.feedback-link[data-variant="label"]::before {
+  position: static;
+  flex: none;
+  margin: 0;
+}
+
+:root a.feedback-link[data-variant="label"]:focus-visible {
+  outline-offset: 1px;
+}
+
+/* The tooltip: wrap long sentences instead of one wide line, and keep it
+ * inside a phone's width. (The bare `[data-tooltip]` bubble is nowrap.) */
+.feedback-link[data-tooltip]::after {
+  inline-size: max-content;
+  max-inline-size: min(16rem, calc(100vw - 2rem));
+  white-space: normal;
+  text-align: start;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+/* A touch screen has no hover: a tap opens the page. Without this, a browser
+ * that fakes hover on tap (iOS Safari) may spend the first tap on the tooltip.
+ * Keyboard focus still shows it. */
+@media (hover: none) {
+  :root .feedback-link[data-tooltip]:hover:not(:focus-visible)::after {
+    opacity: 0;
+  }
+}
+
+/* Forced colours drop background colours, and a mask over one paints nothing:
+ * keep the bubble in the link colour, and the outline in the system's. */
+@media (forced-colors: active) {
+  :root a.feedback-link::before {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+  :root a.feedback-link:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) a.feedback-link {
+    transition: none;
+  }
+}
+
+[data-motion="reduce"] a.feedback-link {
+  transition: none;
+}
+
+/* Capture mode (?shot): one still frame. */
+[data-shot] a.feedback-link {
+  transition: none;
+}

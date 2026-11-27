@@ -1,12 +1,21 @@
 // Shared test setup. Every test fails on a console error, an uncaught page
 // error or a CSP violation (the server's policy forbids inline script and
-// style), unless the test names the messages it expects with `allowProblems`.
+// style), unless the test names the messages it expects with `allowProblems` (or, for a page with a
+// native <select>, sets `webkitSelectStyle`).
 import { test as base, expect, type Page } from '@playwright/test';
 
-export const test = base.extend<{ allowProblems: RegExp[]; problems: string[] }>({
+/** WebKit's own <select> (its built-in shadow tree) reports an inline style attribute to the page's CSP,
+ *  with or without any library CSS, and logs this console error with it. */
+const WEBKIT_SELECT_CONSOLE = /^console error: Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive/;
+
+export const test = base.extend<{ allowProblems: RegExp[]; webkitSelectStyle: boolean; problems: string[] }>({
   allowProblems: [[], { option: true }],
+  // A page with a native <select> sets this: in WebKit only, a `style-src-attr` violation whose target is
+  // a SELECT is allowed, with the console error WebKit logs for it. A style attribute on any other element
+  // still fails (and so does the console error, unless a SELECT's own violation came with it).
+  webkitSelectStyle: [false, { option: true }],
   problems: [
-    async ({ page, allowProblems }, use) => {
+    async ({ page, allowProblems, webkitSelectStyle, browserName }, use) => {
       const problems: string[] = [];
       page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
       page.on('console', (m) => {
@@ -15,17 +24,28 @@ export const test = base.extend<{ allowProblems: RegExp[]; problems: string[] }>
         problems.push(`console error: ${m.text()}${at ? ` (${at})` : ''}`);
       });
       await page.addInitScript(() => {
-        const w = window as unknown as { __csp: string[] };
+        const w = window as unknown as { __csp: string[]; __cspTarget: string[] };
         w.__csp = [];
+        w.__cspTarget = [];
         document.addEventListener('securitypolicyviolation', (e) => {
           w.__csp.push(`CSP ${e.violatedDirective}: ${e.blockedURI || 'inline'}`);
+          w.__cspTarget.push((e.target as Element | null)?.nodeName ?? '');
         });
       });
       await use(problems);
-      const csp = await page
-        .evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? [])
-        .catch(() => [] as string[]);
-      const left = [...problems, ...csp].filter((p) => !allowProblems.some((re) => re.test(p)));
+      const seen = await page
+        .evaluate(() => {
+          const w = window as unknown as { __csp?: string[]; __cspTarget?: string[] };
+          return { csp: w.__csp ?? [], target: w.__cspTarget ?? [] };
+        })
+        .catch(() => ({ csp: [] as string[], target: [] as string[] }));
+      const webkitSelect = webkitSelectStyle && browserName === 'webkit';
+      const selectOwn = (i: number) => webkitSelect && seen.csp[i].startsWith('CSP style-src-attr: ') && seen.target[i] === 'SELECT';
+      const csp = seen.csp.filter((_, i) => !selectOwn(i));
+      const withSelectViolation = seen.csp.some((_, i) => selectOwn(i));
+      const left = [...problems, ...csp].filter(
+        (p) => !allowProblems.some((re) => re.test(p)) && !(withSelectViolation && WEBKIT_SELECT_CONSOLE.test(p)),
+      );
       expect(left, 'console errors, page errors and CSP violations').toEqual([]);
     },
     { auto: true },

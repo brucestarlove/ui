@@ -21,6 +21,8 @@
  *   </div>
  */
 
+@import "./list-item.css";
+
 .menu-flyout {
   --menu-flyout-item-radius: var(--radius-surface, 14px);
 
@@ -57,7 +59,8 @@
   padding: 0.55rem 0.75rem;
   border-bottom: 1px solid var(--line);
   background: var(--topbar-bg);
-  color: var(--muted);
+  /* --lede-color, not --muted: --muted on paper is 3.0:1 by day, under AA for text. */
+  color: var(--lede-color, var(--muted));
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -94,53 +97,43 @@
   padding: 0.55rem;
 }
 
-/* Items share the topbar-chip bezel. */
+/* Items: the shared list items (list-item.css: hover, keyboard-active, check column, the current
+ * item's sweeping ring, disabled, danger), keeping this menu's own flavour through the item tokens:
+ * a title-and-meta column, and the topbar-chip bezel (a hued edge, a paper wash and a soft lift),
+ * which grows stronger under the pointer and on the current board. */
 .menu-flyout-item {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  padding: 0.55rem 0.7rem;
-  border: 1.5px solid rgba(var(--accent-rgb), 0.32);
-  border-radius: var(--menu-flyout-item-radius);
-  color: var(--ink);
-  text-align: start;
-  background:
+  --item-direction: column;
+  --item-align: flex-start;
+  --item-gap: 0.15rem;
+  --item-pad-block: 0.55rem;
+  --item-pad-inline: 0.7rem;
+  --item-radius: var(--menu-flyout-item-radius);
+  --item-font-size: 0.9rem;
+  --item-font-weight: 600;
+  --item-border: 1.5px solid rgba(var(--accent-rgb), 0.32);
+  --item-bg:
     linear-gradient(135deg, rgba(var(--accent-rgb), 0.06), rgba(var(--paper-rgb), 0) 65%),
     rgba(var(--paper-rgb), 0.95);
-  box-shadow:
+  --item-shadow:
     inset 0 0 0 1px rgba(var(--paper-rgb), 0.9),
     inset 0 0 0 2px rgba(var(--accent-rgb), 0.12),
     0 4px 10px rgba(var(--accent-rgb), 0.07),
     0 1px 4px rgba(var(--warmth-rgb), 0.05);
-  cursor: var(--sl-cursor-link, pointer);
-  transition:
-    border-color 160ms ease,
-    background 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.menu-flyout-item:hover {
-  transform: none;
-  filter: none;
-  border-color: rgba(var(--accent-rgb), 0.5);
-  background:
+  --item-hover-border-color: rgba(var(--accent-rgb), 0.5);
+  --item-hover-bg:
     linear-gradient(135deg, rgba(var(--accent-rgb), 0.12), rgba(var(--paper-rgb), 0) 65%),
     rgba(var(--paper-rgb), 0.98);
-  box-shadow:
+  --item-active-bg: var(--item-hover-bg);
+  --item-hover-shadow:
     inset 0 0 0 1px rgba(var(--paper-rgb), 0.9),
     inset 0 0 0 2px rgba(var(--accent-rgb), 0.2),
     0 6px 14px rgba(var(--accent-rgb), 0.14),
     0 1px 4px rgba(var(--warmth-rgb), 0.07);
-}
-
-.menu-flyout-item.is-current {
-  border-color: rgba(var(--accent-rgb), 0.65);
-  background:
+  --item-current-border-color: rgba(var(--accent-rgb), 0.65);
+  --item-current-bg:
     linear-gradient(135deg, rgba(var(--accent-rgb), 0.18), rgba(var(--accent-rgb), 0.04) 70%),
     rgba(var(--paper-rgb), 0.98);
-  box-shadow:
+  --item-current-shadow:
     inset 0 0 0 1px rgba(var(--paper-rgb), 0.9),
     inset 0 0 0 2px rgba(var(--accent-rgb), 0.3),
     0 6px 14px rgba(var(--accent-rgb), 0.18),
@@ -252,29 +245,26 @@
   -webkit-backdrop-filter: blur(20px);
 }
 [data-theme="dark"] .menu-flyout-item {
-  color: #e8efff;
-  border: 1.5px solid rgba(var(--starlight-rgb), 0.28);
-  background:
+  --item-color: #e8efff;
+  --item-border: 1.5px solid rgba(var(--starlight-rgb), 0.28);
+  --item-bg:
     linear-gradient(135deg, rgba(var(--starlight-rgb), 0.05), rgba(var(--cosmos-rgb), 0) 65%),
     rgba(var(--cosmos-rgb), 0.88);
-  box-shadow:
+  --item-shadow:
     inset 0 0 0 1px rgba(var(--cosmos-rgb), 0.85),
     inset 0 0 0 2px rgba(var(--starlight-rgb), 0.13),
     0 4px 10px rgba(var(--void-rgb), 0.22),
     0 1px 4px rgba(0, 0, 0, 0.2);
-}
-[data-theme="dark"] .menu-flyout-item:hover {
-  border-color: rgba(var(--starlight-rgb), 0.45);
-  background:
+  --item-hover-border-color: rgba(var(--starlight-rgb), 0.45);
+  --item-hover-bg:
     linear-gradient(135deg, rgba(var(--starlight-rgb), 0.1), rgba(var(--cosmos-rgb), 0) 65%),
     rgba(var(--cosmos-rgb), 0.93);
-}
-[data-theme="dark"] .menu-flyout-item.is-current {
-  border-color: rgba(var(--starlight-rgb), 0.6);
-  background:
+  --item-hover-shadow: var(--item-shadow);
+  --item-current-border-color: rgba(var(--starlight-rgb), 0.6);
+  --item-current-bg:
     linear-gradient(135deg, rgba(var(--starlight-rgb), 0.16), rgba(var(--starlight-rgb), 0.04) 70%),
     rgba(var(--cosmos-rgb), 0.94);
-  box-shadow:
+  --item-current-shadow:
     inset 0 0 0 1px rgba(var(--cosmos-rgb), 0.85),
     inset 0 0 0 2px rgba(var(--starlight-rgb), 0.32),
     0 6px 14px rgba(var(--void-rgb), 0.34),
@@ -287,29 +277,26 @@
     -webkit-backdrop-filter: blur(20px);
   }
   :root:not([data-theme="light"]) .menu-flyout-item {
-    color: #e8efff;
-    border: 1.5px solid rgba(var(--starlight-rgb), 0.28);
-    background:
+    --item-color: #e8efff;
+    --item-border: 1.5px solid rgba(var(--starlight-rgb), 0.28);
+    --item-bg:
       linear-gradient(135deg, rgba(var(--starlight-rgb), 0.05), rgba(var(--cosmos-rgb), 0) 65%),
       rgba(var(--cosmos-rgb), 0.88);
-    box-shadow:
+    --item-shadow:
       inset 0 0 0 1px rgba(var(--cosmos-rgb), 0.85),
       inset 0 0 0 2px rgba(var(--starlight-rgb), 0.13),
       0 4px 10px rgba(var(--void-rgb), 0.22),
       0 1px 4px rgba(0, 0, 0, 0.2);
-  }
-  :root:not([data-theme="light"]) .menu-flyout-item:hover {
-    border-color: rgba(var(--starlight-rgb), 0.45);
-    background:
+    --item-hover-border-color: rgba(var(--starlight-rgb), 0.45);
+    --item-hover-bg:
       linear-gradient(135deg, rgba(var(--starlight-rgb), 0.1), rgba(var(--cosmos-rgb), 0) 65%),
       rgba(var(--cosmos-rgb), 0.93);
-  }
-  :root:not([data-theme="light"]) .menu-flyout-item.is-current {
-    border-color: rgba(var(--starlight-rgb), 0.6);
-    background:
+    --item-hover-shadow: var(--item-shadow);
+    --item-current-border-color: rgba(var(--starlight-rgb), 0.6);
+    --item-current-bg:
       linear-gradient(135deg, rgba(var(--starlight-rgb), 0.16), rgba(var(--starlight-rgb), 0.04) 70%),
       rgba(var(--cosmos-rgb), 0.94);
-    box-shadow:
+    --item-current-shadow:
       inset 0 0 0 1px rgba(var(--cosmos-rgb), 0.85),
       inset 0 0 0 2px rgba(var(--starlight-rgb), 0.32),
       0 6px 14px rgba(var(--void-rgb), 0.34),

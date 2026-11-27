@@ -109,28 +109,35 @@ button.card-expand-trigger:not(.card-expand-trigger--static):hover,
   stroke-linejoin: round;
 }
 
+/* The card's type pills: the hue's text at the theme's pill-ink lightness (--pill-ink-lightness,
+ * shared with .type-pill and .priority-pill), so they read 4.5:1 or more by day as well as by
+ * night (these were the night colours in both themes: 1.6 to 2.4:1 on a light card). */
+.card-type-id:is(.type-pill-epic, .type-pill-feature, .type-pill-task, .type-pill-bug) {
+  color: oklch(from rgb(var(--pill-hue)) var(--pill-ink-lightness, 0.45) c h);
+}
+
 .card-type-id.type-pill-epic {
+  --pill-hue: var(--purple-rgb);
   background: rgba(var(--purple-rgb), 0.12);
   border-color: rgba(var(--purple-rgb), 0.25);
-  color: #c084fc;
 }
 
 .card-type-id.type-pill-feature {
   background: rgba(74, 222, 128, 0.1);
   border-color: rgba(74, 222, 128, 0.2);
-  color: #4ade80;
+  --pill-hue: 74, 222, 128;
 }
 
 .card-type-id.type-pill-task {
   background: rgba(96, 165, 250, 0.1);
   border-color: rgba(96, 165, 250, 0.2);
-  color: #60a5fa;
+  --pill-hue: 96, 165, 250;
 }
 
 .card-type-id.type-pill-bug {
   background: rgba(var(--coral-rgb), 0.12);
   border-color: rgba(var(--coral-rgb), 0.25);
-  color: #f87171;
+  --pill-hue: var(--coral-rgb);
 }
 
 /* Override generic `.priority-pill` capsule geometry when the priority is in

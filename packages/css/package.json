@@ -1,6 +1,6 @@
 {
   "name": "@starlove/ui",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "description": "Starscape v3 — pure CSS design system (tokens, base, backgrounds, components)",
   "type": "module",
   "license": "MIT",
@@ -54,9 +54,12 @@
     "./backgrounds":              "./src/backgrounds/index.css",
     "./backgrounds/starscape":    "./src/backgrounds/starscape.css",
     "./backgrounds/parchment":    "./src/backgrounds/parchment.css",
+    "./fonts/hubot-sans-expanded":       "./src/fonts/hubot-sans-expanded.css",
+    "./fonts/hubot-sans-expanded.woff2": "./src/fonts/hubot-sans-expanded-extrabold.woff2",
     "./components/button":        "./src/components/button.css",
     "./components/button-arc":    "./src/components/button-arc.css",
     "./components/input":         "./src/components/input.css",
+    "./components/list-item":     "./src/components/list-item.css",
     "./components/switch":        "./src/components/switch.css",
     "./components/check":         "./src/components/check.css",
     "./components/card":          "./src/components/card.css",
@@ -99,6 +102,8 @@
     "./components/skeleton":      "./src/components/skeleton.css",
     "./components/loader":        "./src/components/loader.css",
     "./components/tooltip":       "./src/components/tooltip.css",
+    "./components/help-link":     "./src/components/help-link.css",
+    "./components/feedback-link": "./src/components/feedback-link.css",
     "./components/drawer":        "./src/components/drawer.css",
     "./components/modal":         "./src/components/modal.css",
     "./components/flyout":        "./src/components/flyout.css",
@@ -129,6 +134,10 @@
     "./starscape": {
       "types": "./src/starscape.d.ts",
       "default": "./src/starscape.js"
+    },
+    "./feedback-link": {
+      "types": "./src/feedback-link.d.ts",
+      "default": "./src/feedback-link.js"
     },
     "./tooltip-placement": {
       "types": "./src/tooltip-placement.d.ts",

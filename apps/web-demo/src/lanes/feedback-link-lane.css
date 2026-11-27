@@ -1,0 +1,68 @@
+/* The feedback link's lane (FeedbackLinkLane.tsx). Demo only: the bar, the
+ * menu and the footer stand in for an app's own. */
+.feedback-link-demo {
+  display: grid;
+  gap: 1.5rem;
+}
+.feedback-link-demo-card > :last-child { margin-block-end: 0; }
+.feedback-link-demo-note {
+  margin: 0 0 0.6rem;
+  color: var(--lede-color);
+  font-size: 0.78rem;
+}
+.feedback-link-demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 3.25rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface, 14px);
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+.feedback-link-demo-brand {
+  color: var(--ink);
+  font-weight: 700;
+}
+.feedback-link-demo-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* Room below the bar for the tooltips that open under it. */
+[data-demo="bar"] { padding-block-end: 3rem; }
+.feedback-link-demo-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+.feedback-link-demo-menu {
+  display: grid;
+  gap: 0.15rem;
+  max-inline-size: 15rem;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface, 14px);
+  background: var(--surface-raised);
+  font-size: 0.9rem;
+}
+.feedback-link-demo-menu > button {
+  justify-self: stretch;
+  text-align: start;
+}
+.feedback-link-demo-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-block-start: 1px solid var(--line);
+  color: var(--lede-color);
+  font-size: 0.85rem;
+}
+.feedback-link-demo-url code {
+  overflow-wrap: anywhere;
+}

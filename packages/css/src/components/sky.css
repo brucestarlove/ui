@@ -56,9 +56,12 @@
  * The wordmark   --sky-wordmark-font  --sky-wordmark-weight (800)  --sky-wordmark-stretch (100%)
  *                --sky-wordmark-ratio and --sky-wordmark-ratio-stacked (the ink's width over
  *                its height, on one line and as two below 560px of slot: measure them
- *                for your font; biz's Hubot Sans 800 at 125% is 10.111 and 2.359)
+ *                for your font; the Starscape layer's Hubot Sans Expanded is 9.514 and 2.567)
  *                --sky-wordmark-size and --sky-wordmark-size-stacked (the text without
  *                JavaScript, in cqi of the hero)
+ *                --sky-wordmark-inset-stacked (as two lines, the slot is inset by this on
+ *                each side, so the letters keep to the text column under them rather
+ *                than the screen's edges: by default the foot's own gutter)
  * The full turn  --sky-turn-night (the night of its scrims)  --sky-turn-from (the page above,
  *                into which its top fades)  --sky-turn-fg  --sky-turn-height  --sky-turn-gutter
  *                --sky-turn-pad-top  --sky-turn-pad-bottom
@@ -171,11 +174,17 @@
   color: inherit;
 }
 @container sky-hero (width < 560px) {
-  /* Two lines. Without JavaScript the words break at their <wbr>. */
+  /* Two lines, inset to the column the words under them keep (the foot's
+   * gutter), so the letters stay off the screen's edges (Bruce, 2026-10-25:
+   * one line made them too thin to be windows onto the sky). The engine fits
+   * the letters to the slot, so the inset needs nothing from it. Without
+   * JavaScript the words break at their <wbr>, sized to the slot's width. */
   .sky-wordmark {
+    --_wm-inset: var(--sky-wordmark-inset-stacked, var(--sky-hero-foot-gutter, clamp(0rem, 2vw, 2rem)));
     aspect-ratio: var(--sky-wordmark-ratio-stacked, 2.2);
+    margin-inline: var(--_wm-inset);
     white-space: normal;
-    font-size: var(--sky-wordmark-size-stacked, 26cqi);
+    font-size: var(--sky-wordmark-size-stacked, calc((100cqi - 2 * var(--_wm-inset)) * 0.26));
   }
 }
 /* The canvas has cut the letters: the text stays for screen readers, search
@@ -245,10 +254,14 @@
 .sky-turn-star {
   position: absolute;
   inset-block-start: var(--sky-turn-star-y, 46%);
-  inset-inline-start: var(--sky-turn-star-x, 73%);
+  /* Centred on its point in both directions (the dir attribute or CSS direction):
+   * across by its inline start less half its size (the box is exactly that
+   * wide), down by its own box, as starscape.biz does: an image that isn't
+   * square (the star is 72 by 71 at 1440px) sits half a pixel off when centred
+   * by its width, and the full turn's trails circle that centre. */
+  inset-inline-start: calc(var(--sky-turn-star-x, 73%) - var(--sky-turn-star-size, clamp(56px, 5vw, 76px)) / 2);
   inline-size: var(--sky-turn-star-size, clamp(56px, 5vw, 76px));
-  margin-block-start: calc(var(--sky-turn-star-size, clamp(56px, 5vw, 76px)) / -2);
-  margin-inline-start: calc(var(--sky-turn-star-size, clamp(56px, 5vw, 76px)) / -2);
+  transform: translateY(-50%);
   z-index: -1;
 }
 .sky-turn-star img {
@@ -301,14 +314,33 @@
   --sky-day-stain-1: var(--earth-stain-sage);
   --sky-day-stain-2: var(--earth-stain-ochre);
   --sky-day-ink: rgb(var(--ink-rgb));
-  --sky-day-outline: rgba(var(--ink-rgb), 0.92);
+  /* The letters' outline: the star mark's cyan, lit for the night and at its
+   * own depth by day (#208cc0), as starscape.biz draws it. */
+  --sky-day-outline: rgba(32, 140, 192, 0.95);
 }
-/* On the section, so an app can set the wordmark's on the section or the slot. */
+/* On the section, so an app can set the wordmark's on the section or the slot.
+ * The wordmark is Hubot Sans Expanded ExtraBold (--font-sky-wordmark; its
+ * @font-face is fonts/hubot-sans-expanded.css). The ratios are its ink's width
+ * over its height, measured on canvas at 1000px in Chromium: "STARSCAPE" on
+ * one line (9.514), or "STAR" over "SCAPE", both at one size with SCAPE fitted
+ * to the width and the engine's gap of 0.075 of that size between them
+ * (2.567). The sizes are for the text without JavaScript, as fractions of the
+ * slot's width: STARSCAPE advances 7.25em and SCAPE 4.13em, so 12.1cqi and
+ * 0.21 of the stacked slot fill about 88% of it and stay inside its height.
+ * The stacked size follows the slot as the inset narrows it (set
+ * --sky-wordmark-inset-stacked on the section, where this reads it).
+ * Recompute them if the font or the words change. */
 :where(.sky-hero) {
   --sky-hero-fg: var(--ink);
   --sky-hero-fade: var(--paper);
   --sky-pole-glow: rgba(var(--starlight-rgb), 0.35);
-  --sky-wordmark-font: var(--font-stack);
+  --sky-wordmark-font: var(--font-sky-wordmark);
+  --sky-wordmark-weight: 800;
+  --sky-wordmark-stretch: 100%;
+  --sky-wordmark-ratio: 9.514;
+  --sky-wordmark-ratio-stacked: 2.567;
+  --sky-wordmark-size: 12.1cqi;
+  --sky-wordmark-size-stacked: calc((100cqi - 2 * var(--sky-wordmark-inset-stacked, var(--sky-hero-foot-gutter, clamp(0rem, 2vw, 2rem)))) * 0.21);
 }
 :where(.sky-turn) {
   --sky-turn-night: color-mix(in srgb, rgb(var(--cosmos-rgb)) 32%, #000);

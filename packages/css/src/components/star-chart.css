@@ -314,5 +314,7 @@
 }
 
 /* Guard: the element-first link underlines on hover (base/typography.css,
- * a:hover at 0,1,1); a star is a link, and no star is underlined. */
-.star-chart .star-chart-star { text-decoration: none; }
+ * a:hover at 0,1,1); a star is a link, and no star is underlined. Nor does it
+ * take an app's own :focus-visible outline (0,1,0): its dashed ring is its
+ * focus (starscape.biz drew a box round the star and its name without this). */
+.star-chart .star-chart-star { text-decoration: none; outline: none; }

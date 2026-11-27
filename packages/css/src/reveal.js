@@ -49,7 +49,7 @@ export function initReveal(options = {}) {
   );
   html.setAttribute('data-reveal-on', '');
   // This call's own elements, so its undo can let go of them even while
-  // another caller keeps the observer (Secu's review of 3.4.0): an observer
+  // another caller keeps the observer (the 3.4.0 security review): an observer
   // holds its targets, and a single-page app detaches them.
   const mine = [];
   for (const el of root.querySelectorAll('[data-reveal]')) {

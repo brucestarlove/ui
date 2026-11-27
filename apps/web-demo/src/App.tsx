@@ -30,7 +30,12 @@ import { ChromeLane } from './lanes/ChromeLane';
 import { ActionCardLane } from './lanes/ActionCardLane';
 import { SkyLane } from './lanes/SkyLane';
 import { AuthDemo } from './lanes/AuthDemo';
+import { LaneIndex } from './LaneIndex';
+import { SiteFooter } from './SiteFooter';
 import { StarChartLane } from './lanes/StarChartLane';
+import { HelpLinkLane } from './lanes/HelpLinkLane';
+import { FeedbackLinkLane } from './lanes/FeedbackLinkLane';
+import { ControlsLane } from './lanes/ControlsLane';
 
 type DemoView = 'components' | 'shell' | 'sidebar' | 'sign-in';
 
@@ -47,7 +52,8 @@ function initialView(): DemoView {
   return DEMO_VIEWS.some((v) => v.id === h) ? h : 'components';
 }
 
-const PREVIEW_VERSION = 'v3.2';
+// The package's own version (vite.config.ts), never typed by hand.
+export const PREVIEW_VERSION = `v${__UI_VERSION__}`;
 
 export function App() {
   const [view, setView] = useState<DemoView>(initialView);
@@ -116,6 +122,7 @@ function ComponentsGallery() {
       <main id="main" tabIndex={-1} className="demo-main">
         <ReleaseBanner />
         <Hero />
+        <LaneIndex />
         <section className="lane-grid">
           <ThemeLane />
           <ChromeLane />
@@ -147,6 +154,9 @@ function ComponentsGallery() {
           <DescriptionListLane />
           <OverlaysLane />
           <PopoverLane />
+          <HelpLinkLane />
+          <FeedbackLinkLane />
+          <ControlsLane />
           <ContextMenuLane />
           <ToastsLane />
           <TableLane />
@@ -163,6 +173,9 @@ function ComponentsGallery() {
           <StatsLane />
         </section>
       </main>
+      {/* starscape.biz's and starscape.app's footer: the full turn, then the site map,
+          with who runs this page and Starscape's one privacy page (2026-10-25). */}
+      <SiteFooter />
       <Toaster />
     </div>
   );
@@ -185,7 +198,7 @@ function ReleaseBanner() {
       <span className="alert-icon" aria-hidden>★</span>
       <div className="alert-body">
         <strong className="alert-title">{PREVIEW_VERSION} is here.</strong>{' '}
-        A full React component layer (typed wrappers for Button, Card, Modal, Table, and ~20 more), the experimental <code>data-variant="arc"</code> button — a Starscape-colored adaptation of the Hermes dashboard's animated-rim technique — and an MIT license.
+        The controls at their default: every select styled with no class to remember, one look for menus and lists with the ring on the chosen row, pills that read in both themes, and the help and feedback links every app can carry.
       </div>
       <button className="alert-close" aria-label="Dismiss" onClick={() => setShow(false)}>×</button>
     </div>
@@ -385,14 +398,14 @@ function Topbar({
             <textarea name="description" placeholder="Description (optional)" />
             <div className="create-flyout-grid">
               <label>Lane
-                <select className="select-chevron-field" defaultValue="todo">
+                <select defaultValue="todo">
                   <option value="todo">To do</option>
                   <option value="doing">Doing</option>
                   <option value="done">Done</option>
                 </select>
               </label>
               <label>Type
-                <select className="select-chevron-field" defaultValue="task">
+                <select defaultValue="task">
                   <option value="epic">Epic</option>
                   <option value="feature">Feature</option>
                   <option value="task">Task</option>
@@ -400,7 +413,7 @@ function Topbar({
                 </select>
               </label>
               <label>Priority
-                <select className="select-chevron-field" defaultValue="2">
+                <select defaultValue="2">
                   <option value="0">Maybe</option>
                   <option value="1">Low</option>
                   <option value="2">Med</option>
@@ -525,13 +538,18 @@ function Hero() {
         <span className="text-gradient">A pure-CSS palette</span> for cosmic web apps.
       </h1>
       <p className="lede">
-        Starscape {PREVIEW_VERSION} ships tokens, base type, two backgrounds (parchment + animated starfield),
-        and a generous component set. No Tailwind, no shadcn — just CSS and a thin React layer
+        Starscape UI is the design system under every Starscape app: tokens, type, parchment by day,
+        a live starfield by night, and every component on this page. Pure CSS, with a thin React layer
         for theming and Sonner toasts.
       </p>
       <div className="demo-row">
-        <button data-variant="cta">Get started</button>
-        <button data-variant="ghost" onClick={() => setWelcome(true)}>Read the docs</button>
+        <button
+          data-variant="cta"
+          onClick={() => document.getElementById('lane-index')?.scrollIntoView({ block: 'start' })}
+        >
+          Browse the components
+        </button>
+        <button data-variant="ghost" onClick={() => setWelcome(true)}>How to install</button>
         <button data-variant="command">$ pnpm add @starlove/ui</button>
       </div>
       <WelcomeDialog
@@ -692,7 +710,7 @@ function FormFieldsLane() {
 
         <div className="form-row">
           <label htmlFor="demo-region">Region</label>
-          <select id="demo-region" className="select-chevron-field" defaultValue="us-east">
+          <select id="demo-region" defaultValue="us-east">
             <option value="us-east">US East (Virginia)</option>
             <option value="us-west">US West (Oregon)</option>
             <option value="eu-west">EU West (Dublin)</option>
@@ -1348,7 +1366,7 @@ function OverlaysLane() {
           </div>
           <div className="form-row">
             <label htmlFor="d-vis">Visibility</label>
-            <select id="d-vis" className="select-chevron-field" defaultValue="org">
+            <select id="d-vis" defaultValue="org">
               <option value="org">Organization</option>
               <option value="public">Public</option>
               <option value="private">Just me</option>
@@ -2222,7 +2240,7 @@ function PopoverLane() {
               </label>
               <label className="control-label">
                 Sort
-                <select className="select-chevron-field" defaultValue="recent">
+                <select defaultValue="recent">
                   <option value="recent">Most recent</option>
                   <option value="name">Name</option>
                 </select>

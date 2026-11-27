@@ -21,7 +21,7 @@ import { Button, Card, Modal } from '@starlove/ui-react';
 |---|---|
 | Core | `Button` `Card` `Badge` `Tabs`/`Tab` `Modal` |
 | Forms | `Input` `Textarea` `Select` `Label` `FormRow` `FormHelp` `FormError` `SearchInput` `Switch` `Checkbox` `Radio` `Slider` `NumberField` `Rating` `TagInput` |
-| Presentational | `Avatar`/`AvatarStack` `Divider` `Kbd` `Skeleton` `Progress` `Spinner` `List` `DescriptionList` `ControlRow` `Alert` `EmptyState` `CodeBlock` |
+| Presentational | `Avatar`/`AvatarStack` `Divider` `HelpLink` `Kbd` `Skeleton` `Progress` `Spinner` `List` `DescriptionList` `ControlRow` `Alert` `EmptyState` `CodeBlock` |
 | Structural | `Breadcrumb` `Pagination` `Table` `Topbar`(+`Brand`/`Nav`/`Spacer`) `Lane`/`LaneGrid` `MediaCard` `Gallery` `Segmented` `Stepper` `ActionCard`(+`Copy`/`Label`/`Title`/`Text`/`Toggle`/`Panel`/`Link`) `Panel`(+`Head`/`Section`/`Links`/`Link`/`Rows`/`Row`) `Pill` `Sky` `StarChart` `StarChartLegend` |
 | Preferences | `ThemeToggle` (the sun/moon button, for the playful apps) `ThemeSwitch` (Night/Day, for the professional surfaces) |
 | Overlays | `NavDialog`/`NavDialogTrigger` (the phone menu) `Drawer` `Flyout`(+`Item`/`Separator`/`SectionLabel`) `Popover` `ContextMenu`(+`Item`/`Separator`) `Accordion`/`AccordionGroup` |
@@ -30,6 +30,15 @@ import { Button, Card, Modal } from '@starlove/ui-react';
 
 Each component pairs with its CSS file — import the whole library
 (`@starlove/ui`) or cherry-pick (`…/components/button`).
+
+## Controls at their default
+
+Nothing here needs a prop or class to look right (reference: `docs/components/controls.md` in the repo; demo lane "Controls at their default").
+
+- `<Select>` renders a plain `<select>`: one chevron, no opt-in. Where the browser allows (Chrome 135+, Safari 27+) its open list is a menu; an `<option>` may hold a pill (`<option value="high"><span className="priority-pill" data-variant="high">High</span></option>`), and the closed field shows the chosen option's text.
+- `<Button variant="icon" aria-label="Remove label">` is the one round button; the bare `<Button>` and every other variant keep the app's control radius.
+- `ContextMenuItem` and `FlyoutItem` are the shared list items. Mark the current row with `aria-current` and it wears the always-on arc ring; put a `priority-pill` or `type-pill` inside a row and the menu shows the card's pills, 4.5:1 or more in both themes.
+- `<Toaster />` (from `@starlove/ui-react/toaster`, with `@starlove/ui/components/sonner`) shows a small round close button inside each toast's right edge that closes it.
 
 ## Hooks & utilities
 
@@ -254,3 +263,59 @@ const data = prepareChartData({ stars, families, figures });   // your records; 
   keep the tooltip clear of a sticky header.
 - `useStarCharts(ref, options?)` enhances charts in markup your server or build
   already rendered. Your detail card stays yours: drive it from `onSelect`.
+
+## Help link
+
+`<HelpLink href tip placement? />`: a small circled "?" beside a label. `tip` is
+one short sentence: it is the tooltip and the accessible name (`"<tip> (opens
+the docs in a new tab)"`), and `href` is the docs page, anchor included. It is
+a plain link that opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), so
+an app keeps what is on screen; there is no JavaScript. `placement` is
+`top|bottom|left|right`; mount `useTooltipPlacement()` near the root to flip it
+near an edge. `forwardRef`, `className` and any anchor prop pass through, and
+`href` is an https:// address or a root-relative path (anything else renders nothing and warns); `target`, `rel`, the accessible name, the tooltip and the content are fixed.
+
+```tsx
+import '@starlove/ui/components/help-link';
+import '@starlove/ui/components/tooltip';
+import { HelpLink } from '@starlove/ui-react';
+
+<label>
+  Remote agents<HelpLink
+    href="https://docs.starscape.app/orbit/agents/#from-another-computer"
+    tip="Connect an agent that runs on another computer"
+  />
+</label>
+```
+
+Put it straight after the label's text (JSX keeps a space typed before it).
+A tooltip centres on its link and does not shift to stay inside the screen, so
+near a phone's edge use `placement="right"` or `"left"`.
+
+## Feedback link
+
+`<FeedbackLink app version? label? placement? />`: the one "send feedback" button
+every Starscape app carries, a speech bubble with an exclamation mark. It is a
+plain link to the feedback form at starscape.app that opens in a new tab
+(`target="_blank"`, `rel="noopener noreferrer"`), so an app keeps what is on screen; there
+is no JavaScript. The accessible name is "Send feedback" and the tooltip
+"Report a problem or share an idea". `app` is one of `orbit`, `nebula`,
+`account`, `suite`, `pulse` or `starscape-app` (the `FeedbackApp` type), and
+`version` the app's release name such as `2.0.0`, left out in development; the
+address carries those two and nothing else; an app not on the list throws, a
+version that is not plain is left out. `label` shows the word "Feedback" beside the bubble (a menu, a footer).
+`placement` is `top|bottom|left|right`; mount `useTooltipPlacement()` near the
+root to flip it near an edge. `forwardRef`, `className` and any anchor prop pass
+through; `href` cannot be set.
+
+```tsx
+import '@starlove/ui/components/feedback-link';
+import '@starlove/ui/components/tooltip';
+import { FeedbackLink } from '@starlove/ui-react';
+
+<FeedbackLink app="orbit" version={__APP_VERSION__} />        {/* the bubble alone */}
+<FeedbackLink app="orbit" version={__APP_VERSION__} label />  {/* with the word */}
+```
+
+A tooltip centres on its link and does not shift to stay inside the screen, so
+near a phone's edge use `placement="left"` or `"right"`.

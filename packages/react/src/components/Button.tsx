@@ -6,6 +6,9 @@ import * as React from 'react';
  * `data-variant` attribute form (the React-friendly form the CSS exposes) for
  * the rest.
  *
+ * `icon` is the one round button: a circle holding a glyph (close, remove, detach). Give it an
+ * `aria-label`; the bare button, and every other variant, keeps the app's control radius.
+ *
  * Pair with `import '@starlove/ui/components/button';`.
  */
 export type ButtonVariant =
@@ -15,7 +18,8 @@ export type ButtonVariant =
   | 'translucent'
   | 'cta'
   | 'command'
-  | 'plus';
+  | 'plus'
+  | 'icon';
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {

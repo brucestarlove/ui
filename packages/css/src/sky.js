@@ -53,7 +53,8 @@
  *   - colours from --sky-* properties on the container, which
  *     components/sky.css maps onto the tokens (biz's colours are the fallbacks);
  *   - `start: 0` opens on point stars (starscape.app's shutter);
- *   - the wordmark's font from the slot's CSS or `wordmark.font`, fitted inside
+ *   - the wordmark's font from the slot's CSS or `wordmark.font` (the Starscape
+ *     layer's is Hubot Sans Expanded), fitted by its drawn ink (biz's fitInk) and kept inside
  *     the slot whatever the font's proportions, with biz's WebKit faux stretch
  *     (`wordmark.fauxStretch`) where canvas can't stretch type;
  *   - state on attributes: the container gets data-drawn once it has drawn, the
@@ -86,12 +87,13 @@ const COLOURS = {
   '--sky-night-scrim': [8, 12, 26, 0.74],
   '--sky-night-ink': [168, 192, 255, 1],
   '--sky-night-outline': [92, 196, 236, 0.9],
-  // Day: the parchment scrim with its two earth stains, ink for the grid, reticle and letters.
+  // Day: the parchment scrim with its two earth stains, ink for the grid and
+  // reticle, and the letters' outline: the star mark's cyan at its own depth.
   '--sky-day-scrim': [245, 236, 214, 1],
   '--sky-day-stain-1': [79, 112, 72, 0.16],
   '--sky-day-stain-2': [184, 137, 61, 0.18],
   '--sky-day-ink': [29, 37, 40, 1],
-  '--sky-day-outline': [29, 37, 40, 0.92],
+  '--sky-day-outline': [32, 140, 192, 0.95],
 };
 const STRETCHES = [[50, 'ultra-condensed'], [62.5, 'extra-condensed'], [75, 'condensed'], [87.5, 'semi-condensed'], [100, 'normal'], [112.5, 'semi-expanded'], [125, 'expanded'], [150, 'extra-expanded'], [200, 'ultra-expanded']];
 
@@ -231,6 +233,8 @@ export class Sky {
     this.pxPerDeg = 1;
     this.minStep = 0.1; // degrees of new trail worth drawing: about a pixel at the rim
     this.pole = null;
+    this.probe = null; // where fitInk reads a line's ink, made when first needed
+    this.fitted = null; // the last layout's lines, kept while the slot and the face stay
     this.dead = false;
     this.queued = false;
     // A sky that opens (or rests) at 0° shows its stars as points.
@@ -598,11 +602,15 @@ export class Sky {
   }
 
   /**
-   * The wordmark lines, each fitted to the slot's width and centred in its
-   * height, then all shrunk together if that would make them taller than the
-   * slot (a font wider or narrower than the slot's proportions). CSS sizes the
-   * slot from the same proportions (components/sky.css), so the page never
-   * shifts when the letters arrive.
+   * The wordmark lines, each fitted to the slot's width by its drawn ink, then
+   * all set at the widest line's size (one letter height, as the slot's text
+   * has), then all shrunk together if that would make them
+   * taller than the slot (a font wider or narrower than the slot's
+   * proportions), each centred by its measured ink. CSS sizes the slot from
+   * the same proportions (components/sky.css), so the page never shifts when
+   * the letters arrive. The fit reads pixels, so it is kept while the slot and
+   * the face stay as they are: the scrim's fade-in, which repaints every frame,
+   * and a theme change reuse the same lines (starscape.biz's review, S1).
    */
   layoutWordmark(ctx) {
     const wm = this.o.wordmark;
@@ -613,6 +621,9 @@ export class Sky {
     if (!slot.width)
       return null;
     const { family, weight, stretch } = this.wordmarkFace();
+    const key = [slot.left - c.left, slot.top - c.top, slot.width, slot.height, family, weight, stretch, wm.fauxStretch, this.dpr].join('|');
+    if (this.fitted?.key === key)
+      return this.fitted.lines;
     const wantStretch = stretch !== 100;
     const keyword = stretchKeyword(stretch);
     const native = wantStretch && canvasStretchWorks(ctx, family, keyword);
@@ -629,18 +640,33 @@ export class Sky {
       const m = ctx.measureText(text);
       const ink = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * fauxScale;
       const size = (M * slot.width) / ink;
-      out.push({
+      const line = {
         text, size, family, weight, keyword, native, fauxScale,
         left: m.actualBoundingBoxLeft * (size / M) * fauxScale,
         ascent: m.actualBoundingBoxAscent * (size / M),
         descent: m.actualBoundingBoxDescent * (size / M),
+        width: slot.width,
         x: 0, y: 0,
-      });
+      };
+      this.fitInk(line, slot.width);
+      out.push(line);
     }
     ctx.restore();
+    // Every line at one size, the widest line's, so STAR over SCAPE keeps one
+    // letter height, as the text does; each line is centred by its ink
+    // (starscape.biz, round 16: Bruce compares the canvas with the slot's text).
+    const one = Math.min(...out.map((l) => l.size));
+    for (const l of out) {
+      const r = one / l.size;
+      l.size = one;
+      l.left *= r;
+      l.ascent *= r;
+      l.descent *= r;
+      l.width *= r;
+    }
     let gap = out.length > 1 ? out[0].size * 0.075 : 0;
     let total = out.reduce((a, l) => a + l.ascent + l.descent, 0) + gap * (out.length - 1);
-    // Never taller than the slot: shrink every line by the same factor and centre them.
+    // Never taller than the slot: shrink every line by the same factor.
     const k = total > slot.height ? slot.height / total : 1;
     if (k < 1) {
       for (const l of out) {
@@ -648,18 +674,141 @@ export class Sky {
         l.left *= k;
         l.ascent *= k;
         l.descent *= k;
+        l.width *= k;
       }
       gap *= k;
       total *= k;
     }
     let y = slot.top - c.top + (slot.height - total) / 2;
-    const inset = (slot.width * (1 - k)) / 2;
     for (const l of out) {
-      l.x = slot.left - c.left + inset + l.left;
+      l.x = slot.left - c.left + (slot.width - l.width) / 2 + l.left;
       l.y = y + l.ascent;
       y += l.ascent + l.descent + gap;
     }
+    this.fitted = { key, lines: out };
     return out;
+  }
+
+  /**
+   * Fit a line to the width by its drawn ink (starscape.biz's fitInk). Text
+   * metrics alone leave the letters a few pixels off the slot's edges: canvas
+   * measureText in Chromium and WebKit's Skia ports rounds each glyph's bounds
+   * out (to whole pixels up to 256px, to 1/64 of an em above it), and some
+   * engines draw with rounded advances, so the metrics and the drawing
+   * disagree; with a display face that put the letters 3 to 6px off centre, and biz's
+   * test failed in WebKit without this. Twice: draw the line on a scratch
+   * canvas, read its edges from the pixels, and scale it to fill the width.
+   * Wherever the pixels can't be trusted, the metrics' fit stands.
+   */
+  fitInk(l, width) {
+    try {
+      for (let pass = 0; pass < 2; pass++) {
+        const e = this.inkEdges(l);
+        if (!e)
+          return;
+        const k = pass === 0 ? width / (e.left + e.right) : 1;
+        l.size *= k;
+        l.left = e.left * k;
+        l.ascent = e.ascent * k;
+        l.descent = e.descent * k;
+        l.width = (e.left + e.right) * k;
+      }
+    }
+    catch {
+      // A read that throws (memory, a canvas size limit): keep the fit so far.
+    }
+    finally {
+      // Give the scratch canvas's memory back until the next layout.
+      if (this.probe)
+        this.probe.width = this.probe.height = 0;
+    }
+  }
+
+  /**
+   * Where a line's ink falls, in CSS pixels from its pen, read from its pixels
+   * to a fraction of one; or null, to keep the metrics' fit. Only four thin
+   * strips across the edges the metrics predict are read, so a fit costs a few
+   * milliseconds even on a 4K screen. Ink at a strip's outer side, a strip with
+   * none, an edge far from the metrics' or a read that throws all mean the
+   * pixels can't be trusted: some browsers add noise to every read, against
+   * fingerprinting.
+   */
+  inkEdges(l) {
+    // How far the ink may stray from the metrics: 6% of the em. A wide display
+    // face drawn on whole pixels (Chromium here, WebKit's software canvas) lands
+    // up to about 4.5% of an em from where measureText puts it (Hubot Sans
+    // Expanded, measured 2026-11-22); at 4% the fit was refused in WebKit, and
+    // in Chromium for the second pass of SCAPE, leaving the letters 1.5 to 3px
+    // off centre.
+    const m = Math.max(3, Math.ceil(l.size * 0.06));
+    const pad = m + 2;
+    const W = Math.ceil(l.width + 2 * pad);
+    const H = Math.ceil(l.ascent + l.descent + 2 * pad);
+    if (!(W > 0 && H > 0 && W * H <= 16e6))
+      return null;
+    // One scratch canvas per sky, made the first time and reused.
+    const probe = (this.probe ??= document.createElement('canvas'));
+    probe.width = W;
+    probe.height = H;
+    const ctx = probe.getContext('2d', { willReadFrequently: true });
+    if (!ctx)
+      return null;
+    const px = pad + l.left;
+    const py = pad + l.ascent;
+    this.textAt(ctx, { ...l, x: px, y: py }, 'fill');
+    // Where the metrics put the ink's edges on the probe.
+    const L = Math.round(pad), R = Math.round(pad + l.width);
+    const T = Math.round(pad), B = Math.round(pad + l.ascent + l.descent);
+    const n = 2 * m + 1;
+    // The most ink in each column of a vertical strip, or each row of a
+    // horizontal one. Below 8 of 255 is the anti-aliasing's faintest fringe.
+    const coverage = (x, y, w, h, byColumn) => {
+      const d = ctx.getImageData(x, y, w, h).data;
+      const out = new Array(byColumn ? w : h).fill(0);
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          const a = d[(j * w + i) * 4 + 3];
+          const k = byColumn ? i : j;
+          if (a >= 8 && a > out[k])
+            out[k] = a;
+        }
+      }
+      return out;
+    };
+    // The first index holding ink, scanning from the strip's outer side; -1 if
+    // the ink reaches that side (it runs on past the strip) or the strip has none.
+    const edge = (c) => {
+      const i = c.findIndex((a) => a > 0);
+      return i > 0 ? i : -1;
+    };
+    const left = coverage(L - m, 0, n, H, true);
+    const right = coverage(R - m, 0, n, H, true).reverse();
+    const top = coverage(0, T - m, W, n, false);
+    const bottom = coverage(0, B - m, W, n, false).reverse();
+    const il = edge(left), ir = edge(right), it = edge(top), ib = edge(bottom);
+    if (il < 0 || ir < 0 || it < 0 || ib < 0)
+      return null;
+    // A column a third covered puts the edge a third of a pixel in.
+    const x0 = L - m + il + 1 - left[il] / 255;
+    const x1 = R + m - ir + right[ir] / 255;
+    const y0 = T - m + it + 1 - top[it] / 255;
+    const y1 = B + m - ib + bottom[ib] / 255;
+    const e = { left: px - x0, right: x1 - px, ascent: py - y0, descent: y1 - py };
+    // Each edge within the strip's reach of the metrics', and the width and
+    // height likewise (twice that), so a stray mark at a strip's inner side
+    // can't carry the fit further than the metrics' own error. (This was the
+    // metrics' rounding alone, 1/64 em and a pixel and a half: tighter than
+    // whole-pixel advances and glyph bounds, so the pixels were refused.)
+    const t = m;
+    const tx = m;
+    const near = (a, b, tol) => Math.abs(a - b) <= tol;
+    if (!near(e.left, l.left, tx) || !near(e.right, l.width - l.left, tx) ||
+        !near(e.ascent, l.ascent, t) || !near(e.descent, l.descent, t))
+      return null;
+    if (!near(e.left + e.right, l.width, Math.max(4, 0.02 * l.width, 2 * tx)) ||
+        !near(e.ascent + e.descent, l.ascent + l.descent, Math.max(4, 0.02 * (l.ascent + l.descent), 2 * t)))
+      return null;
+    return e;
   }
 
   textAt(ctx, l, mode) {
@@ -748,7 +897,7 @@ export class Sky {
       ctx.restore();
     }
 
-    // 3. Letter outlines: the star mark's cyan by night, ink by day.
+    // 3. Letter outlines: the star mark's cyan, lit for the night and at its own depth by day.
     if (lines) {
       ctx.save();
       ctx.globalAlpha = this.scrimIn;
@@ -802,6 +951,8 @@ export class Sky {
     this.spin.cancel();
     this.trails.remove();
     this.front.remove();
+    this.probe = null;
+    this.fitted = null;
     this.host.removeAttribute('data-drawn');
     this.o.wordmark?.slot.removeAttribute('data-cut');
   }

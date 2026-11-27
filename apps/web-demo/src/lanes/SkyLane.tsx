@@ -1,5 +1,6 @@
 // The long-exposure sky (@starlove/ui/sky): starscape.biz's hero, its name
-// cut out of the scrim as windows onto the trails, and its full turn, one
+// cut out of the scrim as windows onto the trails (in Hubot Sans Expanded, the
+// Starscape layer's wordmark face, from the kitchen-sink import), and its full turn, one
 // sidereal day completing as it arrives, always night. Each sits in a box
 // here; on a page the hero fills the first screen and the full turn closes it.
 import { useRef, useState } from 'react';
@@ -63,7 +64,7 @@ export function SkyLane() {
     <section className="lane lane-span-2" id="sky">
       <header className="lane-head">
         <h3 className="lane-title">Sky · long exposure</h3>
-        <span className="lane-subtitle">the hero · the full turn · canvas, CSS without JavaScript</span>
+        <span className="lane-subtitle">the hero, its name in Hubot Sans Expanded · the full turn · canvas, CSS without JavaScript</span>
       </header>
       <div className="lane-body sky-lane">
         <div className="sky-lane-controls" role="group" aria-label="The hero opens at">

@@ -1,0 +1,22 @@
+{
+  // ui.starscape.app on Cloudflare Workers static assets (2026-10-25, starscape.app's slice M3):
+  // the web demo Vercel built from GitHub brucestarlove/ui at c0f7e54 (v3.4.0), byte for byte.
+  // `pnpm run deploy:cloudflare` builds it (build:demo) and deploys; never a bare `wrangler
+  // deploy`, which ships whatever apps/web-demo/dist holds.
+  "name": "ui",
+  // The date of the workerd that wrangler 4.151.3 installs (1.20261019.1), as its siblings'.
+  "compatibility_date": "2026-10-19",
+  // One address; preview URLs stay on for checks.
+  "workers_dev": false,
+  "preview_urls": true,
+  // The custom domain replaced the CNAME to Vercel; Cloudflare made its own DNS record for
+  // it, which nobody edits by hand.
+  "routes": [{ "pattern": "ui.starscape.app", "custom_domain": true }],
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "./apps/web-demo/dist",
+    // A single-page app: every unknown path gets index.html, as vercel.json's catch-all rewrite did.
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  }
+}

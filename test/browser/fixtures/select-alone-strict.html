@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Select alone · ss-ui tests</title>
+  <!-- Only the component, as an app with its own design imports it (starscape.biz, starscape.app):
+       no tokens and no base. The page names its own palette (select-alone-page.css), never the
+       library's select or list tokens, so the select's own fallbacks draw it. -->
+  <link rel="stylesheet" href="/packages/css/src/components/input.css">
+  <link rel="stylesheet" href="select-alone-page.css">
+</head>
+<body>
+  <main>
+    <h1>Book a call</h1>
+    <form class="alone-form" action="#">
+      <label for="topic">Topic</label>
+      <select id="topic" name="topic">
+        <option>A new site</option>
+        <option selected>A redesign of the site we have</option>
+        <option>Something else</option>
+      </select>
+      <label for="name">Name</label>
+      <input id="name" name="name" value="Ada">
+    </form>
+  </main>
+</body>
+</html>

@@ -3,6 +3,9 @@
  * mixed in a form without visual jitter.
  */
 
+/* The select's open list draws its options as the shared list items. */
+@import "./list-item.css";
+
 input,
 select,
 textarea {
@@ -52,62 +55,167 @@ textarea {
   resize: vertical;
 }
 
-/* Custom chevron for native <select>. The SVG below is a 2-line caret glyph
- * (functional UI affordance, not decoration — stays in this library by
- * design). Apply via .select-chevron-field. */
-select.select-chevron-field {
+/* ---------- Select ----------
+ * The select element itself carries the look: a select is right without a class to remember.
+ * A dropdown (no `multiple`, no `size` above 1) gets one chevron, inset by --select-chevron-pad-x
+ * from the edge, never flush against it; a list box (`multiple`, or `size` > 1) shows its rows and
+ * no chevron. Every select rule is at the element's own specificity, or zero through :where(), so an
+ * app's class still overrides it.
+ *
+ * The chevron is a 2-stroke caret (a functional affordance, not decoration) drawn with two
+ * gradients in --select-chevron-color, not an SVG image:
+ *   - a page whose CSP allows no data: images (Starscape's identity pages: img-src 'self') blocks
+ *     a data: SVG, and the select is left with no arrow at all;
+ *   - the colour follows the theme through a token, so dark needs no second copy of the glyph.
+ * The select takes the input's own chrome in both themes (fill, edge, radius), so a select beside
+ * an input matches it. Forced colours drop gradient images: there the system's arrow comes back.
+ *
+ * Where the browser lets CSS style the open list (`appearance: base-select`: Chrome 135+, Safari
+ * 27+), the list opens on the menus' surface with the shared list-item rows (components/list-item):
+ * a hover tint, the check column, and the chosen option wearing the sweeping ring. Firefox keeps its
+ * own list and the closed look. */
+:where(select) {
+  --select-chevron-color: var(--lede-color, currentColor);
+  --select-chevron-stroke: 1.5px;
+}
+
+select:where(:not([multiple], [size]:not([size="0"], [size="1"]))) {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  padding-inline-end: calc(var(--select-chevron-pad-x) * 2 + var(--select-chevron-size));
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  padding-inline-end: calc(var(--select-chevron-pad-x, 0.55rem) * 2 + var(--select-chevron-size, 12px));
+  background-image:
+    linear-gradient(45deg,
+      transparent calc(50% - var(--select-chevron-stroke) / 2),
+      var(--select-chevron-color) calc(50% - var(--select-chevron-stroke) / 2) calc(50% + var(--select-chevron-stroke) / 2),
+      transparent calc(50% + var(--select-chevron-stroke) / 2)),
+    linear-gradient(135deg,
+      transparent calc(50% - var(--select-chevron-stroke) / 2),
+      var(--select-chevron-color) calc(50% - var(--select-chevron-stroke) / 2) calc(50% + var(--select-chevron-stroke) / 2),
+      transparent calc(50% + var(--select-chevron-stroke) / 2));
   background-repeat: no-repeat;
-  background-position: right var(--select-chevron-pad-x) center;
-  background-size: var(--select-chevron-size) var(--select-chevron-size);
+  background-size: calc(var(--select-chevron-size, 12px) / 2) calc(var(--select-chevron-size, 12px) / 2);
+  background-position:
+    right calc(var(--select-chevron-pad-x, 0.55rem) + var(--select-chevron-size, 12px) / 2) center,
+    right var(--select-chevron-pad-x, 0.55rem) center;
+  cursor: var(--sl-cursor-link, pointer);
 }
 
-[dir="rtl"] select.select-chevron-field {
-  background-position: left var(--select-chevron-pad-x) center;
+/* Right to left, the chevron sits at the left edge (background-position has no logical keywords). */
+select:where(:not([multiple], [size]:not([size="0"], [size="1"]))):where(:dir(rtl)) {
+  background-position:
+    left var(--select-chevron-pad-x, 0.55rem) center,
+    left calc(var(--select-chevron-pad-x, 0.55rem) + var(--select-chevron-size, 12px) / 2) center;
 }
 
-select.select-chevron-field::-ms-expand {
+select:hover {
+  --select-chevron-color: var(--ink);
+}
+
+select::-ms-expand {
   display: none;
 }
 
-/* Dark mode — starscape navy fill on selects + brighter chevron stroke. */
-[data-theme="dark"] select {
-  color: #e8efff;
-  background: linear-gradient(180deg, rgba(26, 43, 80, 0.85), rgba(15, 25, 50, 0.9));
-  border-color: rgba(var(--starlight-rgb), 0.25);
-}
-
-[data-theme="dark"] select.select-chevron-field {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8c0ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right var(--select-chevron-pad-x) center;
-  background-size: var(--select-chevron-size) var(--select-chevron-size);
-}
-
-[data-theme="dark"] option {
-  background: #16213e;
-  color: #e8efff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) select {
-    color: #e8efff;
-    background: linear-gradient(180deg, rgba(26, 43, 80, 0.85), rgba(15, 25, 50, 0.9));
-    border-color: rgba(var(--starlight-rgb), 0.25);
+/* The open list where CSS can style it. The closed field keeps the look above; its chevron moves to
+ * ::picker-icon (the browser's own slot for it, which turns when the list opens) and the background
+ * strokes go, so there is one chevron. */
+@supports (appearance: base-select) {
+  select:where(:not([multiple], [size]:not([size="0"], [size="1"]))),
+  ::picker(select) {
+    appearance: base-select;
   }
-  :root:not([data-theme="light"]) select.select-chevron-field {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8c0ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+
+  select:where(:not([multiple], [size]:not([size="0"], [size="1"]))) {
+    /* The chevron is placed against this box (below), not in the select's flex flow: an app's
+     * `display: block` on its selects (a common form reset) can't drop it onto a line of its own.
+     * The end padding stays the closed field's (room for the chevron), so the text stops before it. */
+    position: relative;
+    background-image: none;
+    /* base-select makes the select a flex box that inherits the page's line-height (an input's
+     * text keeps `normal`): `normal` keeps it the height of the input beside it. */
+    align-items: center;
+    line-height: normal;
+    /* Under base-select the select inherits the weight of what it sits in: inside a bold label
+     * (`<label>Month <select>`) it read 600. An input's is 400, and the select matches it. */
+    font-weight: normal;
+  }
+
+  select:where(:not([multiple], [size]:not([size="0"], [size="1"])))::picker-icon {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--select-chevron-pad-x, 0.55rem);   /* mirrors right to left */
+    inset-block: 0;
+    margin-block: auto;                              /* centred on the field's height */
+    inline-size: var(--select-chevron-size, 12px);
+    block-size: var(--select-chevron-size, 12px);
+    padding-inline-start: 0;
+    background-image:
+      linear-gradient(45deg,
+      transparent calc(50% - var(--select-chevron-stroke) / 2),
+      var(--select-chevron-color) calc(50% - var(--select-chevron-stroke) / 2) calc(50% + var(--select-chevron-stroke) / 2),
+      transparent calc(50% + var(--select-chevron-stroke) / 2)),
+    linear-gradient(135deg,
+      transparent calc(50% - var(--select-chevron-stroke) / 2),
+      var(--select-chevron-color) calc(50% - var(--select-chevron-stroke) / 2) calc(50% + var(--select-chevron-stroke) / 2),
+      transparent calc(50% + var(--select-chevron-stroke) / 2));
     background-repeat: no-repeat;
-    background-position: right var(--select-chevron-pad-x) center;
-    background-size: var(--select-chevron-size) var(--select-chevron-size);
+    background-size: calc(var(--select-chevron-size, 12px) / 2) calc(var(--select-chevron-size, 12px) / 2);
+    background-position: left center, right center;
+    color: var(--select-chevron-color);
+    transition: rotate 160ms ease;
   }
-  :root:not([data-theme="light"]) option {
+
+  select:where(:not([multiple], [size]:not([size="0"], [size="1"]))):open::picker-icon {
+    rotate: 180deg;
+  }
+
+  /* The list surface: the menus' (components/context-menu, flyout) edge, radius, shadow and
+   * padding, on --surface-list, which is opaque because the list opens over the page's own text. */
+  ::picker(select) {
+    line-height: 1.45;   /* the page's (base/typography), which the select itself gave up above */
+    margin-block: 0.3rem;
+    padding: 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-list, var(--paper, Canvas));
+    color: var(--ink);
+    box-shadow: var(--flyout-shadow, 0 12px 36px rgba(12, 18, 26, 0.14));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) select::picker-icon {
+    transition: none;
+  }
+}
+
+[data-motion="reduce"] select::picker-icon,
+[data-shot] select::picker-icon {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  select:where(:not([multiple], [size]:not([size="0"], [size="1"]))) {
+    appearance: auto;
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+    padding-inline-end: var(--select-chevron-pad-x, 0.55rem);
+    background-image: none;
+  }
+}
+
+/* Dark mode, where the browser draws the option list itself (no base-select): it gets the navy. */
+@supports not (appearance: base-select) {
+  [data-theme="dark"] option {
     background: #16213e;
     color: #e8efff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) option {
+      background: #16213e;
+      color: #e8efff;
+    }
   }
 }
 

@@ -130,7 +130,7 @@
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--subtle-bg);
-  color: var(--muted);
+  color: var(--lede-color, var(--muted));
   font-size: 0.66rem;
   font-weight: 800;
   line-height: 1;
@@ -139,24 +139,33 @@
   vertical-align: middle;
 }
 
-.type-pill[data-variant="epic"]    { background: rgba(var(--purple-rgb), 0.12); border-color: rgba(var(--purple-rgb), 0.28); color: #6b3ea1; }
-.type-pill[data-variant="feature"] { background: rgba(var(--accent-rgb), 0.12); border-color: rgba(var(--accent-rgb), 0.28); color: var(--teal-deep); }
-.type-pill[data-variant="task"]    { background: rgba(var(--blue-rgb), 0.10);   border-color: rgba(var(--blue-rgb), 0.24);   color: #1e4a66; }
-.type-pill[data-variant="bug"]     { background: rgba(var(--red-rgb), 0.10);    border-color: rgba(var(--red-rgb), 0.28);    color: #8a2d24; }
-.type-pill[data-variant="done"]    { background: rgba(var(--green-rgb), 0.12);       border-color: rgba(var(--green-rgb), 0.28);        color: #16703a; }
+/* A categorical type takes its hue's text at the theme's pill-ink lightness (--pill-ink-lightness,
+ * shared with the priority pills and the card's type pills), so every type reads 4.5:1 or more on
+ * a card and in a menu, at rest and under the pointer. Only the library's own types: an app's own
+ * variant has no --pill-hue, so its colour would not resolve and would read as its parent's ink. It
+ * keeps the pill's base colour (--lede-color), or whatever the app gives it. */
+.type-pill:is([data-variant="epic"], [data-variant="feature"], [data-variant="task"], [data-variant="bug"], [data-variant="done"]) {
+  color: oklch(from rgb(var(--pill-hue)) var(--pill-ink-lightness, 0.45) c h);
+}
 
-[data-theme="dark"] .type-pill[data-variant="epic"]    { background: rgba(var(--violet-rgb), 0.16);  border-color: rgba(var(--violet-rgb), 0.32);  color: #d8b4fe; }
-[data-theme="dark"] .type-pill[data-variant="feature"] { background: rgba(var(--starlight-rgb), 0.12); border-color: rgba(var(--starlight-rgb), 0.28); color: #d2deff; }
-[data-theme="dark"] .type-pill[data-variant="task"]    { background: rgba(var(--blue-rgb), 0.16);    border-color: rgba(var(--blue-rgb), 0.32);    color: #93c5fd; }
-[data-theme="dark"] .type-pill[data-variant="bug"]     { background: rgba(var(--coral-rgb), 0.16);   border-color: rgba(var(--coral-rgb), 0.32);   color: #fca5a5; }
-[data-theme="dark"] .type-pill[data-variant="done"]    { background: rgba(74, 222, 128, 0.14);       border-color: rgba(74, 222, 128, 0.3);         color: #86efac; }
+.type-pill[data-variant="epic"]    { background: rgba(var(--purple-rgb), 0.12); border-color: rgba(var(--purple-rgb), 0.28); --pill-hue: var(--purple-rgb); }
+.type-pill[data-variant="feature"] { background: rgba(var(--accent-rgb), 0.12); border-color: rgba(var(--accent-rgb), 0.28); --pill-hue: var(--accent-rgb); }
+.type-pill[data-variant="task"]    { background: rgba(var(--blue-rgb), 0.10);   border-color: rgba(var(--blue-rgb), 0.24);   --pill-hue: var(--blue-rgb); }
+.type-pill[data-variant="bug"]     { background: rgba(var(--red-rgb), 0.10);    border-color: rgba(var(--red-rgb), 0.28);    --pill-hue: var(--red-rgb); }
+.type-pill[data-variant="done"]    { background: rgba(var(--green-rgb), 0.12);       border-color: rgba(var(--green-rgb), 0.28);        --pill-hue: var(--green-rgb); }
+
+[data-theme="dark"] .type-pill[data-variant="epic"]    { background: rgba(var(--violet-rgb), 0.16);  border-color: rgba(var(--violet-rgb), 0.32);  --pill-hue: var(--violet-rgb); }
+[data-theme="dark"] .type-pill[data-variant="feature"] { background: rgba(var(--starlight-rgb), 0.12); border-color: rgba(var(--starlight-rgb), 0.28); --pill-hue: var(--starlight-rgb); }
+[data-theme="dark"] .type-pill[data-variant="task"]    { background: rgba(var(--blue-rgb), 0.16);    border-color: rgba(var(--blue-rgb), 0.32);    --pill-hue: 96, 165, 250; }
+[data-theme="dark"] .type-pill[data-variant="bug"]     { background: rgba(var(--coral-rgb), 0.16);   border-color: rgba(var(--coral-rgb), 0.32);   --pill-hue: var(--coral-rgb); }
+[data-theme="dark"] .type-pill[data-variant="done"]    { background: rgba(74, 222, 128, 0.14);       border-color: rgba(74, 222, 128, 0.3);         --pill-hue: 74, 222, 128; }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .type-pill[data-variant="epic"]    { background: rgba(var(--violet-rgb), 0.16);  border-color: rgba(var(--violet-rgb), 0.32);  color: #d8b4fe; }
-  :root:not([data-theme="light"]) .type-pill[data-variant="feature"] { background: rgba(var(--starlight-rgb), 0.12); border-color: rgba(var(--starlight-rgb), 0.28); color: #d2deff; }
-  :root:not([data-theme="light"]) .type-pill[data-variant="task"]    { background: rgba(var(--blue-rgb), 0.16);    border-color: rgba(var(--blue-rgb), 0.32);    color: #93c5fd; }
-  :root:not([data-theme="light"]) .type-pill[data-variant="bug"]     { background: rgba(var(--coral-rgb), 0.16);   border-color: rgba(var(--coral-rgb), 0.32);   color: #fca5a5; }
-  :root:not([data-theme="light"]) .type-pill[data-variant="done"]    { background: rgba(74, 222, 128, 0.14);       border-color: rgba(74, 222, 128, 0.3);         color: #86efac; }
+  :root:not([data-theme="light"]) .type-pill[data-variant="epic"]    { background: rgba(var(--violet-rgb), 0.16);  border-color: rgba(var(--violet-rgb), 0.32);  --pill-hue: var(--violet-rgb); }
+  :root:not([data-theme="light"]) .type-pill[data-variant="feature"] { background: rgba(var(--starlight-rgb), 0.12); border-color: rgba(var(--starlight-rgb), 0.28); --pill-hue: var(--starlight-rgb); }
+  :root:not([data-theme="light"]) .type-pill[data-variant="task"]    { background: rgba(var(--blue-rgb), 0.16);    border-color: rgba(var(--blue-rgb), 0.32);    --pill-hue: 96, 165, 250; }
+  :root:not([data-theme="light"]) .type-pill[data-variant="bug"]     { background: rgba(var(--coral-rgb), 0.16);   border-color: rgba(var(--coral-rgb), 0.32);   --pill-hue: var(--coral-rgb); }
+  :root:not([data-theme="light"]) .type-pill[data-variant="done"]    { background: rgba(74, 222, 128, 0.14);       border-color: rgba(74, 222, 128, 0.3);         --pill-hue: 74, 222, 128; }
 }
 
 /* Interactive chip — a filter/toggle pill. Add data-interactive (or use a

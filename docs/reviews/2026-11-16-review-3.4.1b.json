@@ -1,0 +1,120 @@
+{
+ "verdict": "approve",
+ "earlier": [
+  {
+   "id": "S1",
+   "status": "fixed",
+   "evidence": "rel=\"noopener noreferrer\" in both wrappers (published dist index.js:2292, 2314), both stylesheets' comments, both READMEs, both docs pages, the fixture and the spec; no rel=\"noopener\" left except TESTS-TO-WRITE.md (T3) and unrelated action-card pills. Chromium probe with the page under Referrer-Policy: unsafe-url and the link carrying referrerpolicy=\"unsafe-url\": starscape.app and docs.starscape.app got Referer null, document.referrer empty, window.opener null."
+  },
+  {
+   "id": "S2",
+   "status": "fixed",
+   "evidence": "Published dist spreads ...rest first. renderToStaticMarkup on React 18.3.1 and 19.3.1, identical output: a hostile spread (href evil, target _self, rel opener, aria-label, data-tooltip, referrerPolicy unsafe-url), explicit undefineds, ref and className leave both links' href, target=_blank, rel=noopener noreferrer, aria-label and tooltip intact. Leftovers: children, dangerouslySetInnerHTML and aria-labelledby pass through (T6); only source-text tests (T2)."
+  },
+  {
+   "id": "S3",
+   "status": "fixed",
+   "evidence": "Chromium, 60 px star, point at 30%: with dir=rtl and with LTR the centre is on the point (dx 0, dy 0), three samples each, under no-preference and reduced motion, data-motion=reduce and data-shot; the breathing animation is on the img, not the box, so it doesn't fight the rule; sky.js reads the pole from getBoundingClientRect. Edge cases left: CSS-only direction and the sign-in template imported before the sky (T4)."
+  },
+  {
+   "id": "S4",
+   "status": "accepted",
+   "evidence": "Recorded in ss-ui-lanes/runs/README.md (F2 note: the account console copies the link with an inline SVG or uses the word variant) and in docs/reviews/2026-11-16-review-3.4.1.md."
+  },
+  {
+   "id": "S5",
+   "status": "fixed",
+   "evidence": "git grep: no --font-wordmark in src, tests (except the doesNotMatch guard), READMEs or docs outside docs/lanes; none in either unpacked tarball; none in tag v3.4.0, so nothing that worked with 3.4.0 is affected. sky.css:337 reads var(--font-sky-wordmark), defined at typography.css:27."
+  },
+  {
+   "id": "S6",
+   "status": "fixed",
+   "evidence": "CHANGELOG.md:46 notes every bare <select> by night, plus notes for the rename (47) and the rel (48)."
+  },
+  {
+   "id": "S7",
+   "status": "fixed",
+   "evidence": "feedback-link.js:15-19 says an unknown id throws and a bad version is left out, never thrown."
+  },
+  {
+   "id": "S8",
+   "status": "fixed",
+   "evidence": "sky.js:698 says 'with a display face'; no Slant in either tarball."
+  },
+  {
+   "id": "S9",
+   "status": "accepted",
+   "evidence": "Recorded as accepted (a build constant) in docs/reviews/2026-11-16-review-3.4.1.md; the code is unchanged."
+  },
+  {
+   "id": "S10",
+   "status": "fixed",
+   "evidence": "React 18.3.1 and 19.3.1: javascript:, JAVASCRIPT:, a leading-space javascript:, data: and //evil all render with no href; a newline-smuggled https:// stays an https URL (unparseable, inert). Side effects: legitimate addresses dropped and a broken element left behind (T1)."
+  }
+ ],
+ "findings": [
+  {
+   "id": "T1",
+   "severity": "minor",
+   "human_speed": true,
+   "file": "packages/react/src/components/HelpLink.tsx",
+   "line": 37,
+   "issue": "S10's guard drops every href that isn't a lower-case https:// address: a root-relative docs path ('/docs/orbit/#agents', which TESTS-TO-WRITE item 5 itself uses), http://localhost in development, HTTPS:// in capitals, an address with a leading space. Nothing warns, and no docs page says the href must be https. A dropped href leaves a broken element, not an accessible one. In Chromium the 24 px '?' still shows with a pointer cursor, but Tab skips it, it has no link role, the accessibility tree loses its name, and axe reports aria-prohibited-attr (serious) in both themes.",
+   "fix": "Accept root-relative paths too (/^(https:\\/\\/|\\/(?![\\/\\\\]))/i). When an href is refused, render null and console.warn in development, so the app shows no dead control. Document 'https:// or a root-relative path' in the React README and docs/components/help-link.md, and cover it with a render test (T2)."
+  },
+  {
+   "id": "T2",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/css/test/feedback-link.test.mjs",
+   "line": 155,
+   "issue": "The tests for S2, S3 and S10 only search the source text. On a scratch copy, with the full node suite run each time, 5 of 6 mutants survived: spreading ...rest a second time after the tooltip in either wrapper, a guard that also lets javascript: through, a guard that is always true, and the RTL rule moved under a media query that never matches. Only the conditional-rel mutant was caught. Round 1 also asked for a render test, a browser check that no Referer is sent and an RTL case in the sky spec; none exists.",
+   "fix": "Write TESTS-TO-WRITE items 5 and 14 as node:test renderToStaticMarkup tests against the built React package (hostile spread, undefineds, javascript:/relative/https hrefs), run under React 18 and 19; add a Referer check to feedback-link.spec.ts and a dir=rtl centre check to sky.spec.ts; prove each with one mutant."
+  },
+  {
+   "id": "T3",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/react/src/components/HelpLink.tsx",
+   "line": 21,
+   "issue": "Five places still say target, rel and aria-label 'can be overridden', which S2 made false: HelpLink.tsx:21-22 and FeedbackLink.tsx:28-29 (both ship as JSDoc in dist/index.d.ts), packages/react/README.md:267, docs/components/help-link.md:77, docs/components/feedback-link.md:87. TESTS-TO-WRITE.md:31 and :81 still specify rel=\"noopener\", that an explicit rel wins, and that a bad version throws; anyone writing those tests from that file would undo the fixes.",
+   "fix": "Say that className, ref and other anchor props pass through and that href, target, rel, the accessible name and the tooltip are fixed; update TESTS-TO-WRITE items 5 and 14 to the new behaviour."
+  },
+  {
+   "id": "T4",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/css/src/components/sky.css",
+   "line": 266,
+   "issue": ":dir(rtl) follows the dir attribute, not CSS direction: a page that sets direction: rtl in CSS (inset-inline-start flips, :dir doesn't match) puts the star 60 px off its point (measured). The new rule also ties with templates/auth.css's phone rule .auth > .sky-turn-star { transform: none } at specificity (0,2,0). An RTL sign-in page that imports auth before sky puts the star 28 px right and 28 px up of centre on a phone (measured; the documented order is fine).",
+   "fix": "Make the star's position direction-agnostic: inset-inline-start: calc(var(--sky-turn-star-x, 73%) - var(--sky-turn-star-size, clamp(56px, 5vw, 76px)) / 2) with transform: translateY(-50%), and drop the :dir rule. The box's inline size is the size exactly, so the horizontal centre stays exact, and auth's transform: none still wins in any order."
+  },
+  {
+   "id": "T5",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "test/browser/.tmp/aeva/.last-run.json",
+   "line": 1,
+   "issue": "33e7ff5 committed Aeva's browser-test output dir (SS_UI_TEST_OUTPUT): .last-run.json, three error-context.md files and three trace.zip files of the known sky failures, about 1.1 MB, with local paths (/home/aeva/projects/ss-ui-lanes/release-3.4.1/...). Not in either tarball; .gitignore covers test-results/ but not this dir.",
+   "fix": "git rm -r test/browser/.tmp and add test/browser/.tmp/ to .gitignore before the release branch reaches main."
+  },
+  {
+   "id": "T6",
+   "severity": "nit",
+   "human_speed": false,
+   "file": "packages/react/src/components/HelpLink.tsx",
+   "line": 34,
+   "issue": "Props the types omit still get through from JS or a spread object: HelpLink renders a caller's children (the probe rendered a nested <a href=\"https://evil.example\"> inside the help link) and dangerouslySetInnerHTML; FeedbackLink renders dangerouslySetInnerHTML when label is off. A caller's aria-labelledby passes through and replaces 'Send feedback' / the tip as the accessible name, though the S2 commit says the name can't be replaced. Neither changes where the link points.",
+   "fix": "Destructure children, dangerouslySetInnerHTML and aria-labelledby out of rest in both wrappers (or pin children={null} and aria-labelledby={undefined} after the spread)."
+  }
+ ],
+ "verified": [
+  "Tarball sha256 26f326fb... and f32380e8... match c87962c's message; css src and both READMEs byte-identical to review/ui-3.4.1b (diff -r); 142 and 11 files; no tests, traces, Slant or --font-wordmark in either; the only 'aeva' in them is pre-existing sample text in sidebar.css",
+  "pnpm test in review-3.4.1b: 217 of 217 passed; worktree still clean afterwards",
+  "renderToStaticMarkup of the published FeedbackLink and HelpLink under React 18.3.1 and 19.3.1 (npm, scratch): 31 cases, identical output on both; S2 pins hold for a hostile spread, undefineds, ref and className; S10 drops javascript:/data:/relative/http/uppercase/space-prefixed hrefs",
+  "Chromium probe on 127.0.0.1:4396 (stopped afterwards): Referer null and opener null for both links under Referrer-Policy unsafe-url and referrerpolicy=unsafe-url; star centre dx/dy 0 in LTR and dir=rtl under motion, reduced motion, data-motion and data-shot; -60 px with CSS-only direction; auth template on a 390 px phone centred except RTL with auth imported before sky (+28 px); a help link with no href is skipped by Tab, has no link role, gets axe aria-prohibited-attr (serious) in both themes, and keeps a pointer cursor",
+  "Mutation run on a git-archive copy (full node suite): 1 of 6 mutants caught (the conditional rel); the second ...rest spread in either wrapper, javascript: allowed, guard always true and the RTL rule disabled all survive",
+  "git grep --font-wordmark: none outside the CHANGELOG note, the old review record and the doesNotMatch guard; none at tag v3.4.0",
+  "Read the full diff c103938..c87962c by hand, including CHANGELOG notes, docs, comments, the fixture and the spec; S4's acceptance is recorded in ss-ui-lanes/runs/README.md"
+ ]
+}

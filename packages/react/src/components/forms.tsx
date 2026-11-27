@@ -4,7 +4,7 @@ import { cx } from './cx';
 /**
  * Form fields. The CSS styles bare `<input>`, `<select>`, `<textarea>` and
  * `<label>`, so these wrappers mostly exist to forward refs/props and add the
- * opt-in pieces (select chevron, search affordance, layout helpers).
+ * opt-in pieces (search affordance, layout helpers).
  *
  * Pair with `import '@starlove/ui/components/input';`.
  */
@@ -28,20 +28,16 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 );
 
 export interface SelectProps
-  extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  /** Custom caret glyph (`.select-chevron-field`). On by default. */
-  chevron?: boolean;
-}
+  extends React.SelectHTMLAttributes<HTMLSelectElement> {}
 
+/**
+ * A native `<select>`. The element itself carries the look (`components/input`): the chevron, and
+ * where the browser allows it the styled open list with the shared list-item rows. Nothing to opt
+ * into. Options may hold markup (a pill) where the browser draws the list with CSS.
+ */
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  function Select({ chevron = true, className, ...rest }, ref) {
-    return (
-      <select
-        ref={ref}
-        className={cx(chevron && 'select-chevron-field', className)}
-        {...rest}
-      />
-    );
+  function Select(props, ref) {
+    return <select ref={ref} {...props} />;
   },
 );
 

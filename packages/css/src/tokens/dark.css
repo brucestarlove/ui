@@ -26,6 +26,8 @@
 
   --surface: rgba(var(--cosmos-rgb), 0.7);
   --surface-raised: rgba(var(--cosmos-rgb), 0.95);
+  --surface-list: rgb(16, 24, 48);
+  --pill-ink-lightness: 0.82;
   --surface-dim: rgba(15, 25, 50, 0.55);
   --surface-input: rgba(15, 25, 50, 0.7);
   --topbar-bg: rgba(var(--cosmos-rgb), 0.88);

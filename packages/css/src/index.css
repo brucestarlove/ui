@@ -4,8 +4,9 @@
  *   1. tokens   — defines CSS custom properties (light/system/dark)
  *   2. base     — reset, type, scrollbar, selection, motion (uses tokens)
  *   3. backgrounds — body parchment + dark starscape
- *   4. components  — button/input/card/etc (uses tokens + animations)
- *   5. utilities   — visually-hidden helpers
+ *   4. fonts       — Hubot Sans Expanded, the wordmark's face (OFL: fonts/LICENSE-hubot-sans.txt)
+ *   5. components  — button/input/card/etc (uses tokens + animations)
+ *   6. utilities   — visually-hidden helpers
  *
  * For à-la-carte imports, use the subpath exports defined in package.json
  * (e.g. "@starlove/ui/components/button").
@@ -15,9 +16,13 @@
 @import "./base/index.css";
 @import "./backgrounds/index.css";
 
+@import "./fonts/hubot-sans-expanded.css";
+
 @import "./components/button.css";
 @import "./components/button-arc.css";
 @import "./components/input.css";
+/* The shared row look for menus, lists and the select's open list (the files that use it import it too). */
+@import "./components/list-item.css";
 /* ss-orbit chrome (cockpit silhouette — shape tokens in tokens/shape.css) */
 @import "./components/topbar-btn.css";
 @import "./components/topbar-search.css";
@@ -61,6 +66,8 @@
 @import "./components/skeleton.css";
 @import "./components/loader.css";
 @import "./components/tooltip.css";
+@import "./components/help-link.css";
+@import "./components/feedback-link.css";
 @import "./components/drawer.css";
 @import "./components/modal.css";
 @import "./components/flyout.css";

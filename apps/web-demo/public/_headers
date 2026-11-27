@@ -1,0 +1,8 @@
+# ui.starscape.app on Cloudflare (wrangler.jsonc). HSTS as Vercel sent it on its own;
+# Vite's hashed files never change, so browsers may keep them.
+/*
+  Strict-Transport-Security: max-age=63072000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

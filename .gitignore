@@ -12,3 +12,9 @@ dist/
 .env.local
 test-results/
 playwright-report/
+# wrangler dev state and local secrets (Cloudflare, 2026-10-25)
+.wrangler/
+.dev.vars
+.dev.vars.*
+test/browser/.tmp/
+.tmp/

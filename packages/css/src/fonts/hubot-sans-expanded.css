@@ -1,0 +1,18 @@
+/* Starscape v3 — Hubot Sans Expanded ExtraBold, the Starscape layer's wordmark face.
+ *
+ *   import '@starlove/ui/fonts/hubot-sans-expanded';   // this @font-face (the kitchen-sink import has it)
+ *   import face from '@starlove/ui/fonts/hubot-sans-expanded.woff2?url';   // to preload it
+ *   <link rel="preload" href={face} as="font" type="font/woff2" crossorigin>
+ *
+ * GitHub's Hubot Sans, the Expanded ExtraBold instance, as its release ships it
+ * (v1.0.1, unmodified, 36 KB). A static expanded face, so every browser draws
+ * it at its own width on canvas: no faux stretch where canvas can't stretch
+ * type (WebKit). --font-sky-wordmark names it (base/typography.css). SIL Open Font
+ * License 1.1: LICENSE-hubot-sans.txt beside this file. */
+@font-face {
+  font-family: "Hubot Sans Expanded";
+  src: url("./hubot-sans-expanded-extrabold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}

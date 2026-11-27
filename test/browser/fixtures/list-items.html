@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>List items · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/index.css">
+  <!-- sonner injects its own sheet after the page's: linked here in the same order. -->
+  <link rel="stylesheet" href="sonner-2.0.8.css">
+  <link rel="stylesheet" href="list-items.css">
+  <script type="module" src="list-items.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Controls at their default</h1>
+
+    <section aria-labelledby="disabled-head">
+      <h2 id="disabled-head">Disabled, by data attribute</h2>
+      <div class="row">
+        <button type="button" data-testid="data-disabled-false" data-disabled="false">Enabled</button>
+        <button type="button" data-testid="data-disabled-empty" data-disabled>Off</button>
+        <button type="button" data-testid="data-disabled-true" data-disabled="true">Off too</button>
+      </div>
+    </section>
+    <section aria-labelledby="buttons-head">
+      <h2 id="buttons-head">Buttons</h2>
+      <div class="row">
+        <button type="button" data-testid="btn-bare">Bare</button>
+        <button type="button" data-variant="primary" data-testid="btn-primary">Primary</button>
+        <button type="button" data-variant="icon" data-testid="btn-icon" aria-label="Remove label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+    </section>
+    <section aria-labelledby="menu-head">
+      <h2 id="menu-head">A context menu</h2>
+      <div class="context-menu" role="menu" aria-label="Card" data-testid="context-menu">
+        <div class="flyout-section-label">Card</div>
+        <button type="button" class="flyout-item" role="menuitem" data-testid="cm-rename">Rename</button>
+        <button type="button" class="flyout-item" role="menuitem" data-testid="cm-active" data-active>Duplicate</button>
+        <button type="button" class="flyout-item" role="menuitem" data-testid="cm-disabled" aria-disabled="true">Archive</button>
+        <div class="flyout-separator" role="separator"></div>
+        <div class="flyout-section-label">Priority</div>
+        <button type="button" class="flyout-item" role="menuitemradio" aria-checked="false" data-testid="prio-maybe"><span class="priority-pill" data-variant="maybe">Maybe</span></button>
+        <button type="button" class="flyout-item" role="menuitemradio" aria-checked="false" data-testid="prio-low"><span class="priority-pill" data-variant="low">Low</span></button>
+        <button type="button" class="flyout-item" role="menuitemradio" aria-checked="true" aria-current="true" aria-disabled="true" data-testid="prio-med"><span class="priority-pill" data-variant="med">Med</span></button>
+        <button type="button" class="flyout-item" role="menuitemradio" aria-checked="false" data-testid="prio-high"><span class="priority-pill" data-variant="high">High</span></button>
+        <div class="flyout-separator" role="separator"></div>
+        <div class="flyout-section-label">Type</div>
+        <button type="button" class="flyout-item" role="menuitemradio" aria-checked="false" data-testid="type-epic"><span class="type-pill" data-variant="epic">Epic</span></button>
+        <button type="button" class="flyout-item" role="menuitemradio" aria-checked="true" aria-current="true" data-testid="type-feature"><span class="type-pill" data-variant="feature">Feature</span></button>
+        <button type="button" class="flyout-item" role="menuitemradio" aria-checked="false" data-testid="type-task"><span class="type-pill" data-variant="task">Task</span></button>
+        <button type="button" class="flyout-item" role="menuitemradio" aria-checked="false" data-testid="type-bug"><span class="type-pill" data-variant="bug">Bug</span></button>
+        <div class="flyout-separator" role="separator"></div>
+        <button type="button" class="flyout-item" role="menuitem" data-danger data-testid="cm-danger">Delete</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="list-head">
+      <h2 id="list-head">A list with no check column</h2>
+      <!-- A chosen row a person picks from a list, as Orbit's move dialog lists boards: no check, so
+           the ring marks it. -->
+      <div class="flyout" role="group" aria-label="Boards" data-testid="board-list">
+        <button type="button" class="flyout-item" data-testid="list-other">Docs</button>
+        <button type="button" class="flyout-item is-current" aria-current="true" data-testid="list-current">Launch</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="board-head">
+      <h2 id="board-head">The board menu</h2>
+      <div class="menu-flyout" role="menu" aria-label="Board" data-testid="menu-flyout">
+        <div class="menu-flyout-head">Board</div>
+        <div class="menu-flyout-list">
+          <button type="button" class="menu-flyout-item is-current" role="menuitem" data-testid="mf-current">
+            <span class="menu-flyout-item-title">Launch</span>
+            <span class="menu-flyout-item-meta">orbit-launch</span>
+          </button>
+          <button type="button" class="menu-flyout-item" role="menuitem" data-testid="mf-other">
+            <span class="menu-flyout-item-title">Docs</span>
+            <span class="menu-flyout-item-meta">orbit-docs</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="search-head">
+      <h2 id="search-head">Search results</h2>
+      <div class="search-results" role="listbox" aria-label="Results" data-testid="search-results">
+        <div class="search-hit" role="option" aria-selected="false" data-testid="hit-plain"><span class="search-hit-main"><span class="search-hit-title">Fix the drawer</span></span></div>
+        <div class="search-hit is-active" role="option" aria-selected="false" data-testid="hit-active"><span class="search-hit-main"><span class="search-hit-title">Ship the docs</span></span></div>
+        <div class="search-hit" role="option" aria-selected="false" aria-current="true" data-testid="hit-current"><span class="search-hit-main"><span class="search-hit-title">Launch the site</span></span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="select-head">
+      <h2 id="select-head">A select beside them</h2>
+      <label for="lane">Lane</label>
+      <select id="lane" data-testid="select">
+        <option value="todo">To do</option>
+        <option value="doing" selected>Doing</option>
+        <option value="done">Done</option>
+      </select>
+    </section>
+
+    <!-- An app's own type (a variant the library doesn't know) in a parent with its own ink. -->
+    <section aria-labelledby="app-pill-head">
+      <h2 id="app-pill-head">An app's own type</h2>
+      <div class="row app-pills" data-testid="app-pills">
+        <span class="type-pill" data-variant="spike" data-testid="pill-spike">Spike</span>
+        <span class="type-pill" data-testid="pill-plain">Plain</span>
+        <span class="type-pill mine-pill" data-variant="spike" data-testid="pill-mine">Own colour</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="card-head">
+      <h2 id="card-head">Pills on a card</h2>
+      <article class="card" data-testid="card">
+        <h3>Ship the thing</h3>
+        <div class="row">
+          <span class="card-type-id type-pill-epic" data-testid="card-epic"><span class="card-type-label">Epic</span></span>
+          <span class="card-type-id type-pill-feature" data-testid="card-feature"><span class="card-type-label">Feature</span></span>
+          <span class="card-type-id type-pill-task" data-testid="card-task"><span class="card-type-label">Task</span></span>
+          <span class="card-type-id type-pill-bug" data-testid="card-bug"><span class="card-type-label">Bug</span></span>
+        </div>
+        <div class="row">
+          <span class="type-pill" data-variant="epic">Epic</span>
+          <span class="type-pill" data-variant="feature">Feature</span>
+          <span class="type-pill" data-variant="task">Task</span>
+          <span class="type-pill" data-variant="bug">Bug</span>
+          <span class="type-pill" data-variant="done">Done</span>
+        </div>
+        <div class="row">
+          <span class="priority-pill" data-variant="maybe">Maybe</span>
+          <span class="priority-pill" data-variant="low">Low</span>
+          <span class="priority-pill" data-variant="med">Med</span>
+          <span class="priority-pill" data-variant="high">High</span>
+          <span class="priority-pill" data-variant="urgent">Urgent</span>
+          <span class="card-priority-id priority-pill" data-variant="high">High</span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- sonner 2.0.8's own markup for <Toaster richColors closeButton theme="light">, copied from a
+       live render (toast() and toast.success()) and expanded (data-expanded="true", as on hover) so
+       both toasts show. Its inline style attributes (the custom properties sonner sets) are in
+       list-items.css: the fixture's CSP blocks inline style. -->
+  <section aria-label="Notifications alt+T" tabindex="-1" aria-live="polite" aria-relevant="additions text" aria-atomic="false" data-react-aria-top-layer="true"><ol dir="ltr" tabindex="-1" data-sonner-toaster="true" data-sonner-theme="light" data-y-position="bottom" data-x-position="right"><li tabindex="0" class="" data-sonner-toast="" data-rich-colors="true" data-styled="true" data-mounted="true" data-promise="false" data-swiped="false" data-removed="false" data-visible="true" data-y-position="bottom" data-x-position="right" data-index="0" data-front="true" data-swiping="false" data-dismissible="true" data-type="success" data-swipe-out="false" data-expanded="true" data-testid="toast-success"><button aria-label="Close toast" data-disabled="false" data-close-button="true" class=""><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><div data-icon="" class=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" height="20" width="20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"></path></svg></div><div data-content="" class=""><div data-title="" class="">Saved</div><div data-description="" class="">Your changes are saved, and this description runs long enough to reach the close button.</div></div></li><li tabindex="0" class="" data-sonner-toast="" data-rich-colors="true" data-styled="true" data-mounted="true" data-promise="false" data-swiped="false" data-removed="false" data-visible="true" data-y-position="bottom" data-x-position="right" data-index="1" data-front="false" data-swiping="false" data-dismissible="true" data-swipe-out="false" data-expanded="true" data-testid="toast-plain"><button aria-label="Close toast" data-disabled="false" data-close-button="true" class=""><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><div data-content="" class=""><div data-title="" class="">Card moved</div><div data-description="" class="">Moved to Done on the Launch board, with a description long enough to wrap.</div></div></li></ol></section>
+</body>
+</html>

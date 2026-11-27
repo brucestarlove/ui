@@ -1,0 +1,11 @@
+/* The select fixture: a month select beside a year input, as a form asks a birth month and year. */
+main { max-width: 32rem; padding: 2rem; }
+.select-form { display: flex; gap: 0.75rem; align-items: end; }
+.select-form .form-row { flex: 1; }
+/* The spec hides the chevron to prove it paints. */
+.no-chevron { --select-chevron-color: transparent; }
+.select-form + .select-form { margin-top: 1rem; }
+/* The chevron test hides the text so only the chevron and the edge paint. */
+.measure { color: transparent; }
+/* An app's form reset: the select as a block, as wide as its row. */
+.block-selects select { display: block; width: 100%; }

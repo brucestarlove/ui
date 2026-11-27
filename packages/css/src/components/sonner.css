@@ -9,11 +9,10 @@
  * the same border + ring declarations read correctly in light and dark
  * themes (the channel itself is theme-stable).
  *
- * Sonner exposes its fill / text colors via CSS custom properties on its
- * top-level [data-sonner-toaster] element (--normal-*, --success-*, --info-*,
- * --warning-*, --error-* bg/border/text triplets). We still set those for the
- * fill + text, but override the toast's *border* and *box-shadow* directly so
- * the glow ring can paint.
+ * Sonner exposes its fill / text colors via CSS custom properties
+ * (--normal-*, --success-*, --info-*, --warning-*, --error-* bg/border/text
+ * triplets). We set those on each toast for the fill + text, and override the
+ * toast's *border* and *box-shadow* directly so the glow ring can paint.
  *
  * Usage with the React layer:
  *
@@ -23,12 +22,19 @@
  *
  *   <Toaster richColors closeButton />
  *
- * Sonner's <Toaster theme="light|dark"> sets data-theme on the toaster
- * element, so the rules below pick the right mode automatically.
+ * Sonner's <Toaster theme="light|dark"> marks the toaster (sonner 2:
+ * data-sonner-theme, sonner 1: data-theme), and the page's own theme counts
+ * too, so the rules below pick the right mode automatically. Works with
+ * sonner 1.7 and 2.x.
  */
 
-/* ---------- Fill + text triplets (light, default) ---------- */
-[data-sonner-toaster] {
+/* ---------- Fill + text triplets (light, default) ----------
+ * Set on each toast, not on the toaster: sonner's injected sheet sets its own
+ * triplets on the toaster (`[data-sonner-toaster][data-sonner-theme='light']`
+ * in 2.x, `[data-theme='light']` in 1.x) at (0,2,0), after this sheet, so a
+ * toaster-level declaration here never showed. The toast reads them itself, so
+ * values declared on it win whatever the toaster says. */
+[data-sonner-toaster] [data-sonner-toast] {
   --normal-bg: rgba(var(--paper-rgb), 0.96);
   --normal-border: var(--line);
   --normal-text: var(--ink);
@@ -53,20 +59,39 @@
 /* ---------- Glow recipe on every toast ----------
  * Same shape as `.card[data-variant^="glow-"]`: a 1px hued border with an
  * additional 3px tinted ring, plus a soft drop shadow for depth. The hue is
- * varied per [data-type] by remapping --type-rgb. */
+ * varied per [data-type] by remapping --type-rgb.
+ *
+ * Sonner (1.x and 2.x) injects its own stylesheet into <head> when its script
+ * loads, so after this sheet, and its `[data-sonner-toast][data-styled='true']`
+ * rule (padding 16px, radius 8px, its own shadow) has this rule's specificity
+ * (0,2,0) and won: the message ran under the close button. The shape rules
+ * carry [data-styled] (present on every toast, "true" or "false") to outrank
+ * it at (0,3,0). Fill and text stay at (0,2,0), so richColors' typed fills
+ * (also injected, at (0,3,0)) still win over --normal-bg. */
 [data-sonner-toaster] [data-sonner-toast] {
-  position: relative;                  /* anchor for the close button */
-  padding: 0.9rem 2.6rem 0.9rem 1rem;  /* room for the close button on the right */
-  border-radius: 14px;
-  border: 1px solid rgba(var(--type-rgb, var(--starlight-rgb)), 0.5) !important;
   background: var(--normal-bg);
   color: var(--normal-text);
+  --type-rgb: var(--starlight-rgb);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled] {
+  /* Room at the inline end for the close button (1.5rem, inset 0.75rem). */
+  padding-block: 0.9rem;
+  padding-inline: 1rem 2.75rem;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--type-rgb, var(--starlight-rgb)), 0.5) !important;
   font-family: var(--font-stack);
   box-shadow:
     0 0 0 3px rgba(var(--type-rgb, var(--starlight-rgb)), 0.14),
     0 10px 28px rgba(0, 0, 0, 0.18),
     0 2px 6px rgba(0, 0, 0, 0.08);
-  --type-rgb: var(--starlight-rgb);
+}
+
+/* A toast takes focus (sonner gives it tabindex 0). An outline, so the glow's
+ * box-shadow (and its dark version) can't drop it. */
+[data-sonner-toaster] [data-sonner-toast][data-styled]:focus-visible {
+  outline: 2px solid var(--accent-focus-border);
+  outline-offset: 2px;
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] { --type-rgb: var(--green-rgb); }
@@ -74,101 +99,103 @@
 [data-sonner-toaster] [data-sonner-toast][data-type="warning"] { --type-rgb: var(--amber-rgb); }
 [data-sonner-toaster] [data-sonner-toast][data-type="error"]   { --type-rgb: var(--coral-rgb); }
 
-/* ---------- Close button — bare X, top-right, hidden until hover ----------
+/* ---------- Close button — a small round X inside the toast's end edge ----------
  *
- * Sonner positions its close button on the LEFT by default with inline
- * `left: 0` styles, and `richColors` paints it with a hued chip
- * (background + border) that rendered as a tall oval. We strip the chip
- * entirely: no background, no border — just the X glyph, hue-tinted via
- * `color`. Positioned top-right with `!important` so Sonner's inline
- * styles can't win, square so the icon sits dead-center, and invisible
- * at rest, revealing on toast hover/focus (the calmer Starscape grammar).
+ * Sonner draws its close button as a bordered chip hanging off the toast's
+ * corner (`translate(-35%, -35%)`), and richColors paints that chip in the
+ * type's fill. It is also a bare <button>, so the library's element-first
+ * button (min-height 2.45rem, bevel, lift, sweep ring) drew it as a 39 px oval.
+ * Here it is a 24 px round X (WCAG 2.5.8's target), centred on the toast's
+ * height inside its inline end, in the toast's own text colour, always shown
+ * (a hover-only control is lost on a touch screen). Orbit 2.0.3's override,
+ * which Bruce accepted, is the model.
  *
- * The two selectors share one block so this also out-specifies Sonner's
- * `[data-rich-colors='true'][data-sonner-toast][data-type='...'] [data-close-button]`
- * chip rule across every toast type.
- */
-[data-sonner-toaster] [data-sonner-toast][data-rich-colors='true'][data-type] [data-close-button],
-[data-sonner-toaster] [data-sonner-toast] [data-close-button] {
-  position: absolute !important;
-  top: 0.6rem !important;
-  right: 0.6rem !important;
-  left: auto !important;
-  bottom: auto !important;
-  transform: none !important;
+ * Specificity: sonner's injected rules reach (0,4,0) for the chip
+ * (`[data-rich-colors='true'][data-sonner-toast][data-type='success']
+ * [data-close-button]`, and the dark theme's) and (0,5,0) for its hover; they
+ * come after this sheet, so the button rule leads with :root to reach (0,5,0)
+ * and its hover rule (0,6,0). No [data-type] in the selector: a plain toast()
+ * has none. */
+:root [data-sonner-toaster] [data-sonner-toast][data-styled] [data-close-button] {
+  position: absolute;
+  inset-block: 50% auto;
+  inset-inline: auto 0.75rem;
+  transform: translateY(-50%);
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
   min-width: 0;
+  min-height: 0;
   padding: 0;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0;
-  color: rgba(var(--type-rgb, var(--starlight-rgb)), 0.85);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  filter: none;
+  opacity: 0.65;
   cursor: var(--sl-cursor-link, pointer);
-  opacity: 0;
-  pointer-events: none;
   transition:
-    opacity 140ms ease,
-    color 140ms ease,
-    transform 140ms ease;
+    opacity 150ms ease,
+    background-color 150ms ease;
+}
+
+:root [data-sonner-toaster] [data-sonner-toast][data-styled] [data-close-button]:is(:hover, :focus-visible) {
+  transform: translateY(-50%);
+  filter: none;
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border: 0;
+}
+
+:root [data-sonner-toaster] [data-sonner-toast][data-styled] [data-close-button]:focus-visible {
+  box-shadow: var(--accent-ring);
+}
+
+/* The element-first press-invert and sweep ring stay off it. */
+:root [data-sonner-toaster] [data-sonner-toast][data-styled] [data-close-button]:active {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  color: inherit;
+}
+
+:root [data-sonner-toaster] [data-sonner-toast][data-styled] [data-close-button]::after {
+  content: none;
+  display: none;
 }
 
 [data-sonner-toaster] [data-sonner-toast] [data-close-button] svg {
-  width: 0.95rem;
-  height: 0.95rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
-[data-sonner-toaster] [data-sonner-toast]:hover [data-close-button],
-[data-sonner-toaster] [data-sonner-toast]:focus-within [data-close-button] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-[data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
-  color: rgba(var(--type-rgb, var(--starlight-rgb)), 1);
-  transform: scale(1.12);
-}
-
-/* Dark theme — brighten the bare glyph for contrast against the starfield. */
-[data-sonner-toaster][data-theme='dark'] [data-sonner-toast][data-rich-colors='true'][data-type] [data-close-button],
-[data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-button],
-[data-theme='dark'] [data-sonner-toaster] [data-sonner-toast][data-rich-colors='true'][data-type] [data-close-button],
-[data-theme='dark'] [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-[data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-button]:hover,
-[data-theme='dark'] [data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
-  color: rgba(255, 255, 255, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) [data-sonner-toaster]:not([data-theme='light']) [data-sonner-toast][data-rich-colors='true'][data-type] [data-close-button],
-  :root:not([data-theme='light']) [data-sonner-toaster]:not([data-theme='light']) [data-sonner-toast] [data-close-button] {
-    color: rgba(255, 255, 255, 0.7);
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-sonner-toaster] [data-close-button] {
+    transition: none;
   }
-  :root:not([data-theme='light']) [data-sonner-toaster]:not([data-theme='light']) [data-sonner-toast] [data-close-button]:hover {
-    color: rgba(255, 255, 255, 1);
-  }
+}
+
+[data-motion="reduce"] [data-sonner-toaster] [data-close-button],
+[data-shot] [data-sonner-toaster] [data-close-button] {
+  transition: none;
 }
 
 /* ---------- Dark theme — fills + glassy backdrop blur ----------
  *
  * Matches:
- *   - Toaster prop theme="dark" (sets [data-theme="dark"] on the toaster)
+ *   - the Toaster's theme="dark" prop (sonner 2 sets [data-sonner-theme="dark"]
+ *     on the toaster, sonner 1 [data-theme="dark"])
  *   - root [data-theme="dark"]
- *   - system dark + no [data-theme="light"]
+ *   - system dark, with neither the page nor the toaster set to light
  *
  * The border + ring rules above already work in dark because --type-rgb is a
  * theme-stable channel; here we just shift the fills + add a backdrop blur,
  * and re-paint the box-shadow with a slightly brighter ring + deeper drop
- * shadow so the toast still seats against the starfield.
+ * shadow so the toast still seats against the starfield. The triplets sit on
+ * the toast for the reason given at the top of this file.
  */
-[data-sonner-toaster][data-theme="dark"],
-[data-theme="dark"] [data-sonner-toaster] {
+:is([data-sonner-toaster][data-sonner-theme="dark"], [data-sonner-toaster][data-theme="dark"], [data-theme="dark"] [data-sonner-toaster]) [data-sonner-toast] {
   --normal-bg: rgba(var(--cosmos-rgb), 0.78);
   --normal-border: rgba(var(--starlight-rgb), 0.18);
   --normal-text: rgba(255, 255, 255, 0.94);
@@ -190,8 +217,7 @@
   --error-text: #fca5a5;
 }
 
-[data-sonner-toaster][data-theme="dark"] [data-sonner-toast],
-[data-theme="dark"] [data-sonner-toaster] [data-sonner-toast] {
+:is([data-sonner-toaster][data-sonner-theme="dark"], [data-sonner-toaster][data-theme="dark"], [data-theme="dark"] [data-sonner-toaster]) [data-sonner-toast][data-styled] {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow:
@@ -201,7 +227,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) [data-sonner-toaster]:not([data-theme="light"]) {
+  :root:not([data-theme="light"]) [data-sonner-toaster]:not([data-theme="light"], [data-sonner-theme="light"]) [data-sonner-toast] {
     --normal-bg: rgba(var(--cosmos-rgb), 0.78);
     --normal-border: rgba(var(--starlight-rgb), 0.18);
     --normal-text: rgba(255, 255, 255, 0.94);
@@ -222,7 +248,7 @@
     --error-border: rgba(var(--coral-rgb), 0.25);
     --error-text: #fca5a5;
   }
-  :root:not([data-theme="light"]) [data-sonner-toaster]:not([data-theme="light"]) [data-sonner-toast] {
+  :root:not([data-theme="light"]) [data-sonner-toaster]:not([data-theme="light"], [data-sonner-theme="light"]) [data-sonner-toast][data-styled] {
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     box-shadow:

@@ -2,7 +2,12 @@
  *
  * This component intentionally excludes state-specific status colors; pair
  * `.search-hit-state` with state-pill.css when status badges are needed.
+ * Each `.search-hit` is a shared list item (list-item.css, imported here):
+ * hover, the keyboard-active row (`.is-active`), the current item's ring,
+ * disabled and danger rows.
  */
+
+@import "./list-item.css";
 
 .search-results {
   position: absolute;
@@ -22,23 +27,18 @@
   display: none;
 }
 
+/* A results panel's rows run edge to edge, at the text's own size, with a rule between them: the
+ * item tokens say so. The rule is the list's, so it sits on the panel's children. */
 .search-hit {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  width: 100%;
-  padding: 0.85rem;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
-  text-align: start;
-  font: inherit;
-  cursor: var(--sl-cursor-link, pointer);
+  --item-gap: 0.65rem;
+  --item-pad-block: 0.85rem;
+  --item-pad-inline: 0.85rem;
+  --item-radius: 0;
+  --item-font-size: 1em;
 }
 
-.search-hit:last-child {
-  border-bottom: 0;
+.search-results > .search-hit:not(:last-child) {
+  border-block-end: 1px solid var(--line);
 }
 
 .search-hit-main {
@@ -72,10 +72,6 @@
   white-space: nowrap;
 }
 
-.search-hit:hover {
-  background: var(--accent-hover);
-}
-
 [data-theme="dark"] .search-results {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -90,17 +86,11 @@
   max-height: 16rem;
 }
 
-.typeahead-results .search-hit.is-active {
-  background: var(--accent-hover);
-}
-
+/* "No results" is a row, not a choice. */
 .typeahead-results .search-hit.typeahead-empty {
-  color: var(--muted);
+  --item-color: var(--muted);
+  --item-hover-bg: transparent;
   cursor: default;
-}
-
-.typeahead-results .search-hit.typeahead-empty:hover {
-  background: transparent;
 }
 
 [data-theme="dark"] .typeahead-results {

@@ -1,0 +1,13 @@
+/* The select-alone fixture's page: an app's own palette under the names the library's components read
+ * from any page (ink, line, the input's surface, paper), and nothing of the select's or the menus'
+ * own (--select-chevron-*, --surface-list, --flyout-shadow). */
+:root {
+  color-scheme: light;
+  --ink: #1d1b16;
+  --line: #b9b2a3;
+  --surface-input: rgba(255, 255, 255, 0.6);
+  --paper: #faf8f0;
+}
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 28rem; padding: 2rem; }
+.alone-form { display: grid; gap: 0.5rem; }

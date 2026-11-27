@@ -87,7 +87,7 @@ importers:
   packages/react:
     dependencies:
       '@starlove/ui':
-        specifier: ^3.4.0
+        specifier: ^3.4.1
         version: link:../css
     devDependencies:
       '@types/react':

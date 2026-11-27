@@ -234,8 +234,8 @@ function enhance(list, L) {
   let opener = null;
   let touch = null;
   let swiped = 0;
-  // Only links that are safe to follow join the lightbox (Secu's review of
-  // 3.4.0); any other link keeps its native behaviour, as without JavaScript.
+  // Only links that are safe to follow join the lightbox (the 3.4.0
+  // security review); any other link keeps its native behaviour, as without JavaScript.
   const links = () => [...list.querySelectorAll('a[href]')].filter((a) => isSafeUrl(a.href));
   const mark = (on) => links().forEach((a) => (on ? a.setAttribute('aria-haspopup', 'dialog') : a.removeAttribute('aria-haspopup')));
   function item(a) {

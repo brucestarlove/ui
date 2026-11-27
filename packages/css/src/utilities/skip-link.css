@@ -27,14 +27,17 @@
   text-decoration: none;
   box-shadow: var(--flyout-shadow);
   transform: translateY(-200%);
-  transition: transform 200ms cubic-bezier(0.21, 1.02, 0.73, 1);
 }
 
+/* It slides in, and leaves at once when focus moves on, so it never covers
+ * the next focus ring on its way out (WCAG 2.4.11): on starscape.app the
+ * departing link hid the brand link, the next Tab stop, for 200ms. */
 .skip-link:focus,
 .skip-link:focus-visible {
   outline: none;
   transform: translateY(0);
   text-decoration: none;
+  transition: transform 200ms cubic-bezier(0.21, 1.02, 0.73, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

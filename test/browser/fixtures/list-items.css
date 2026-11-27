@@ -1,0 +1,22 @@
+/* The list-items fixture: the shared list-item look (menus, lists, the select's open list), the
+ * current item's ring, the pill menu, the disabled-attribute fault and sonner's close button. */
+main { max-width: 46rem; padding: 2rem 1.5rem 16rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+section + section { margin-top: 2rem; }
+/* The menus' positioning shells (fixed at the cursor, absolute under a trigger) are the app's: here
+ * they sit in the page's flow, so each can be measured where it is. */
+.context-menu, .menu-flyout, .search-results { position: static; max-width: 20rem; }
+.menu-flyout { display: flex; }
+
+/* sonner's own inline style attributes (the fixture's CSP blocks inline style), as rendered. */
+[data-sonner-toaster] {
+  --front-toast-height: 73.6875px; --width: 356px; --gap: 14px;
+  --offset-top: 24px; --offset-right: 24px; --offset-bottom: 24px; --offset-left: 24px;
+  --mobile-offset-top: 16px; --mobile-offset-right: 16px; --mobile-offset-bottom: 16px; --mobile-offset-left: 16px;
+}
+[data-sonner-toast][data-index="0"] { --index: 0; --toasts-before: 0; --z-index: 2; --offset: 0px; --initial-height: auto; }
+[data-sonner-toast][data-index="1"] { --index: 1; --toasts-before: 1; --z-index: 1; --offset: 112px; --initial-height: auto; }
+
+/* An app's own type pill sits in a parent with an ink of its own: it must not take it. */
+.app-pills { color: rgb(190, 40, 120); }
+.mine-pill { color: rgb(1, 90, 60); }

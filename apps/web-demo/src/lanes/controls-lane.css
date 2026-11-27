@@ -1,0 +1,40 @@
+/* The controls lane (ControlsLane.tsx). Demo only: the cards only arrange the controls. The menus'
+ * positioning shells (fixed at the cursor, absolute under a trigger) are the app's, so here they
+ * sit in the page's flow. */
+.controls-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1.75rem 2rem;
+  align-items: start;
+}
+.controls-demo-note {
+  margin: 0 0 0.75rem;
+  color: var(--lede-color);
+  font-size: 0.78rem;
+}
+.controls-demo-fields {
+  display: grid;
+  gap: 0.9rem;
+}
+.controls-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+.controls-demo-hint {
+  color: var(--lede-color);
+  font-size: 0.75rem;
+}
+.controls-demo-card-face {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block-end: 0.75rem;
+}
+.controls-demo .context-menu,
+.controls-demo .menu-flyout {
+  position: static;
+  max-inline-size: 20rem;
+}

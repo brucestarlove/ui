@@ -6,6 +6,10 @@ The blend of the newer design directions is under way, and it's part of 3.4 (Bru
 
 Surveyed from starscape.biz at `ed26c5e`, on 2026-10-21.
 
+**Slant stays out of the published package** (Bruce, 2026-10-29: "Slant should not be in the public npm package, no, pick another font, and we'll override in each of our projects. small note for us internally."). The Starscape layer's wordmark is Hubot Sans Expanded ExtraBold (OFL, shipped unmodified, 3.4.1). Our own sites keep Slant as their own file and set it on their heroes: `--sky-wordmark-font: "Slant"`, weight 400, stretch 100%, ratios 7.476 and 2.005, no-JS sizes 17.4vw and 0.29 of the stacked slot (starscape.biz's `src/styles/home.css` and `src/assets/fonts/slant.woff2`, built by its `scripts/subset-fonts.py`). The face's provenance and Bruce's clearance for Starscape's own use are in git history (`packages/css/src/fonts/SLANT.md` at `6d8ead2`).
+
+**Before 3.4.1 is published** (browser run of 2026-10-29 07:15 UTC on `744b1ae`, sky/speed/auth/smoke/a11y specs: 186 passed, 8 failed, 4 skipped; Bruce then waived further browser runs). The failures are calibrations for the new face, none in our sites, which keep Slant (starscape.biz's home renders matched v4 to within 2 levels): the stacked phone slot in Chromium centres to 3.0px against a `< 3` bound (insets -0.38 and 2.63); a foreign font's ink touches the slot's bottom (903 against `< 903`); WebKit's `?face=hubot` one-line centring is 3.0px off; the noisy-read test sees 4 pixel reads where it counted 8; the loading test's size reads 140 against `> 150`; WebKit serialises the family unquoted (fixed in the spec). Calibrate these, or loosen them with a reason, before `npm publish`. The whole-suite run on the release branch (2026-11-16, Chromium and WebKit, one run at the default two workers: 716 passed, 5 failed, 11 skipped) repeats four of these, with the same values: the two phone slots (insets -0.38 and 2.63), the ink at 903 against `< 903`, WebKit's one-line centring (insets 4.33 and 7.33) and the noisy-read count (4 against 8). The loading test's size read (140 against `> 150`) passed that time, so it is timing, not a fixed fault. The two frame-timing specs stood down at load 7.7 on 4 cores; run alone at load 1.5 they passed (60.9 fps paused, 0 ms blocking).
+
 ## What moves, and what doesn't
 
 1. **Moves:** framework-free behaviour and CSS that two or more Starscape apps would use, carrying no site facts.
@@ -297,3 +301,86 @@ Progress (Aeva):
 - **Open from the docs round:** test the sign-in page on its recommended smaller CSS set (tokens, base, button, input, sky, auth, theme-switch), since ss-ui's fixture loads the whole library; and add live demos to ss-docs once 3.4 is published.
 - ~05:20 UTC, **starscape.biz on 3.4 (Crea, branch `ss-ui-3.4` in `~/projects/starscape.biz-lanes/ss-ui-3.4`):** all seven modules moved, one commit each (preferences, reveal, header and phone menu, gallery, support card → action card, sky, star chart), then the reviewed package (`0e4dee2`). Crea's run hit its 150-turn limit with step 7 edited; Aeva verified and committed it. Unit 310/310, check 0 errors; no root, `tokens` or `base` import; every test change is a rename except one equivalent rewrite (pulse's core read as computed fill), plus new assertions for the legacy key's move and the day theme-color; biz's own `before-paint.js` maps the old `ss-theme=day` before first paint (Secu's L4, done as the docs say). Calls made, one line each: ss-ui's validation words stay (a words option would serve one app); biz keeps its three-stop hero fade (a difference only biz has); the footer actions were an ss-ui defect (the sky lane stretched every child on phones), fixed in `50f095d`; the package's gallery is 226 B of JS and 666 B of CSS (gz) heavier than biz's kit, accepted for 3.4, worth a trim later. Its full gate (both browsers, renders, weights and shots against the baseline) runs in `~/projects/overnight-2026-10-22/chain.sh` after ss-ui's browser suite.
 
+## Opened 2026-11-22: controls styled at their default (from Orbit 2.0.4)
+
+Bruce, looking at Orbit 2.0.3's move dialog, found a select with the browser's flush arrow and the
+Mac's grey open list, a chosen row marked by a left border, and a pill-shaped Move button; then he
+asked whether the system behind them is wacky ("i want clean impressive code and design
+engineering"). It is, in the apps more than here, but the library's defaults invite it. Orbit's
+`PLAN.md` ("Bruce's words, 2026-11-22 04:18") has the counts.
+
+### Bruce's words, 2026-11-22 04:18 UTC (Hermes TUI, verbatim)
+
+~~~~text
+ok thank you, we can do all that in 2.0.4 and update ss-ui with it.
+~~~~
+
+### What ss-ui takes
+
+1. **Native selects styled by default.** Style the `select` element itself, so a select looks right
+   without an opt-in class; `select-chevron-field` today is the opt-in each app forgets. One
+   chevron, inset by `--select-chevron-pad-x`, dark through tokens. Inside
+   `@supports (appearance: base-select)`, the open list too: `select, ::picker(select)` on
+   `base-select`, `::picker-icon`, `option:checked`, `option::checkmark`, the picker on the list
+   surface below. Chrome 135+ and Safari 27 show it; Firefox keeps its own list and the closed look.
+2. **The selection ring beyond buttons.** The arc sweep ring lives on `button::after` only. A chosen
+   row (a list's current item) wears it always on and sweeping, and under reduced motion it shows
+   without sweeping. Orbit 2.0.3 writes the first copy in its `public/styles.css`; promote it with
+   the same variables, dark colours, keyframes and motion contract as `button-arc.css`.
+3. **One list-item vocabulary** for menus, lists and the select's options: `.flyout-item`'s hover,
+   keyboard-active row, check column, current item and ring, shared by `.context-menu`,
+   `.menu-flyout`, `search-results` and the picker. Apps move their own menus onto it.
+4. **A pill variant for buttons,** only if Orbit's audit finds buttons that should stay pills. The
+   bare button keeps `--radius-control`.
+5. **Two faults found from Orbit's toast (2026-11-22):**
+   - `button[data-disabled]` in `button.css` matches `data-disabled="false"`, which sonner puts on
+     every toast's close button, so that button looks disabled and takes no click. Match only a
+     true value (`button[data-disabled]:not([data-disabled="false"])`, or `="true"` plus the empty
+     attribute), and test it with sonner's own markup.
+   - `components/sonner` loses to sonner 2's injected styles. Its toast padding is overridden by
+     `[data-sonner-toast][data-styled="true"]`, injected after the sheet at the same specificity,
+     so the message runs under the close button. Its close button also keeps the bare button's
+     `min-height` and is drawn 39 px tall. No app imports it yet. Fix both and adopt it in Orbit
+     (whose toasts use sonner's own look plus an override written in 2.0.3), with a browser test
+     that clicks the close button.
+
+### How
+
+- **One lane,** with the docs rule (CSS, exports, React where a wrapper exists, a demo lane, docs),
+  browser tests in Chromium and WebKit with axe in both themes and the list open, and before and
+  after renders of every demo lane. Styling the bare `select` reaches every app that imports `base`
+  or the root: the release's consumer check names what moves in each (Orbit, Nebula, starscape.app;
+  starscape.biz takes modules one at a time).
+- **In 3.4.1** (Bruce, 2026-11-22 16:28: "add the cleanup to 3.4.1 since it isnt published yet
+  then i will pull and publish it"). 3.4.1 is versioned and unpublished (`5a19b5e`). Its last
+  browser run had 8 failures (`e703ea3`), and review lanes `review/ui-3.4.1` and
+  `review/ui-3.4.1b` exist, so settle those first. Bruce pulls and publishes once it's done.
+  Orbit 2.0.4 then moves to it: ss-ui is a dev dependency built into Orbit's package, but the
+  public repo must install it from npm.
+
+### Bruce's words, 2026-11-25 03:04 UTC (Hermes TUI, verbatim)
+
+He attached the card menu's Priority submenu from Orbit's 2.0.4 preview: the chosen "Med" with its
+check, its tint and the sweeping ring.
+
+~~~~text
+im sorry i cant figure out what these refer to, since it's been days since the convo and it isnt clear, but ill go with your recommendations.
+
+i also determined i don't want the animated border on the selected items for move to/priority/type inside the context menu  (see attached), just the check + background color is fine. i didn't publish 3.4.1 ss-ui yet in case it needs to be updated accordingly.
+~~~~
+
+("These" were three questions from Orbit 2.0.4's preview: keep the Remove and close buttons as
+ss-ui's outlined round icon button; opaque drawers and dialogs, recommended for 3.4.2; "Card not
+found" as a small dialog. Aeva's recommendations: keep, yes in 3.4.2, yes.)
+
+### What they settle
+
+- **In 3.4.1, before publish:** the ring marks a list's current row only. A row that shows a check
+  (`aria-checked`: a menu's choices) and a select's chosen option keep the check and the tint, no
+  ring (`c06cba9`).
+- **3.4.2: opaque drawers and dialogs.** The drawer is 97% opaque and its header 92 to 95% by day, so
+  a board ghosts through, most in a mostly empty drawer; the dark drawer (`rgba(16, 24, 48, 0.96)` in
+  `drawer.css`) and the dialogs (`--surface-raised` by day, `rgba(16, 24, 48, 0.97)` by night in
+  `dialog.css`) too. Make them opaque in the tokens (`--drawer-bg`, `--drawer-head-bg`) and those two
+  rules, with renders of every app's drawers and dialogs (Orbit, Nebula). Orbit's one-look probe
+  rendered each as it is and opaque: `ss-orbit-lanes/reports/p25-one-look/renders/surfaces-*.png`.

@@ -1,0 +1,289 @@
+/* Starscape v3 — list items: the one row look for menus, lists and the select's open list.
+ *
+ * One set of rules for every row a person picks from: `.flyout-item` (flyouts and the context
+ * menu), `.menu-flyout-item` (the board / nav dropdown), `.search-hit` (search results and the
+ * typeahead) and `option` in a select's open list where the browser lets CSS draw it
+ * (`appearance: base-select`, components/input). The states:
+ *
+ *   hover                 a tint (--item-hover-bg)
+ *   keyboard-active row   `.is-active`, `[data-active]`, `:focus-visible`, `[aria-selected="true"]`
+ *                         (--item-active-bg)
+ *   check column          `[aria-checked]` items keep a 1em column at the start, a check mark when
+ *                         `aria-checked="true"`; `option::checkmark` is the same column
+ *   current item          `aria-current` (any value but "false"), the menu flyout's `.is-current`,
+ *                         and the select's `option:checked`: a faint fill, never a left-border
+ *                         accent. A row with no check also wears the arc sweep ring, always on
+ *                         and sweeping (components/button-arc draws it); a row that shows a check
+ *                         (`aria-checked`, a select's option) doesn't: the check is its mark
+ *   disabled row          `:disabled`, `[aria-disabled="true"]` (dimmed); a current item that is
+ *                         also disabled keeps its colours (its pills stay readable)
+ *   danger row            `[data-danger]` (--danger ink, a coral tint under the pointer)
+ *
+ *   <div class="context-menu" role="menu">
+ *     <button class="flyout-item" role="menuitemradio" aria-checked="true" aria-current="true">
+ *       <span class="priority-pill" data-variant="high">High</span>
+ *     </button>
+ *     <button class="flyout-item" role="menuitemradio" aria-checked="false">…</button>
+ *     <button class="flyout-item" role="menuitem" data-danger>Delete</button>
+ *   </div>
+ *
+ * A component that needs its rows to differ sets the --item-* tokens on its own item class, with
+ * the reason beside it (menu-flyout.css keeps its bezel chips, search-results.css its full-bleed
+ * rows). Every row is often a <button>, which brings the element-first button with it (lift,
+ * brightness, bevel shadow, press-invert, the hover ring): the rules here put each of those back
+ * to the row's own look, in every state. */
+
+:where(.flyout-item, .menu-flyout-item, .search-hit, select:not([multiple], [size]:not([size="0"], [size="1"])) option) {
+  --item-gap: 0.5rem;
+  --item-pad-block: 0.5rem;
+  --item-pad-inline: 0.65rem;
+  --item-min-block: 2.25rem;
+  --item-radius: var(--radius-control, 10px);
+  --item-font-size: 0.85rem;
+  --item-font-weight: 400;
+  --item-direction: row;
+  --item-align: center;
+  --item-color: var(--ink);
+  --item-bg: transparent;
+  --item-border: 0 solid transparent;
+  --item-shadow: none;
+  --item-hover-bg: var(--accent-hover, color-mix(in srgb, currentColor 8%, transparent));
+  --item-hover-border-color: transparent;
+  --item-hover-shadow: none;
+  --item-active-bg: var(--accent-active, color-mix(in srgb, currentColor 14%, transparent));
+  --item-current-bg: var(--accent-hover, color-mix(in srgb, currentColor 8%, transparent));
+  --item-current-border-color: transparent;
+  --item-current-shadow: none;
+  --item-check-color: var(--accent, currentColor);
+  --item-danger-color: var(--danger);
+  --item-danger-bg: rgba(var(--coral-rgb), 0.14);
+  --item-disabled-opacity: 0.55;
+}
+
+:is(.flyout-item, .menu-flyout-item, .search-hit) {
+  display: flex;
+  flex-direction: var(--item-direction);
+  align-items: var(--item-align);
+  justify-content: flex-start;
+  gap: var(--item-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--item-min-block);
+  padding: var(--item-pad-block) var(--item-pad-inline);
+  border: var(--item-border);
+  border-radius: var(--item-radius);
+  background: var(--item-bg);
+  color: var(--item-color);
+  box-shadow: var(--item-shadow);
+  font: inherit;
+  font-size: var(--item-font-size);
+  font-weight: var(--item-font-weight);
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  cursor: var(--sl-cursor-link, pointer);
+  transform: none;
+  filter: none;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+/* The element-first button's lift, brightness, bevel, focus shadow and press-invert stay off. */
+:is(.flyout-item, .menu-flyout-item, .search-hit):is(:hover, :focus-visible, :active) {
+  transform: none;
+  filter: none;
+  outline: none;
+}
+
+/* Hover. */
+:is(.flyout-item, .menu-flyout-item, .search-hit):hover {
+  border-color: var(--item-hover-border-color);
+  background: var(--item-hover-bg);
+  color: var(--item-color);
+  box-shadow: var(--item-hover-shadow);
+}
+
+/* The keyboard-active row (and a listbox's selected one). */
+:is(.flyout-item, .menu-flyout-item, .search-hit):is(:focus-visible, .is-active, [data-active], [aria-selected="true"]) {
+  background: var(--item-active-bg);
+  color: var(--item-color);
+  box-shadow: var(--item-hover-shadow);
+}
+
+/* The current item: a faint fill under the ring (components/button-arc draws the ring). */
+:is(.flyout-item, .menu-flyout-item, .search-hit):is([aria-current]:not([aria-current="false"]), .is-current, :checked) {
+  border-color: var(--item-current-border-color);
+  background: var(--item-current-bg);
+  box-shadow: var(--item-current-shadow);
+}
+
+:is(.flyout-item, .menu-flyout-item, .search-hit):is([aria-current]:not([aria-current="false"]), .is-current, :checked):is(:hover, :focus-visible, .is-active, [data-active]) {
+  background: var(--item-active-bg);
+}
+
+/* The check column: items that can be checked keep a 1em column at the start, the mark in it when
+ * checked, so checked and unchecked labels line up. The select's own ::checkmark is that column
+ * (in the select's block, below). */
+:is(.flyout-item, .menu-flyout-item, .search-hit)[aria-checked]::before {
+  content: "";
+  flex: none;
+  inline-size: 1em;
+  color: var(--item-check-color);
+  font-weight: 700;
+  text-align: center;
+}
+
+:is(.flyout-item, .menu-flyout-item, .search-hit)[aria-checked="true"]::before {
+  content: "\2713";
+  content: "\2713" / "";
+}
+
+/* Disabled. */
+:is(.flyout-item, .menu-flyout-item, .search-hit):is(:disabled, [aria-disabled="true"]) {
+  opacity: var(--item-disabled-opacity);
+  cursor: var(--sl-cursor-unavailable, not-allowed);
+  box-shadow: none;
+}
+
+:is(.flyout-item, .menu-flyout-item, .search-hit):is(:disabled, [aria-disabled="true"]):hover {
+  background: var(--item-bg);
+}
+
+/* A current item that can't be chosen again (a menu often disables the value already set) keeps
+ * its colours, so a pill inside it reads as it does on the card; the check column alone dims. */
+:is(.flyout-item, .menu-flyout-item, .search-hit):is([aria-current]:not([aria-current="false"]), .is-current, :checked):is(:disabled, [aria-disabled="true"]) {
+  opacity: 1;
+  filter: none;
+  background: var(--item-current-bg);
+}
+
+:is(.flyout-item, .menu-flyout-item, .search-hit):is([aria-current]:not([aria-current="false"]), .is-current):is(:disabled, [aria-disabled="true"])::before {
+  opacity: var(--item-disabled-opacity);
+}
+
+/* Danger. */
+:is(.flyout-item, .menu-flyout-item, .search-hit)[data-danger] {
+  color: var(--item-danger-color);
+}
+
+:is(.flyout-item, .menu-flyout-item, .search-hit)[data-danger]:is(:hover, :focus-visible, .is-active, [data-active]) {
+  background: var(--item-danger-bg);
+  color: var(--item-danger-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.flyout-item, .menu-flyout-item, .search-hit) {
+    transition: none;
+  }
+}
+
+[data-motion="reduce"] :is(.flyout-item, .menu-flyout-item, .search-hit),
+[data-shot] :is(.flyout-item, .menu-flyout-item, .search-hit) {
+  transition: none;
+}
+
+/* The select's open list, where CSS draws it: the same rows for `option`, at ZERO specificity, so an
+ * app's own `select option` rules win. Only for a dropdown (no `multiple`, no `size` above 1) and
+ * only where the browser lets CSS draw its list (`appearance: base-select`): a list box keeps the
+ * system's rows, and a select an app styles with `appearance: none` opens the system's popup. The
+ * ring on the chosen option is components/button-arc's, under the same selector. Each rule repeats
+ * the one above for the classes: `:is()` takes its heaviest argument, so the option can't share
+ * those lists without taking their weight. */
+@supports (appearance: base-select) {
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option) {
+    display: flex;
+    flex-direction: var(--item-direction);
+    align-items: var(--item-align);
+    justify-content: flex-start;
+    gap: var(--item-gap);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--item-min-block);
+    padding: var(--item-pad-block) var(--item-pad-inline);
+    border: var(--item-border);
+    border-radius: var(--item-radius);
+    background: var(--item-bg);
+    color: var(--item-color);
+    box-shadow: var(--item-shadow);
+    font: inherit;
+    font-size: var(--item-font-size);
+    font-weight: var(--item-font-weight);
+    letter-spacing: normal;
+    text-align: start;
+    text-transform: none;
+    cursor: var(--sl-cursor-link, pointer);
+    transform: none;
+    filter: none;
+    transition:
+      background 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option:hover) {
+    border-color: var(--item-hover-border-color);
+    background: var(--item-hover-bg);
+    color: var(--item-color);
+    box-shadow: var(--item-hover-shadow);
+  }
+
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option:is(:focus-visible, .is-active, [data-active], [aria-selected="true"])) {
+    background: var(--item-active-bg);
+    color: var(--item-color);
+    box-shadow: var(--item-hover-shadow);
+  }
+
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option:is([aria-current]:not([aria-current="false"]), .is-current, :checked)) {
+    border-color: var(--item-current-border-color);
+    background: var(--item-current-bg);
+    box-shadow: var(--item-current-shadow);
+  }
+
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option:is([aria-current]:not([aria-current="false"]), .is-current, :checked):is(:hover, :focus-visible, .is-active, [data-active])) {
+    background: var(--item-active-bg);
+  }
+
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option)::checkmark {
+    flex: none;
+    inline-size: 1em;
+    color: var(--item-check-color);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option:is(:disabled, [aria-disabled="true"])) {
+    opacity: var(--item-disabled-opacity);
+    cursor: var(--sl-cursor-unavailable, not-allowed);
+    box-shadow: none;
+  }
+
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option:is(:disabled, [aria-disabled="true"]):hover) {
+    background: var(--item-bg);
+  }
+
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option:is([aria-current]:not([aria-current="false"]), .is-current, :checked):is(:disabled, [aria-disabled="true"])) {
+    opacity: 1;
+    filter: none;
+    background: var(--item-current-bg);
+  }
+
+  /* Its own rule: a browser without ::checkmark drops a whole selector list that names it. */
+  :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option:checked:disabled)::checkmark {
+    opacity: var(--item-disabled-opacity);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option) {
+      transition: none;
+    }
+  }
+
+  [data-motion="reduce"] :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option),
+  [data-shot] :where(select:not([multiple], [size]:not([size="0"], [size="1"])) option) {
+    transition: none;
+  }
+}
