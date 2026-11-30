@@ -27,6 +27,8 @@ Most apps should use `@starlove/ui/tokens`. It imports the light values, then th
 | `--line` | Borders and hairlines. |
 | `--surface` | Panels and low-elevation surfaces. |
 | `--surface-raised` | Popovers, menus, and raised panels. |
+| `--drawer-bg`, `--drawer-head-bg` | The drawer and its header and footer: opaque, so nothing of the page shows through. |
+| `--dialog-bg` | The dialog and the modal: opaque, paper by day and navy (`rgb(16, 24, 48)`) by night, the same whether dark is chosen or comes from the system. |
 | `--accent` | Primary accent. |
 | `--accent-ring` | Shared focus ring. |
 | `--shadow` | Default elevation shadow. |

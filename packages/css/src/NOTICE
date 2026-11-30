@@ -1,0 +1,37 @@
+Brand marks in @starlove/ui
+===========================
+
+What this covers: src/brands-data.js, and what is generated from it
+(src/components/brand-icon.css, and the marks @starlove/ui-react's <BrandIcon>
+draws).
+
+Where the paths come from
+-------------------------
+Simple Icons, version 16.39.0 (https://simpleicons.org, https://github.com/simple-icons/simple-icons),
+released under CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Each
+path is the `d` of the release's single path on its 24 by 24 grid, copied byte
+for byte. Simple Icons is a source, not a dependency: nothing here imports it,
+and a different source can replace the data file without anything else knowing.
+
+Whose marks they are
+--------------------
+The marks are the trademarks, logos and other property of their owners. They are
+here only so a link can show whose site it goes to, drawn in the text's colour,
+and for nothing else: they do not mean that the owner endorses, sponsors or is
+connected with Starscape or with any site that shows them. Use a mark to point
+at its owner's own site, and follow that owner's brand guidelines for anything
+more. CC0 on the collection does not make every mark free of its owner's rights:
+Simple Icons says so itself in its DISCLAIMER, and asks its users to read it
+(https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md).
+
+A mark an owner asks to have removed is removed from the data file in the next
+release.
+
+Not in the set
+--------------
+A brand Simple Icons 16.39.0 doesn't carry is not here, and no mark was drawn or
+taken from anywhere else: LinkedIn and Hacker News have no mark in that release
+(Y Combinator's is a different brand's).
+
+Forgejo is left out too: Simple Icons records its mark as CC-BY-SA-4.0, and every
+path here is CC0-1.0.

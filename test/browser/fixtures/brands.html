@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brand marks · ss-ui tests</title>
+  <!-- ?theme, ?motion and ?shot, before first paint, as an app's theme-init would. -->
+  <script src="/packages/css/src/theme-init.js"></script>
+  <!-- The tokens and the base (the element-first links and headings), and the one component:
+       brand-icon is not in the root's index.css, so a page that shows marks imports it. -->
+  <link rel="stylesheet" href="/packages/css/src/tokens/index.css">
+  <link rel="stylesheet" href="/packages/css/src/base/index.css">
+  <link rel="stylesheet" href="/packages/css/src/components/brand-icon.css">
+  <link rel="stylesheet" href="brands-page.css">
+</head>
+<body>
+  <!-- Every brand's mark (brands.spec.ts), written out so the page needs no script. The grid
+       draws them at 3rem through the component's own size token. -->
+  <main>
+    <h1>Brand marks</h1>
+    <ul class="brand-grid" data-testid="grid" aria-label="Every brand">
+      <li><span class="brand-icon" data-brand="github"></span> <span>GitHub</span></li>
+      <li><span class="brand-icon" data-brand="gitlab"></span> <span>GitLab</span></li>
+      <li><span class="brand-icon" data-brand="codeberg"></span> <span>Codeberg</span></li>
+      <li><span class="brand-icon" data-brand="x"></span> <span>X</span></li>
+      <li><span class="brand-icon" data-brand="bluesky"></span> <span>Bluesky</span></li>
+      <li><span class="brand-icon" data-brand="mastodon"></span> <span>Mastodon</span></li>
+      <li><span class="brand-icon" data-brand="threads"></span> <span>Threads</span></li>
+      <li><span class="brand-icon" data-brand="youtube"></span> <span>YouTube</span></li>
+      <li><span class="brand-icon" data-brand="twitch"></span> <span>Twitch</span></li>
+      <li><span class="brand-icon" data-brand="discord"></span> <span>Discord</span></li>
+      <li><span class="brand-icon" data-brand="reddit"></span> <span>Reddit</span></li>
+      <li><span class="brand-icon" data-brand="instagram"></span> <span>Instagram</span></li>
+      <li><span class="brand-icon" data-brand="facebook"></span> <span>Facebook</span></li>
+      <li><span class="brand-icon" data-brand="tiktok"></span> <span>TikTok</span></li>
+      <li><span class="brand-icon" data-brand="telegram"></span> <span>Telegram</span></li>
+      <li><span class="brand-icon" data-brand="whatsapp"></span> <span>WhatsApp</span></li>
+      <li><span class="brand-icon" data-brand="signal"></span> <span>Signal</span></li>
+      <li><span class="brand-icon" data-brand="matrix"></span> <span>Matrix</span></li>
+      <li><span class="brand-icon" data-brand="substack"></span> <span>Substack</span></li>
+      <li><span class="brand-icon" data-brand="medium"></span> <span>Medium</span></li>
+      <li><span class="brand-icon" data-brand="patreon"></span> <span>Patreon</span></li>
+      <li><span class="brand-icon" data-brand="kofi"></span> <span>Ko-fi</span></li>
+      <li><span class="brand-icon" data-brand="opencollective"></span> <span>Open Collective</span></li>
+      <li><span class="brand-icon" data-brand="steam"></span> <span>Steam</span></li>
+      <li><span class="brand-icon" data-brand="itchdotio"></span> <span>Itch.io</span></li>
+      <li><span class="brand-icon" data-brand="spotify"></span> <span>Spotify</span></li>
+      <li><span class="brand-icon" data-brand="bandcamp"></span> <span>Bandcamp</span></li>
+      <li><span class="brand-icon" data-brand="soundcloud"></span> <span>SoundCloud</span></li>
+      <li><span class="brand-icon" data-brand="figma"></span> <span>Figma</span></li>
+      <li><span class="brand-icon" data-brand="notion"></span> <span>Notion</span></li>
+      <li><span class="brand-icon" data-brand="obsidian"></span> <span>Obsidian</span></li>
+      <li><span class="brand-icon" data-brand="npm"></span> <span>npm</span></li>
+      <li><span class="brand-icon" data-brand="cloudflare"></span> <span>Cloudflare</span></li>
+      <li><span class="brand-icon" data-brand="vercel"></span> <span>Vercel</span></li>
+      <li><span class="brand-icon" data-brand="googledrive"></span> <span>Google Drive</span></li>
+      <li><span class="brand-icon" data-brand="googledocs"></span> <span>Google Docs</span></li>
+      <li><span class="brand-icon" data-brand="dropbox"></span> <span>Dropbox</span></li>
+      <li><span class="brand-icon" data-brand="trello"></span> <span>Trello</span></li>
+      <li><span class="brand-icon" data-brand="linear"></span> <span>Linear</span></li>
+      <li><span class="brand-icon" data-brand="stackoverflow"></span> <span>Stack Overflow</span></li>
+      <li><span class="brand-icon" data-brand="wikipedia"></span> <span>Wikipedia</span></li>
+      <li><span class="brand-icon" data-brand="cardano"></span> <span>Cardano</span></li>
+    </ul>
+    <h2>Beside a link's name</h2>
+    <ul class="brand-links" data-testid="links">
+      <li><a href="https://github.com/starlove/ui"><span class="brand-icon" data-brand="github"></span> starlove/ui</a></li>
+      <li><a href="https://x.com/starscape"><span class="brand-icon" data-brand="x"></span> @starscape</a></li>
+      <li><a href="https://bsky.app/profile/starscape.app"><span class="brand-icon" data-brand="bluesky"></span> starscape.app</a></li>
+      <li><a href="https://www.youtube.com/@starscape"><span class="brand-icon" data-brand="youtube"></span> Starscape</a></li>
+    </ul>
+    <h2>Alone, in a link named for its owner</h2>
+    <p><a class="brand-solo" href="https://github.com/starlove" aria-label="Starlove on GitHub"><span class="brand-icon" data-brand="github"></span></a></p>
+    <h2>An unknown brand</h2>
+    <p><span class="brand-icon" data-brand="nothing-here" data-testid="unknown"></span> keeps its room and paints nothing.</p>
+  </main>
+</body>
+</html>

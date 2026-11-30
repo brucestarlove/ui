@@ -1,0 +1,108 @@
+/* The brand marks' lane (BrandsLane.tsx). Demo only: the set as a calm grid, a list of related
+ * links as an app shows them, and a footer's profile links. Sections are told apart by space. */
+.brands-demo {
+  display: grid;
+  gap: 2.25rem;
+}
+.brands-demo-heading {
+  margin: 0 0 0.9rem;
+  color: var(--lede-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.brands-demo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brands-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 1rem 1.25rem;
+}
+.brands-demo-grid li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+.brands-demo-grid .brand-icon {
+  --brand-icon-size: 1.6rem;
+}
+
+/* A row: the mark, the link's name, its address. */
+.brands-demo-related a {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 11rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.25rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-control, 0.5rem);
+}
+.brands-demo-related a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.brands-demo-mark {
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.brands-demo-name {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brands-demo-address {
+  overflow: hidden;
+  color: var(--lede-color);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The app's own placeholder for an address no brand claims (Orbit draws a coloured disc). */
+.brands-demo-disc {
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  border-radius: 50%;
+  background: conic-gradient(from 40deg, #7c6cf0, #3fb6b0, #e0a458, #7c6cf0);
+}
+
+.brands-demo-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.brands-demo-profiles a {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  color: var(--lede-color);
+  border-radius: 50%;
+}
+.brands-demo-profiles a:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.brands-demo-profiles .brand-icon {
+  --brand-icon-size: 1.4rem;
+}
+
+@media (max-width: 40rem) {
+  .brands-demo-related a {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    row-gap: 0;
+    padding-block: 0.4rem;
+  }
+  .brands-demo-address {
+    grid-column: 2;
+  }
+}

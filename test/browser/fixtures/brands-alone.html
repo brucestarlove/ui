@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brand marks, alone · ss-ui tests</title>
+  <script src="/packages/css/src/theme-init.js"></script>
+  <!-- Only the component, as an app with its own design imports it: no tokens and no base, so
+       the size and the colour come from the component's fallbacks and the app's own palette. The app's
+       stylesheet comes first, so a rule of the same weight would lose to the component's: only zero
+       specificity lets `.app-wide` win. -->
+  <link rel="stylesheet" href="brands-alone-page.css">
+  <link rel="stylesheet" href="/packages/css/src/components/brand-icon.css">
+</head>
+<body>
+  <main>
+    <h1>Brand marks, on their own</h1>
+    <p data-testid="line">A link, <a href="https://github.com/starlove/ui"><span class="brand-icon" data-brand="github" data-testid="mark"></span> starlove/ui</a>, and a mark of its own size
+      <span class="brand-icon" data-brand="x" data-testid="big"></span>, and one an
+      app's own rule sizes <span class="brand-icon app-wide" data-brand="npm" data-testid="wide"></span>.</p>
+    <ul class="brand-grid" data-testid="grid" aria-label="Every brand">
+      <li><span class="brand-icon" data-brand="github"></span> <span>GitHub</span></li>
+      <li><span class="brand-icon" data-brand="gitlab"></span> <span>GitLab</span></li>
+      <li><span class="brand-icon" data-brand="codeberg"></span> <span>Codeberg</span></li>
+      <li><span class="brand-icon" data-brand="x"></span> <span>X</span></li>
+      <li><span class="brand-icon" data-brand="bluesky"></span> <span>Bluesky</span></li>
+      <li><span class="brand-icon" data-brand="mastodon"></span> <span>Mastodon</span></li>
+      <li><span class="brand-icon" data-brand="threads"></span> <span>Threads</span></li>
+      <li><span class="brand-icon" data-brand="youtube"></span> <span>YouTube</span></li>
+      <li><span class="brand-icon" data-brand="twitch"></span> <span>Twitch</span></li>
+      <li><span class="brand-icon" data-brand="discord"></span> <span>Discord</span></li>
+      <li><span class="brand-icon" data-brand="reddit"></span> <span>Reddit</span></li>
+      <li><span class="brand-icon" data-brand="instagram"></span> <span>Instagram</span></li>
+      <li><span class="brand-icon" data-brand="facebook"></span> <span>Facebook</span></li>
+      <li><span class="brand-icon" data-brand="tiktok"></span> <span>TikTok</span></li>
+      <li><span class="brand-icon" data-brand="telegram"></span> <span>Telegram</span></li>
+      <li><span class="brand-icon" data-brand="whatsapp"></span> <span>WhatsApp</span></li>
+      <li><span class="brand-icon" data-brand="signal"></span> <span>Signal</span></li>
+      <li><span class="brand-icon" data-brand="matrix"></span> <span>Matrix</span></li>
+      <li><span class="brand-icon" data-brand="substack"></span> <span>Substack</span></li>
+      <li><span class="brand-icon" data-brand="medium"></span> <span>Medium</span></li>
+      <li><span class="brand-icon" data-brand="patreon"></span> <span>Patreon</span></li>
+      <li><span class="brand-icon" data-brand="kofi"></span> <span>Ko-fi</span></li>
+      <li><span class="brand-icon" data-brand="opencollective"></span> <span>Open Collective</span></li>
+      <li><span class="brand-icon" data-brand="steam"></span> <span>Steam</span></li>
+      <li><span class="brand-icon" data-brand="itchdotio"></span> <span>Itch.io</span></li>
+      <li><span class="brand-icon" data-brand="spotify"></span> <span>Spotify</span></li>
+      <li><span class="brand-icon" data-brand="bandcamp"></span> <span>Bandcamp</span></li>
+      <li><span class="brand-icon" data-brand="soundcloud"></span> <span>SoundCloud</span></li>
+      <li><span class="brand-icon" data-brand="figma"></span> <span>Figma</span></li>
+      <li><span class="brand-icon" data-brand="notion"></span> <span>Notion</span></li>
+      <li><span class="brand-icon" data-brand="obsidian"></span> <span>Obsidian</span></li>
+      <li><span class="brand-icon" data-brand="npm"></span> <span>npm</span></li>
+      <li><span class="brand-icon" data-brand="cloudflare"></span> <span>Cloudflare</span></li>
+      <li><span class="brand-icon" data-brand="vercel"></span> <span>Vercel</span></li>
+      <li><span class="brand-icon" data-brand="googledrive"></span> <span>Google Drive</span></li>
+      <li><span class="brand-icon" data-brand="googledocs"></span> <span>Google Docs</span></li>
+      <li><span class="brand-icon" data-brand="dropbox"></span> <span>Dropbox</span></li>
+      <li><span class="brand-icon" data-brand="trello"></span> <span>Trello</span></li>
+      <li><span class="brand-icon" data-brand="linear"></span> <span>Linear</span></li>
+      <li><span class="brand-icon" data-brand="stackoverflow"></span> <span>Stack Overflow</span></li>
+      <li><span class="brand-icon" data-brand="wikipedia"></span> <span>Wikipedia</span></li>
+      <li><span class="brand-icon" data-brand="cardano"></span> <span>Cardano</span></li>
+    </ul>
+  </main>
+</body>
+</html>

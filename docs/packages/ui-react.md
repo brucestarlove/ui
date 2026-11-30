@@ -68,7 +68,7 @@ map to the `data-variant` / `data-tone` attributes documented per component.
 | Templates | `AuthPage`, `AuthForm` (the sign-in page, on the sky) |
 | Navigation | `Topbar` (+ `TopbarBrand`, `TopbarNav`, `TopbarSpacer`), `Tabs`/`Tab`, `Segmented`, `Breadcrumb` |
 | Disclosure | `Accordion`/`AccordionGroup`, `EpicAccordion`, `Stepper` |
-| Links | `HelpLink` (the circled "?"), `FeedbackLink` (the speech bubble; `FeedbackApp` types its `app`) |
+| Links | `HelpLink` (the circled "?"), `FeedbackLink` (the speech bubble; `FeedbackApp` types its `app`), `BrandIcon` (a known site's mark, as an inline SVG) |
 | Feedback | `Alert`, `EmptyState`, `Progress`, `Spinner`, `Skeleton`, `Toaster` (a Sonner wrapper, from the `@starlove/ui-react/toaster` subpath: see below) |
 | Data & content | `Table`, `DescriptionList`, `List`, `CodeBlock`, `Terminal`/`CodeSnippet`, `Prose` |
 | Indicators | `Badge`, `Chip`, `Dot`, `Avatar`/`AvatarStack`, `Kbd`, `Separator`, `ControlRow` |

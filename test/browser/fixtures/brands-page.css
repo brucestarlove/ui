@@ -1,0 +1,30 @@
+/* The brand fixture's page, not the component: one column, the marks in a grid at 3rem
+ * through the component's own size token, the link rows at a size where a mark has solid ink. */
+main {
+  width: min(100%, 64rem);
+  margin-inline: auto;
+  padding: 1rem;
+}
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.brand-grid li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.brand-grid .brand-icon {
+  --brand-icon-size: 3rem;
+}
+.brand-links {
+  padding: 0;
+  list-style: none;
+  font-size: 2rem;
+}
+.brand-solo {
+  font-size: 3rem;
+}

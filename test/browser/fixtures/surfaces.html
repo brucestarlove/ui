@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drawer, dialog and modal surfaces · ss-ui tests</title>
+  <!-- ?theme before first paint, as an app's theme-init would. -->
+  <script src="/packages/css/src/theme-init.js"></script>
+  <link rel="stylesheet" href="/packages/css/src/tokens/index.css">
+  <link rel="stylesheet" href="/packages/css/src/components/drawer.css">
+  <link rel="stylesheet" href="/packages/css/src/components/dialog.css">
+  <link rel="stylesheet" href="/packages/css/src/components/modal.css">
+</head>
+<body>
+  <main>
+    <h1>Surfaces</h1>
+    <p>A board would sit here, behind the drawer and the dialogs.</p>
+  </main>
+  <aside class="drawer" data-testid="drawer" aria-label="Card">
+    <header class="drawer-header" data-testid="drawer-header"><h2>Card</h2></header>
+    <p>Its fields.</p>
+    <footer class="drawer-footer" data-testid="drawer-footer">Footer</footer>
+  </aside>
+  <div class="dialog" data-testid="dialog" role="dialog" aria-label="Dialog"><p>A dialog.</p></div>
+  <div class="modal" data-testid="modal" role="dialog" aria-label="Modal"><p>A modal.</p></div>
+</body>
+</html>

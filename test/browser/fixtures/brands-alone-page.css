@@ -1,0 +1,26 @@
+/* An app's own palette for the component-only fixture: no tokens here, just its colours. */
+body {
+  margin: 0;
+  background: #fff8ea;
+  color: #2a2118;
+  font: 1.25rem/1.6 system-ui, sans-serif;
+}
+a { color: #7a1f3d; }
+main { max-width: 56rem; margin-inline: auto; padding: 1rem; }
+[data-theme="dark"] body { background: #0b1020; color: #e8ecf8; }
+[data-theme="dark"] a { color: #ffb3c8; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body { background: #0b1020; color: #e8ecf8; }
+  :root:not([data-theme="light"]) a { color: #ffb3c8; }
+}
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.brand-grid li { display: flex; align-items: center; gap: 0.75rem; }
+.brand-grid .brand-icon { --brand-icon-size: 3rem; }
+[data-testid="big"] { --brand-icon-size: 3em; }
+.app-wide { inline-size: 5rem; }

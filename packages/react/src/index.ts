@@ -237,6 +237,8 @@ export { Accordion, AccordionGroup } from './components/Accordion';
 export type { AccordionProps } from './components/Accordion';
 export { tooltip } from './components/tooltip';
 export type { TooltipPlacement } from './components/tooltip';
+export { BrandIcon } from './components/BrandIcon';
+export type { BrandIconProps } from './components/BrandIcon';
 export { HelpLink } from './components/HelpLink';
 export type { HelpLinkProps } from './components/HelpLink';
 export { FeedbackLink } from './components/FeedbackLink';

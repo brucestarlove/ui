@@ -8,6 +8,9 @@
  *   5. components  — button/input/card/etc (uses tokens + animations)
  *   6. utilities   — visually-hidden helpers
  *
+ * Not here: components/brand-icon. Its marks are 43 data: masks (about 16 KB gzipped),
+ * weight only a page that shows brand marks should carry, so those pages import it themselves.
+ *
  * For à-la-carte imports, use the subpath exports defined in package.json
  * (e.g. "@starlove/ui/components/button").
  */

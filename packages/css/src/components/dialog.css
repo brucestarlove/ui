@@ -22,7 +22,7 @@
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: var(--surface-raised);
+  background: var(--dialog-bg, rgb(255, 252, 246));
   box-shadow:
     0 24px 60px rgba(12, 18, 26, 0.22),
     0 4px 16px rgba(12, 18, 26, 0.1);
@@ -66,7 +66,7 @@
 }
 
 [data-theme="dark"] .dialog {
-  background: rgba(16, 24, 48, 0.97);
+  background: var(--dialog-bg, rgb(16, 24, 48));
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.5),
     0 4px 16px rgba(0, 0, 0, 0.3);

@@ -50,7 +50,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: var(--drawer-bg);
+  background: var(--drawer-bg, rgb(255, 252, 246));
   box-shadow: 0 24px 60px rgba(12, 18, 26, 0.28);
   transform: translateX(var(--drawer-offcanvas));
   transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -84,9 +84,7 @@
   gap: 0.5rem;
   padding: 0.75rem 0.85rem 0.7rem;
   border-bottom: 1px solid var(--line);
-  background: var(--drawer-head-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--drawer-head-bg, rgb(246, 240, 229));
 }
 
 .drawer-title {
@@ -226,7 +224,7 @@ button.drawer-close::after {
   gap: 0.5rem;
   padding: 0.75rem 0.85rem;
   border-top: 1px solid var(--line);
-  background: var(--drawer-head-bg);
+  background: var(--drawer-head-bg, rgb(246, 240, 229));
 }
 
 /* ---- Settings variant -------------------------------
@@ -368,13 +366,22 @@ button.drawer-close::after {
 }
 
 [data-theme="dark"] .drawer {
-  background: rgba(16, 24, 48, 0.96);
+  background: rgb(16, 24, 48);
   box-shadow: -10px 0 48px rgba(0, 0, 0, 0.4);
+}
+
+/* The header and footer by night when the app brings no tokens: navy, never the day's paper. */
+[data-theme="dark"] :is(.drawer-header, .drawer-footer) {
+  background: var(--drawer-head-bg, rgb(16, 24, 48));
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .drawer {
-    background: rgba(16, 24, 48, 0.96);
+    background: rgb(16, 24, 48);
     box-shadow: -10px 0 48px rgba(0, 0, 0, 0.4);
+  }
+
+  :root:not([data-theme="light"]) :is(.drawer-header, .drawer-footer) {
+    background: var(--drawer-head-bg, rgb(16, 24, 48));
   }
 }

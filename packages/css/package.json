@@ -1,6 +1,6 @@
 {
   "name": "@starlove/ui",
-  "version": "3.4.1",
+  "version": "3.4.2",
   "description": "Starscape v3 — pure CSS design system (tokens, base, backgrounds, components)",
   "type": "module",
   "license": "MIT",
@@ -104,6 +104,7 @@
     "./components/tooltip":       "./src/components/tooltip.css",
     "./components/help-link":     "./src/components/help-link.css",
     "./components/feedback-link": "./src/components/feedback-link.css",
+    "./components/brand-icon":    "./src/components/brand-icon.css",
     "./components/drawer":        "./src/components/drawer.css",
     "./components/modal":         "./src/components/modal.css",
     "./components/flyout":        "./src/components/flyout.css",
@@ -195,6 +196,14 @@
     "./star-chart-render": {
       "types": "./src/star-chart-render.d.ts",
       "default": "./src/star-chart-render.js"
+    },
+    "./brands": {
+      "types": "./src/brands.d.ts",
+      "default": "./src/brands.js"
+    },
+    "./brands-data": {
+      "types": "./src/brands-data.d.ts",
+      "default": "./src/brands-data.js"
     },
     "./url": {
       "types": "./src/url.d.ts",

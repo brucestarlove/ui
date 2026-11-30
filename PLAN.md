@@ -384,3 +384,163 @@ found" as a small dialog. Aeva's recommendations: keep, yes in 3.4.2, yes.)
   `dialog.css`) too. Make them opaque in the tokens (`--drawer-bg`, `--drawer-head-bg`) and those two
   rules, with renders of every app's drawers and dialogs (Orbit, Nebula). Orbit's one-look probe
   rendered each as it is and opaque: `ss-orbit-lanes/reports/p25-one-look/renders/surfaces-*.png`.
+
+## Opened 2026-11-27: 3.4.2, and a clean history
+
+### Bruce's words, 2026-11-27 19:25 UTC (Hermes TUI, verbatim)
+
+~~~~text
+ok im currently squashing all these commits on ss-ui main to c0f7e54 and then ill force-push to forgejo for you to then work on 3.4.2 and we'll get better at being clean with our commits & branches & worktrees.
+
+i want you to prepare for 3.4.2, and list the plans for Orbit continuing onward, especially considering this line "Read ~/projects/ss-suite/contracts/NOTE-orbit.md (main 18775a0), the reply at the top." and also new notes from me to have horizontal scroll snap for lanes on mobile (resulting in a swipe left/right animated snapping into view) and a realtime visual flash/glow/indication on cards (or wherever relevant) of a new change from other device/users.
+~~~~
+
+(The rest of the message is Orbit's: its `PLAN.md`, "Opened 2026-11-27".)
+
+### What 3.4.2 takes
+
+1. **Opaque drawers and dialogs** (decided 2026-11-25, on Aeva's recommendation). Read at 3.4.1:
+   - `--drawer-bg` is 97% opaque in light, dark and system (`tokens/light.css:74`, `dark.css:34`,
+     `system.css:40`). It becomes opaque.
+   - `--drawer-head-bg` is `rgba(246, 240, 229, 0.92)` by day and 95% cosmos by night. It becomes
+     opaque, and its `backdrop-filter: blur(12px)` (`drawer.css:88`) goes, since nothing shows
+     through.
+   - The dialog and the modal paint `var(--surface-raised)` (`dialog.css:25`, `modal.css:36`).
+     They take a new opaque `--dialog-bg` instead. `--surface-raised` stays as it is, since 19
+     components and 41 of Nebula's rules use it.
+   - Night colours written into the components, `rgba(16, 24, 48, 0.96)` (`drawer.css:371`, `:377`,
+     `modal.css:136`) and `0.97` (`dialog.css:69`), become the opaque cosmos.
+   - The backdrops stay: they dim the page behind, which is their job.
+   - Fallbacks for every new token, an `*-alone` fixture, and a spec reading each surface's computed
+     alpha as 1 in both themes and in system dark. Renders before and after of every drawer and
+     dialog in the demo, Orbit and Nebula.
+2. **Waiting on Bruce's word (recommendations):**
+   - **A darker `--muted` by day.** Open since 2026-10-22: 3.0:1 on paper, under AA for text.
+     Every app's secondary text darkens. Recommended, shown in renders of each app first.
+   - **One pill ink per theme: already in 3.4.1** (`--pill-ink-lightness` in `badge.css`,
+     `card-accordion.css` and `priority-pill.css`). Orbit 2.0.4's cards and menus both take it, every
+     pill at 4.5:1 or more (Orbit `f562b77`). Nothing to do.
+   - **Tooltips that stay on screen.** A clamp in `tooltip-placement.js`: a trigger near a phone's
+     edge clips its bubble today. Recommended.
+   - **The Docs view on ui.starscape.app** (`site/ui-docs`, one commit from 2026-11-13: the
+     reference beside the live demos, built at build time). Its pages are on `main` since 3.4.1,
+     and the view changes the site only. Recommended: cherry-pick it onto `dev` (its branch is on
+     the old history) and show it; deploy on his go.
+   - **The sign-in page on the smaller import set** (`lane/auth-subset`, `1a3e031`): a browser test
+     written on 2026-10-22 and left uncommitted in `~/projects/ss-ui`, carried onto `dev` unverified
+     on 2026-11-27. It proves the set ss-docs recommends draws the page as the whole library does,
+     and the README names the set. Recommended: run it in both engines, fix what it finds, merge.
+   - **ui-react in Next's App Router** (`lane/react-next`: two unverified work-in-progress commits
+     from 2026-10-22). No app needs it until id or my takes the sign-in page. Recommended: stays
+     parked.
+3. **Tests:** the sky's "between slivers" test failed once in WebKit on a loaded host
+   (2026-11-25; 3 of 3 alone). Give it the frame-timing allowance of `references/browser-tests.md`.
+
+### Bruce's words, 2026-11-27 20:13 UTC (Hermes TUI, verbatim)
+
+~~~~text
+excellent, yes thank you. yes we'll publish from main not site/cloudflare or other such silly malpractice.
+yes i await 2.0.4 publish instructions. what's the plan/order of all the next orbit versions? and can 2.0.5 begin?
+~~~~
+
+Read as yes to the recommendations then open (Aeva's message of 20:05 ended: "'All recommended'
+covers them"): `dev` as below, the site published from `main`. Decided: **ui.starscape.app
+deploys from `main`; `site/cloudflare` retires.**
+
+### A clean history (decided 2026-11-27)
+
+- **`main`** carries one commit per release on top of the last, tagged: 3.4.0 is `c0f7e54`, and
+  3.4.1 is Bruce's squash of 2026-11-27. ui.starscape.app deploys from `main`, which has carried the
+  site's own commits since 3.4.1, so `site/cloudflare` retires.
+- **`dev`** is where the next release is built. Lanes branch from it and merge back, and it keeps
+  the development record, so no release needs an archive branch. At release, its tree becomes the
+  next commit on `main` (`git commit-tree dev^{tree} -p main`: a fast-forward, nothing forced, the
+  tree checked equal). Orbit releases this way from `v2/rebuild`.
+- **A lane** is `lane/<name>`, with its checkout at `~/projects/ss-ui-lanes/<name>`. Both are removed
+  when it merges, and nothing else stays behind.
+- **Today's record:**
+  - `archive/3.4.1-dev` (`d2fe9ba`, pushed 2026-11-27) holds every 3.4.1 commit.
+  - `70-commits-ahead` holds 3.4.0's; rename it `archive/3.4.0-dev`.
+  - Every other branch on Forgejo is inside one of them, except `site/ui-docs`. So `lane/feedback-link`,
+    `lane/help-link`, `lane/id-look`, `lane/ui-docs`, `release-3.4.1`, `site/341-preview`,
+    `site/demo-refresh` and `slant-wordmark` can go, and `site/cloudflare` with them once the site
+    deploys from `main`.
+  - The 11 merged checkouts and 12 local branches went on 2026-11-27.
+- **Branches on the old history** (every branch cut before the squash: `release-3.4.1`,
+  `70-commits-ahead`, `site/*`, `lane/*`, `slant-wordmark`) never merge or rebase into `main` or
+  `dev`: what is still needed comes over by cherry-pick (the agent that shipped 3.4.1, 2026-11-27).
+  So `site/cloudflare` can't take `main` by fast-forward any more: ui.starscape.app deploys from
+  `main` from now on, which is what the proposal above asks.
+- **Bruce's squash (2026-11-27 19:38 UTC):** `main` is `d3143cf` (3.4.1) on `9e8d9a9` (3.4.0, the
+  same tree as `c0f7e54`, rewritten), on GitHub and Forgejo. Its tree differs from the tested
+  `d2fe9ba` in comments only: agent names left the shipped source ("Secu's review of 3.4.0" became
+  "the 3.4.0 security review"; the sidebar examples' "aeva" became "orbit" and "account"). The
+  packed code that runs is byte-identical. The tags `v3.4.0` and `v3.4.1` moved to `9e8d9a9` and
+  `d3143cf` on Forgejo; `dev` starts at `d3143cf`.
+
+## Opened 2026-11-29: brand marks (from Orbit's Related Links), into 3.4.2
+
+### Bruce's words (Hermes desktop, verbatim)
+
+2026-11-29 18:43 UTC, on Orbit's quick menu:
+
+~~~~text
+assign random color wheel/icon for additional non-Nebula links, unless popular urls are detected like github or twitter etc, then we'll load those social media icons from some icon library we might already be using or need to determine to use (also for Starscape-wide like in starscape.biz social profile links etc) this icon library piece can be determined & integrated later, with the other apps.
+~~~~
+
+2026-11-29 19:18 UTC, after Aeva proposed Simple Icons (CC0) placed in ss-ui:
+
+~~~~text
+- i haven't looked at the icon library you picked, and may want to ship another later, but i'll trust your judgment now and you can task an update to ss-ui to add it and then we'll consume it. i don't think ss-ui has any pending changes? if so, another agent can do that and then instruct me to publish it to npm.
+~~~~
+
+### What they settle
+
+- **Shared, because he asked and because it carries sameness:** the same mark for GitHub in
+  Orbit's links, on starscape.biz's profile links and anywhere else.
+- **The source is Simple Icons** (CC0-1.0, one path per brand on a 24 px grid), a small chosen set
+  vendored at a pinned version, never the package as a dependency. He may swap the source later, so
+  nothing outside one data file knows where the paths came from.
+- **ss-ui does have pending work:** `dev` holds 3.4.2's opaque drawers and dialogs (`cc260ee`,
+  built 2026-11-27, unpublished). The brand marks join it, and 3.4.2 is those two things. What else
+  was listed for 3.4.2 and isn't built (the tooltip clamp, the darker `--muted`, the Docs view, the
+  sign-in subset test) moves to the release after.
+
+### The shape (Aeva's call)
+
+- **One data file** is the source: for each brand its slug, its name, its path and the hosts that
+  mean it. Everything else is generated from it or reads it.
+- **`@starlove/ui/brands`** (plain JS with a hand `.d.ts`, nothing at import time): each brand as a
+  named export, so an app's bundle takes only the ones it names; `brandForHost(host)` and
+  `brandForUrl(url)`, which answer a slug or `null` (subdomains included, `www.` ignored, never a
+  request to anyone); `brandSvg(slug, { title? })` for a string renderer.
+- **`components/brand-icon`** (CSS only): `<span class="brand-icon" data-brand="github">` draws the
+  mark as a mask in the text's colour at 1em, for static pages with no script. Not in `index.css`:
+  its data is weight only a page that shows brand marks should carry.
+- **`<BrandIcon brand="github" />`** in ui-react: an inline SVG from the data, named for a screen
+  reader when it stands alone, hidden when it sits beside its name.
+- **Marks are drawn in the text's colour,** not each brand's own: black GitHub on night navy and
+  brand blues on brand-tinted pills fail contrast, and one ink keeps a row of them calm.
+- **Other people's trademarks:** a `NOTICE` beside the data says the marks belong to their owners,
+  are shown only to point at that owner's own site, and where the paths came from (Simple Icons, its
+  version, CC0-1.0). A brand the pinned release doesn't carry is left out and listed.
+
+### Lane (launched 2026-11-29)
+
+| Lane | Branch and worktree | Ports | Scope |
+| --- | --- | --- | --- |
+| brands | `lane/brands`, `~/projects/ss-ui-lanes/brands` | 4409 and 4419 | the data file, `@starlove/ui/brands`, `components/brand-icon`, `<BrandIcon>`, a demo lane, the reference page, tests |
+
+Then (Aeva): merge into `dev`, the release steps of 3.4.2 (`starscape-ui-library`,
+`references/release.md`), and Bruce's publish block. Orbit takes 3.4.2 for its Related Links
+(ss-orbit `docs/design/quick-menu-207.md`); starscape.biz's profile links can take the CSS piece.
+
+### Progress log: brands
+
+- 2026-11-29: brand data (`brands-data.js`, 43 brands from Simple Icons 16.39.0, `NOTICE`), `brands.js` (lookup, `brandSvg`), the generator for `components/brand-icon.css`, and `brands.test.mjs` (26).
+- 2026-11-29: `brands-weight.test.mjs` (lookup 692 B gzipped without the data, data 16.7 KB, stylesheet 16.2 KB) and `<BrandIcon>` in ui-react with `test/react-brand-icon.test.mjs`; `pnpm test` 260.
+- 2026-11-29: `brands.spec.ts` with fixtures `brands`, `brands-alone`, `brands-alone-strict` (37 across Chromium and WebKit; each behaviour broken once and seen red); `brand-icon.css` now names system colours in forced colours (a mask on `forced-color-adjust: none` took the author's navy, not the system's).
+- 2026-11-29: demo lane `BrandsLane.tsx` (the set, related links as Orbit shows them, a footer's profile links; screenshots in both themes at 1280 and 390), the reference page `docs/components/brand-marks.md`, a section in each package README, the root import's comment on why `brand-icon` is not in it.
+- 2026-11-29: NOTICE and the docs say only what was verified about the two brands left out (the release carries no mark for LinkedIn or Hacker News); unit 260, brands spec 37 in Chromium and WebKit, 74 at the default worker count with `--repeat-each=2`.
+- 2026-11-29: **brands** merged into `dev` (`276bd29`): 42 brands from Simple Icons 16.39.0 (the lane shipped 43; Aeva took Forgejo's out, since Simple Icons records it as CC-BY-SA-4.0 and the set stays CC0-1.0; LinkedIn and Hacker News have no mark in that release). `@starlove/ui/brands`, `brands-data`, `components/brand-icon` (not in the root import; needs `img-src data:`), `<BrandIcon>`. Unit 260; its browser spec 37 in both engines.
+- 2026-11-29: **3.4.2 prepared** (versions `928b925`, pnpm's lockfile `7737bae`: `version:packages` moves npm's lockfile only, so `pnpm install --lockfile-only` follows every bump). `runs/release-342.sh`: build, unit 260, the demo, the whole browser suite 906 passed and 2 failed (both `sky.spec` in WebKit, the page closed under a host load of 8 to 9; 6 of 6 alone), packs in `~/projects/ss-ui-release/3.4.2/`. Orbit on the packs (ss-orbit `p27/ui342`): marks in Related Links from a chunk of their own, drawers and dialogs opaque once Orbit's own `--drawer-bg`, `--drawer-head-bg` and dialog colours went. Nebula and the docs site take 3.4.2 when their lockfiles are next moved; their drawers and dialogs are rendered then. No Secu round (CSS, static data and two small pure modules, read by Aeva).

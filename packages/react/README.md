@@ -21,7 +21,7 @@ import { Button, Card, Modal } from '@starlove/ui-react';
 |---|---|
 | Core | `Button` `Card` `Badge` `Tabs`/`Tab` `Modal` |
 | Forms | `Input` `Textarea` `Select` `Label` `FormRow` `FormHelp` `FormError` `SearchInput` `Switch` `Checkbox` `Radio` `Slider` `NumberField` `Rating` `TagInput` |
-| Presentational | `Avatar`/`AvatarStack` `Divider` `HelpLink` `Kbd` `Skeleton` `Progress` `Spinner` `List` `DescriptionList` `ControlRow` `Alert` `EmptyState` `CodeBlock` |
+| Presentational | `Avatar`/`AvatarStack` `Divider` `HelpLink` `BrandIcon` `Kbd` `Skeleton` `Progress` `Spinner` `List` `DescriptionList` `ControlRow` `Alert` `EmptyState` `CodeBlock` |
 | Structural | `Breadcrumb` `Pagination` `Table` `Topbar`(+`Brand`/`Nav`/`Spacer`) `Lane`/`LaneGrid` `MediaCard` `Gallery` `Segmented` `Stepper` `ActionCard`(+`Copy`/`Label`/`Title`/`Text`/`Toggle`/`Panel`/`Link`) `Panel`(+`Head`/`Section`/`Links`/`Link`/`Rows`/`Row`) `Pill` `Sky` `StarChart` `StarChartLegend` |
 | Preferences | `ThemeToggle` (the sun/moon button, for the playful apps) `ThemeSwitch` (Night/Day, for the professional surfaces) |
 | Overlays | `NavDialog`/`NavDialogTrigger` (the phone menu) `Drawer` `Flyout`(+`Item`/`Separator`/`SectionLabel`) `Popover` `ContextMenu`(+`Item`/`Separator`) `Accordion`/`AccordionGroup` |
@@ -291,6 +291,26 @@ import { HelpLink } from '@starlove/ui-react';
 Put it straight after the label's text (JSX keeps a space typed before it).
 A tooltip centres on its link and does not shift to stay inside the screen, so
 near a phone's edge use `placement="right"` or `"left"`.
+
+## Brand icon
+
+`<BrandIcon brand title? />`: a known site's mark (`github`, `x`, `youtube`, …: the
+slugs of `@starlove/ui/brands-data`) as an inline SVG, 1em square, in the text's
+colour. It needs no CSS file and no `data:` allowance in a Content-Security-Policy.
+Beside the brand's name it is hidden from screen readers; `title` names it when it
+stands alone (a link that is only the mark). An unknown `brand` renders nothing.
+`forwardRef`, `className` and SVG props pass through; it is sized by attributes,
+never a `style`. `brandForUrl()` in `@starlove/ui/brands` finds the slug for an
+address. The marks are Simple Icons' (CC0-1.0) and belong to their owners
+(`@starlove/ui`'s `src/NOTICE`).
+
+```tsx
+import { BrandIcon } from '@starlove/ui-react';
+import { brandForUrl } from '@starlove/ui/brands';
+
+<a href={url}>{brandForUrl(url) && <BrandIcon brand={brandForUrl(url)!} />} {name}</a>
+<a href="https://github.com/starlove" aria-label="Starlove on GitHub"><BrandIcon brand="github" /></a>
+```
 
 ## Feedback link
 

@@ -2,6 +2,20 @@
 
 Versions of `@starlove/ui` and `@starlove/ui-react` move together. Earlier releases are in the git history (`v3.3.3` and before).
 
+## 3.4.2 (2026-11-29)
+
+- **Drawers, dialogs and modals are opaque.** Nothing of the page shows through them, by day, by night or in the system's dark (Bruce, 2026-11-25).
+  - `--drawer-bg` and `--drawer-head-bg` lose their transparency, and the drawer header's blur goes with it, since there's nothing left to blur.
+  - The dialog and the modal paint a new token, `--dialog-bg`: paper by day, `rgb(16, 24, 48)` by night. Before, a dialog showed one navy when dark was chosen and another when dark came from the system.
+  - `--surface-raised` is unchanged, since popovers, menus and 19 other components use it.
+  - Each surface carries a fallback, so an app that imports `components/drawer`, `dialog` or `modal` without `tokens` gets opaque surfaces too, with a navy drawer header and footer by night.
+- **Brand marks**, so a link to a known site can show that site's own mark, from one set every Starscape app and site shares.
+  - `@starlove/ui/brands-data`: 42 brands (GitHub, GitLab, X, Bluesky, Mastodon, YouTube, Discord, npm and the rest), a named export each, with its path and the hosts that mean it. The paths are Simple Icons 16.39.0's, CC0-1.0; the marks belong to their owners (`src/NOTICE`).
+  - `@starlove/ui/brands`: `brandForUrl()` and `brandForHost()` answer a brand's slug or `null` from the address alone (subdomains match, lookalikes don't, no request is made), and `brandSvg()` gives the mark as an SVG string.
+  - `components/brand-icon` (CSS only): `<span class="brand-icon" data-brand="github">` draws the mark as a mask in the text's colour. It is not part of the root import, and a strict Content-Security-Policy needs `img-src data:` for it.
+  - `<BrandIcon brand title?>` in ui-react: an inline SVG, which needs no CSS and no `data:` allowance.
+  - Marks are drawn in the text's colour, never the brand's own. LinkedIn, Hacker News and Forgejo aren't in the set: Simple Icons carries no mark for the first two, and records Forgejo's under CC-BY-SA-4.0.
+
 ## 3.4.1 (2026-11-25)
 
 What starscape.biz settled after 3.4.0 so the site can run on the package with nothing about it changing, two small links every app can carry, a select that shows its arrow under a strict Content-Security-Policy, and the developer reference, which now sits in the repository. It also styles the controls at their default: the select and its open list without a class to remember, one row look for every menu and list (a list's current row wears the arc ring; a menu's chosen choice shows its check), and pills that read in both themes.

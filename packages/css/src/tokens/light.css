@@ -71,8 +71,9 @@
   --surface-dim: rgba(var(--paper-rgb), 0.58);
   --surface-input: rgba(var(--paper-rgb), 0.76);
   --topbar-bg: rgba(246, 240, 229, 0.88);
-  --drawer-bg: rgba(var(--paper-rgb), 0.97);
-  --drawer-head-bg: rgba(246, 240, 229, 0.92);
+  --drawer-bg: rgb(var(--paper-rgb));
+  --drawer-head-bg: rgb(246, 240, 229);
+  --dialog-bg: rgb(var(--paper-rgb));
 
   /* Buttons.
    *

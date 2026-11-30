@@ -33,6 +33,7 @@ import { AuthDemo } from './lanes/AuthDemo';
 import { LaneIndex } from './LaneIndex';
 import { SiteFooter } from './SiteFooter';
 import { StarChartLane } from './lanes/StarChartLane';
+import { BrandsLane } from './lanes/BrandsLane';
 import { HelpLinkLane } from './lanes/HelpLinkLane';
 import { FeedbackLinkLane } from './lanes/FeedbackLinkLane';
 import { ControlsLane } from './lanes/ControlsLane';
@@ -156,6 +157,7 @@ function ComponentsGallery() {
           <PopoverLane />
           <HelpLinkLane />
           <FeedbackLinkLane />
+          <BrandsLane />
           <ControlsLane />
           <ContextMenuLane />
           <ToastsLane />

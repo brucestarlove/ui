@@ -33,7 +33,7 @@
   flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: var(--surface-raised);
+  background: var(--dialog-bg, rgb(255, 252, 246));
   box-shadow: var(--flyout-shadow), 0 24px 60px rgba(12, 18, 26, 0.32);
   transform: translate(-50%, -48%) scale(0.96);
   opacity: 0;
@@ -133,13 +133,13 @@ button.modal-close::after {
 }
 
 [data-theme="dark"] .modal {
-  background: rgba(16, 24, 48, 0.96);
+  background: var(--dialog-bg, rgb(16, 24, 48));
   border-color: rgba(var(--starlight-rgb), 0.18);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .modal {
-    background: rgba(16, 24, 48, 0.96);
+    background: var(--dialog-bg, rgb(16, 24, 48));
     border-color: rgba(var(--starlight-rgb), 0.18);
   }
 }

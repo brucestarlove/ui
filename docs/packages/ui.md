@@ -42,7 +42,7 @@ import '@starlove/ui/components/modal';
 import '@starlove/ui/components/table';
 ```
 
-The complete export list lives in `packages/css/package.json`: 71 component subpaths, plus tokens, base, backgrounds, fonts, utilities, templates, cursors and the helper modules below.
+The complete export list lives in `packages/css/package.json`: 72 component subpaths, plus tokens, base, backgrounds, fonts, utilities, templates, cursors and the helper modules below.
 
 ## Page templates
 
@@ -81,6 +81,8 @@ import { setupScrollAware } from '@starlove/ui/scroll-aware'; // body.is-scrolle
 import { initSkies } from '@starlove/ui/sky';            // the long-exposure sky: the hero and the full turn
 import { SPEEDS, parseSpeed } from '@starlove/ui/sky-speed';  // the sky's speed presets and previews
 import { isSafeUrl } from '@starlove/ui/url';              // the one check for a URL a module didn't write
+import { brandForUrl, brandSvg } from '@starlove/ui/brands'; // which brand a link belongs to, and its mark
+import { github } from '@starlove/ui/brands-data';         // the marks' data, one named export for each brand
 import { prepareChartData } from '@starlove/ui/star-chart-data';  // the star chart's records, checked at build time
 import { renderStarChart } from '@starlove/ui/star-chart-render'; // its markup, at build time
 import { initStarCharts } from '@starlove/ui/star-chart';          // its walk, tooltip and selection in the browser

@@ -16,7 +16,7 @@ The component system has three references that go together:
 | Preferences | Two theme controls on one preference (`@starlove/ui/prefs`, applied before first paint by `theme-init`): the sun/moon button (`theme-toggle`) for the playful apps, and the Night/Day switch (`theme-switch`) for the professional surfaces. |
 | Surfaces | Card, lane, section, drawer, modal, dialog, popover, flyout, menu-flyout, create-flyout, action card with its panel and pills (`action-card`, `panel`). |
 | Feedback | Alert, empty state, progress, skeleton, loader, toast, Sonner styling. |
-| Links | The help link (`components/help-link`, a circled "?" that explains one thing and opens its docs page) and the feedback link (`components/feedback-link`, a speech bubble that opens the feedback form), both in a new tab. |
+| Links | The help link (`components/help-link`, a circled "?" that explains one thing and opens its docs page) and the feedback link (`components/feedback-link`, a speech bubble that opens the feedback form), both in a new tab. A link's brand mark is [Brand Marks](brand-marks.md): `components/brand-icon` (CSS, outside the root import) and `<BrandIcon>`. |
 | Data | Table, description list, list, code block (copies without React), copy buttons (`copy`), terminal, prose, kbd. |
 | Indicators | Badge, state-pill, priority-pill (priority and type pills read 4.5:1 in both themes: [Categorical pills](controls.md#categorical-pills)), dot, avatar, separator. |
 | Disclosure | Accordion, card-accordion, epic accordion, stepper. |
@@ -39,6 +39,7 @@ classes — the v3.2 cleanup removed the older app-specific aliases from the CSS
 - [Controls at their default](controls.md): the select, list items and the ring, the pills, the icon button, toasts
 - [Help Link](help-link.md)
 - [Feedback Link](feedback-link.md)
+- [Brand Marks](brand-marks.md): a known site's mark beside its link (`brands`, `brands-data`, `components/brand-icon`)
 - [Sign-in Page](../foundations/sign-in.md) (`templates/auth`)
 - The theme controls, reveal and capture mode: [Theme](../foundations/theme.md) and [Motion](../foundations/motion.md)
 

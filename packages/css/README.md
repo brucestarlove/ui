@@ -175,6 +175,7 @@ import liveLink from '@starlove/ui/cursors/live_link.cur?url';
 - **backgrounds** — animated starfield + nebula + milky way (dark), parchment + warm corner washes (light), no SVG
 - **components** — gallery + lightbox (`components/gallery` with `@starlove/ui/gallery`), the long-exposure sky (`components/sky` with `@starlove/ui/sky`), the star chart (`components/star-chart` with `@starlove/ui/star-chart`, drawn at build time by `@starlove/ui/star-chart-render` on `@starlove/ui/star-chart-data`), action card (`components/action-card`) with its panel and pills (`components/panel`), copy buttons (`components/copy` with `@starlove/ui/copy`), phone menu (`components/nav-dialog` with `@starlove/ui/nav-dialog`), scroll-aware (`@starlove/ui/scroll-aware`), tooltip placement (`@starlove/ui/tooltip-placement`), help link (`components/help-link`, a circled "?" with a tooltip that opens its docs page), feedback link (`components/feedback-link` with `@starlove/ui/feedback-link`, a speech bubble that opens the feedback form), button, input/select/textarea (+ search variant), checkbox/radio, switch, tabs, segmented control, card (with `[data-variant="epic|feature|task|bug"]` bezels), badge, alert/banner, empty-state, drawer, modal, flyout, toast, sonner overrides, divider
 - **utilities** — `visually-hidden`, `skip-link`, `text-gradient`, `reveal`
+- **brand marks** — the marks of 42 known sites for links to them, from Simple Icons (CC0-1.0; the marks belong to their owners: `src/NOTICE`): `@starlove/ui/brands-data` (a named export for each brand: slug, name, path, hosts), `@starlove/ui/brands` (`brandForUrl`, `brandForHost`, `brandSvg`), and `components/brand-icon` (CSS only, generated from the data, outside the root import)
 - **url** — `@starlove/ui/url`'s `isSafeUrl(url, { image? })`: the one check every module makes before it puts a URL it didn't write into a link, an image or a navigation (relative, http, https or mailto; `data:image` for images), read the way browsers read schemes
 - **templates** — page layouts: `templates/shell`, `templates/sidebar`, and `templates/auth` (the sign-in page, on `components/sky`)
 - **preferences** — `prefs` (theme, motion and capture mode on `<html>`), `theme-init` (before first paint), and the two theme controls: `components/theme-toggle` (sun/moon) and `components/theme-switch` (Night/Day)
@@ -776,6 +777,23 @@ feedbackUrl({ app: 'orbit', version: '2.0.0' });   // "https://starscape.app/?ap
 Set them on `.feedback-link`. Transitions stop under reduced motion (the OS or `data-motion="reduce"`) and in capture mode (`[data-shot]`). Weight: about 1.2 KB gzipped for the stylesheet and 0.4 KB for the helper.
 
 Bindings: **React** `<FeedbackLink app version? label? placement? />` from `@starlove/ui-react`; **Astro** and **plain HTML** as above. The reference page is `docs/components/feedback-link.md`.
+
+## Brand marks
+
+A link to a known site shows that site's own mark, in the text's colour, from one set every Starscape app shares (42 brands: GitHub, X, Bluesky, YouTube, Discord, npm and the rest; the reference page lists them). The marks are Simple Icons' (CC0-1.0, version 16.39.0) and belong to their owners: `src/NOTICE` says where they come from and what they are for. LinkedIn and Hacker News are not in the set (the release has no mark for them).
+
+```ts
+import { brandForUrl, brandSvg } from '@starlove/ui/brands';
+brandForUrl('https://gist.github.com/starlove/1');  // 'github'  (subdomains match, lookalikes and other schemes don't: null)
+brandSvg('github', { title: 'GitHub' });             // an SVG string, 24 by 24, currentColor; hidden unless given a title
+```
+
+```html
+<link rel="stylesheet" href="@starlove/ui/components/brand-icon.css">
+<a href="https://github.com/starlove/ui"><span class="brand-icon" data-brand="github"></span> starlove/ui</a>
+```
+
+`components/brand-icon` is pure CSS, generated from `@starlove/ui/brands-data` by `scripts/build-brand-icon-css.mjs`; it is not in the root import because its marks weigh about 16 KB gzipped, which only a page that shows them should carry. They are `data:` masks, so a page's Content-Security-Policy needs `img-src data:`; under a policy without it the boxes stay empty (`brandSvg()` and `<BrandIcon>` draw inline SVG and need no allowance). Properties: `--brand-icon-size` (`1em`), set on `.brand-icon` at zero specificity. Weights, gzipped: the lookup 0.7 KB, the data 16.7 KB, the stylesheet 16.2 KB. Mastodon's servers can't be known by host, so only `mastodon.social` has a mark. Bindings: **React** `<BrandIcon brand title? />` from `@starlove/ui-react`; **Astro** and **plain HTML** as above. The reference page is `docs/components/brand-marks.md`.
 
 ## Controls at their default
 

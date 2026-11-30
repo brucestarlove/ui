@@ -37,8 +37,9 @@
     --surface-dim: rgba(15, 25, 50, 0.55);
     --surface-input: rgba(15, 25, 50, 0.7);
     --topbar-bg: rgba(var(--cosmos-rgb), 0.88);
-    --drawer-bg: rgba(var(--cosmos-rgb), 0.97);
-    --drawer-head-bg: rgba(var(--cosmos-rgb), 0.95);
+    --drawer-bg: rgb(var(--cosmos-rgb));
+    --drawer-head-bg: rgb(var(--cosmos-rgb));
+    --dialog-bg: rgb(16, 24, 48);
 
     --btn-gradient: linear-gradient(135deg, rgba(var(--cyan-rgb), 0.14), rgba(var(--violet-rgb), 0.14));
     --btn-color: rgb(var(--starlight-rgb));

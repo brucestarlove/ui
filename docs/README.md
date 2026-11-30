@@ -40,6 +40,7 @@ The [Component Index](components/index.md) maps every component group. These hav
 | [Controls at their default](components/controls.md) | The select with its styled open list, the shared list-item rows and the chosen row's ring, priority and type pills that read 4.5:1, the round icon button, and toasts with a close button. |
 | [Help Link](components/help-link.md) | A circled "?" that explains one thing in a tooltip and opens its docs page in a new tab. |
 | [Feedback Link](components/feedback-link.md) | A speech bubble that opens the feedback form at starscape.app in a new tab, carrying the app's id and version only. |
+| [Brand Marks](components/brand-marks.md) | The mark of a known site for a link to it, in the text's colour: the data, `brandForUrl`, the CSS piece and `<BrandIcon>`. |
 
 ## Rules and adoption
 
